@@ -1,26 +1,8 @@
 # Gay I Club: a streamlined site built around what members asked for
 
-Written 2026-11-25 for Robert, in answer to his email "Notes on Gay I Club" of the same day. This is a plan only. Nothing in it has been built, removed or emailed. The meeting facts from the same email (new place, December 13, 6:30 pm, no fixed meeting day) are already live and are recorded separately in `docs/launch/meeting-details-2026-11-25.md`.
-
-The short version: the site today has twelve items in its menu and members use almost none of them. The one thing members have really used is picking meeting dates. So the plan is a site with four places (Home, Meetings, Show and tell, Members), a date picker that works the way you described, and one stream where members share what they are making.
-
-Member answers are numbered so each choice below can point at them:
-
-| # | What members said |
-|---|---|
-| M1 | Show and tell |
-| M2 | Get advice on projects |
-| M3 | See what people are doing: what workflows they use |
-| M4 | What tools are people using for different needs |
-| M5 | When do you go beyond just a chatbot, and how do you take that leap |
-| M6 | They do not want to get left behind by people using AI |
-| M7 | The club should be for people interested in applying AI to their lives |
-| M8 | A monthly demonstration of something someone is working on |
-| M9 | Better ways to share the stuff they are working on |
-
 ## 1. Decisions for you
 
-Each decision has my recommendation and what it changes. Nothing below happens until you answer. A plain "go with your recommendations" works too, and you can overrule any single line.
+Nothing below happens until you answer. A plain "go with your recommendations" works too, and you can overrule any single line. M1 to M9 are the nine member answers from your email, numbered in the table right after these decisions.
 
 ### Date picking
 
@@ -105,6 +87,26 @@ What it changes: today's line is "Monthly meetups to chat about the latest AI ne
 **D19. Change the name club emails come from?**
 Recommendation: "Gay I Club" in place of "VibeShift AI Support".
 What it changes: members currently receive meeting mail from a name they may not recognize. Matters more once the monthly date-picking email starts.
+
+## Background: the short version and the member answers
+
+The site today has twelve items in its menu and members use almost none of them. The one thing members have really used is picking meeting dates. So the plan is a site with four places (Home, Meetings, Show and tell, Members), a date picker that works the way you described, and one stream where members share what they are making.
+
+This is a plan only: nothing in it has been built, removed or emailed. The meeting facts from the same email (new place, December 13, 6:30 pm, no fixed meeting day) are already live and are recorded in `docs/launch/meeting-details-2026-11-25.md`.
+
+The nine member answers, numbered so the decisions and the sections that follow can point at them:
+
+| # | What members said |
+|---|---|
+| M1 | Show and tell |
+| M2 | Get advice on projects |
+| M3 | See what people are doing: what workflows they use |
+| M4 | What tools are people using for different needs |
+| M5 | When do you go beyond just a chatbot, and how do you take that leap |
+| M6 | They do not want to get left behind by people using AI |
+| M7 | The club should be for people interested in applying AI to their lives |
+| M8 | A monthly demonstration of something someone is working on |
+| M9 | Better ways to share the stuff they are working on |
 
 ## 2. What exists today: keep, simplify or remove
 
