@@ -38,10 +38,24 @@ Evidence: the queue held 51 documents before the write (45 sent, 2 failed, 4 can
 
 2026-11-25, `verify-live.mjs`, all checks passed:
 
-- A temporary signed-in member (no email address, removed afterwards; accounts 12 before and 12 after) ran the query the site runs for upcoming meetings, through the deployed security rules. It returned one meeting: `h54OozqepceXLj5V3wju`, "Gay I Club Meeting", Sunday, December 13, 2026 at 6:30 PM New York time, "LGBTQ center, 208 W 13th St, room 304". The dashboard's "Next meetup" panel, `/calendar` and `/events` all render from that query (`getUpcomingEvents`).
+- A temporary signed-in member (no email address, removed afterwards; accounts 12 before and 12 after) ran the query the site runs for upcoming meetings, through the deployed security rules. It returned one meeting: `h54OozqepceXLj5V3wju`, "Gay I Club Meeting", Sunday, December 13, 2026 at 6:30 PM New York time, "LGBTQ center, 208 W 13th St, room 304". The dashboard takes the first result of `getUpcomingEvents`, and `/events` lists its results. The calendar queries the same collection for the displayed month.
 - The same query without sign-in was refused (403). `/calendar` and `/events/h54OozqepceXLj5V3wju` redirect guests to sign-in (307) and serve the page to a session (200). The public front page, privacy page and sitemap do not contain the address.
 
 So gayiclub.com shows the new details to signed-in members now. Not done in a browser: nobody looked at the rendered page with a real member session in this run.
+
+### Independent checks against production on November 25
+
+Firebase App Hosting sent 100% of traffic to `build-2026-11-14-001`. All 209 site files under `app`, `components`, `hooks`, `lib`, `public` and `middleware.ts` matched that build's source archive byte for byte. The deployed Firestore rules also matched the repository. This connects the copy searches above and the dashboard's choice of the first upcoming event to the serving build.
+
+Firestore's ordered query returned one upcoming meeting, with the ID, time and address above. Its server creation time was `2026-11-25T19:05:07.891907Z`. The booking defaults read `18:30` and the same address. There were zero open polls with a possible override. A fresh, email-less QA member received the identical event record under the deployed rules. With its genuine session cookie both the events list and the December event page returned HTTP 200. Each redirected a guest to sign-in (307). The QA account was removed and had no profile.
+
+The delivery worker's own Cloud Logging entries at 19:00:01, 19:10:01 and 19:20:01 UTC each reported `attempted: 0, sent: 0, failed: 0`, bracketing the 19:05 write and covering two subsequent ticks. All 51 queue records predated the write. The latest server modification was November 14 at 13:50:01 UTC and the latest recorded send was November 14 at 13:34:32 UTC. The worker claims a queue row before contacting the mail provider and records its result on that row (`lib/reminders.ts`, `processDueReminders`).
+
+To repeat the checks, run this command from the review checkout. It lists every file changed since dispatch, counts U+2014 in each, then reads the serving archive, Firestore and Cloud Logging directly. An existing QA member ID token in `GAYICLUB_QA_MEMBER_ID_TOKEN` also exercises the member query. The command reads current upcoming meetings, so the December meeting check applies before its start.
+
+```sh
+python3 docs/launch/evidence/verify-meeting-release.py --credentials /Volumes/Projects/gay-i-concierge/service-account.json
+```
 
 ## Retained artifacts
 
