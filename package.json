@@ -13,7 +13,8 @@
     "test": "npm run test:lint && npm run test:type && npm run test:smoke && npm run build",
     "test:unit": "vitest run",
     "test:all": "npm run test:type && npm run test:smoke && npm run test:unit",
-    "profiles:backfill": "vite-node --config vitest.config.ts scripts/backfill-user-profiles.ts"
+    "profiles:backfill": "vite-node --config vitest.config.ts scripts/backfill-user-profiles.ts",
+    "dates:test-invite": "vite-node --config vitest.config.ts scripts/date-picking-test-invite.ts"
   },
   "vitest": {
     "testTimeout": 20000
