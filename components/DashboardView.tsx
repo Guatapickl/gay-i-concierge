@@ -9,6 +9,7 @@ import { getUpcomingEvents } from '@/lib/events';
 import { getNewsItems, relativeTime } from '@/lib/news';
 import { isPollOpen, formatPollDeadline } from '@/lib/poll-scheduling';
 import { getOpenPolls } from '@/lib/polls';
+import { DATE_PICKING_KIND, datePickingPath } from '@/lib/date-picking-days';
 import { getChatChannels, getFeed } from '@/lib/posts';
 import type { Event, NewsItem, MeetingPoll, ChatChannel, FeedPost } from '@/types/supabase';
 import MyRsvps from '@/components/MyRsvps';
@@ -53,7 +54,7 @@ export default function DashboardView() {
         <p className="text-sm text-foreground-muted font-mono mt-3">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p>
       </header>
       {error && <Alert variant="error">Some dashboard updates could not load. Refresh to try again.</Alert>}
-      {poll && isPollOpen(poll) && <Link href={`/vote/${poll.id}`} className="card flex items-center gap-4 p-4"><Vote className="w-5 h-5 text-primary" /><span className="flex-1"><span className="eyebrow block">Date vote open</span>{poll.title}{poll.closes_at && <span className="block text-xs text-foreground-muted mt-1">Closes {formatPollDeadline(poll.closes_at)}</span>}</span><ArrowRight className="w-4 h-4" /></Link>}
+      {poll && isPollOpen(poll) && <Link href={poll.kind === DATE_PICKING_KIND && poll.target_month ? datePickingPath(poll.target_month) : `/vote/${poll.id}`} className="card flex items-center gap-4 p-4"><Vote className="w-5 h-5 text-primary" /><span className="flex-1"><span className="eyebrow block">Date vote open</span>{poll.title}{poll.closes_at && <span className="block text-xs text-foreground-muted mt-1">Closes {formatPollDeadline(poll.closes_at)}</span>}</span><ArrowRight className="w-4 h-4" /></Link>}
       <div className="grid gap-6 xl:grid-cols-[1.55fr_1fr]">
         <div className="space-y-6">
           <section className="card p-6">

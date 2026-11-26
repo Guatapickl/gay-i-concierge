@@ -4,10 +4,12 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { completeMagicLink } from '@/lib/firebase/authClient';
+import { safeNextPath } from '@/lib/safeNextPath';
 
 /**
  * Magic-link landing page. Firebase's email link points here; we finish the
- * sign-in on the client (the SDK reads the code from the URL) and go home.
+ * sign-in on the client (the SDK reads the code from the URL) and go to the
+ * page the member was opening, or home.
  */
 export default function AuthCallbackPage() {
   const router = useRouter();
@@ -23,7 +25,7 @@ export default function AuthCallbackPage() {
           setError('This link is not a valid sign-in link.');
           return;
         }
-        router.replace('/');
+        router.replace(safeNextPath(new URLSearchParams(window.location.search).get('next')));
         router.refresh();
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : 'Sign-in failed.');

@@ -25,7 +25,7 @@ export default function SignInPage() {
     setLoading(true);
     setMessage(null);
     try {
-      await sendMagicLinkEmail(email.trim());
+      await sendMagicLinkEmail(email.trim(), destination());
       setMessage('Check your email for a sign-in link.');
     } catch (err) {
       setMessage(err instanceof Error ? err.message : 'Failed to send magic link.');

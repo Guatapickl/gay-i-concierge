@@ -6,9 +6,12 @@ import { Vote, Plus, CheckCircle2 } from 'lucide-react';
 import { currentUser } from '@/lib/firebase/authClient';
 import { isPollOpen, formatPollDeadline } from '@/lib/poll-scheduling';
 import { getAllPolls } from '@/lib/polls';
+import { DATE_PICKING_KIND, datePickingPath } from '@/lib/date-picking-days';
 import { isCurrentUserAdmin } from '@/lib/isAdmin';
 import type { MeetingPoll } from '@/types/supabase';
 import { LoadingSpinner } from '@/components/ui';
+
+const pollHref = (p: MeetingPoll) => (p.kind === DATE_PICKING_KIND && p.target_month ? datePickingPath(p.target_month) : `/vote/${p.id}`);
 
 export default function VoteIndexPage() {
   const [polls, setPolls] = useState<MeetingPoll[]>([]);
@@ -67,7 +70,7 @@ export default function VoteIndexPage() {
           <div className="card p-6 text-sm text-foreground-muted">No open polls right now.</div>
         ) : (
           open.map(p => (
-            <Link key={p.id} href={`/vote/${p.id}`} className="card p-5 block hover:border-border-strong transition-colors">
+            <Link key={p.id} href={pollHref(p)} className="card p-5 block hover:border-border-strong transition-colors">
               <div className="font-semibold text-foreground">{p.title}</div>
               {p.description && <p className="text-sm text-foreground-muted mt-1 line-clamp-2">{p.description}</p>}
               {p.closes_at && (
@@ -84,7 +87,7 @@ export default function VoteIndexPage() {
         <section className="space-y-3">
           <h2 className="text-xs font-bold text-foreground-faint tracking-[0.1em] font-mono">CLOSED</h2>
           {closed.map(p => (
-            <Link key={p.id} href={`/vote/${p.id}`} className="card p-4 flex items-center gap-3 hover:border-border-strong transition-colors">
+            <Link key={p.id} href={pollHref(p)} className="card p-4 flex items-center gap-3 hover:border-border-strong transition-colors">
               <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
               <span className="text-sm text-foreground">{p.title}</span>
             </Link>
