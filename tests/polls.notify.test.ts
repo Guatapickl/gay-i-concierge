@@ -44,6 +44,13 @@ beforeEach(() => {
 });
 
 describe('organizer poll notifications', () => {
+  it('does not send the rank-the-dates invitation for a date picking calendar', async () => {
+    state.db.seed('meeting_polls', [{ id: poll.id, data: { ...poll, kind: 'date_picking', target_month: '2027-01' } }]);
+    const res = await notify();
+    expect(res.status).toBe(409);
+    expect(queued()).toHaveLength(0);
+  });
+
   it('includes registered accounts without subscriptions, paginates, normalizes, deduplicates, and preserves opt-outs', async () => {
     const subscriptions = structuredClone(state.db.rows('alerts_subscribers'));
     const res = await notify();

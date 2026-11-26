@@ -7,6 +7,7 @@
 import type { Event } from '@/types/supabase';
 import { describeRecurrence } from './recurrence';
 import { articleHost } from './agendaArticles';
+import { datePickingPath, monthLabel, monthName } from './date-picking-days';
 import { RSVP_LABELS, RSVP_STATUSES, rsvpAnswerUrl, type RsvpStatus } from './rsvpStatus';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://gayiclub.com';
@@ -361,6 +362,42 @@ ${button('Rank the dates', voteUrl)}
     `Unsubscribe from club email: ${SITE_URL}/alerts/unsubscribe`,
   ].join('\n');
   return { subject, html: shell({ title: subject, preheader: 'Rank the dates for our next meeting', body, footer: `You're receiving this because you have a Gay I Club account at gayiclub.com.` }), text };
+}
+
+/** The reader has an account, not an email opt-in. Same wording as the poll invitation footer. */
+const ACCOUNT_FOOTER = `You're receiving this because you have a Gay I Club account at gayiclub.com.`;
+
+export type DatePickingForEmail = { target_month: string; closes_at: string | null };
+
+/**
+ * The date picking invitation. Built from `pollInviteEmail`: same shell, same
+ * account footer and unsubscribe link, but one button and no list of dates,
+ * because the calendar it opens offers the whole month.
+ */
+export function datePickingInviteEmail(cycle: DatePickingForEmail) {
+  const month = monthName(cycle.target_month);
+  const calendarUrl = `${SITE_URL}${datePickingPath(cycle.target_month)}`;
+  const subject = `Pick your ${month} dates`;
+  const closesText = cycle.closes_at
+    ? new Date(cycle.closes_at).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })
+    : null;
+  const body = `
+<h1 style="margin:0 0 12px;font-size:22px;">When can you make the ${escapeHtml(month)} meeting?</h1>
+<p style="margin:0 0 16px;line-height:1.5;">Open the ${escapeHtml(monthLabel(cycle.target_month))} calendar. Every day starts as available. Tap a day to mark it "I prefer this day" or "unavailable", prefer as many days as you like, then press Save my dates.</p>
+${closesText ? `<p style="margin:0 0 20px;color:${PALETTE.muted};font-size:14px;">Open until ${escapeHtml(closesText)}. You can change your answer until then.</p>` : ''}
+${button('Pick your dates', calendarUrl)}`;
+  const text = [
+    `When can you make the ${month} meeting?`,
+    '',
+    `Open the ${monthLabel(cycle.target_month)} calendar. Every day starts as available. Tap a day to mark it "I prefer this day" or "unavailable", prefer as many days as you like, then press Save my dates.`,
+    ...(closesText ? ['', `Open until ${closesText}. You can change your answer until then.`] : []),
+    '',
+    `Pick your dates: ${calendarUrl}`,
+    '',
+    ACCOUNT_FOOTER,
+    `Unsubscribe from club email: ${SITE_URL}/alerts/unsubscribe`,
+  ].join('\n');
+  return { subject, html: shell({ title: subject, preheader: `Pick the days that work for you in ${month}`, body, footer: ACCOUNT_FOOTER }), text, calendarUrl };
 }
 
 /** Announce the booked meeting after a poll closes. */

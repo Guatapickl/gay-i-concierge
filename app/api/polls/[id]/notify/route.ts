@@ -4,6 +4,7 @@ import { adminAuth, adminDb, isAdminUid, userFromRequest } from '@/lib/firebase/
 import { adminPayloadOf, adminRowOf } from '@/lib/firebase/adminDb';
 import { pollInviteEmail, pollResultEmail } from '@/lib/emailTemplates';
 import { listAccountEmails, listUnsubscribedEmails } from '@/lib/meetingReminders';
+import { DATE_PICKING_KIND } from '@/lib/date-picking-days';
 import type { Event, MeetingPoll, MeetingPollOption } from '@/types/supabase';
 
 export const runtime = 'nodejs';
@@ -51,6 +52,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   let eventId: string | null = null;
   if (type === 'invite') {
     if (poll.status !== 'open') return NextResponse.json({ error: 'poll is closed' }, { status: 400 });
+    // A calendar cycle has its own invitation; the ranked-poll email would tell members to rank dates.
+    if (poll.kind === DATE_PICKING_KIND) return NextResponse.json({ error: 'date picking sends its own invitation' }, { status: 409 });
     const optSnap = await db
       .collection('meeting_poll_options')
       .where('poll_id', '==', pollId)

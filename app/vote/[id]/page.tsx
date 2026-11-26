@@ -17,6 +17,7 @@ import {
   type PollTally,
 } from '@/lib/polls';
 import { isPollOpen, newYorkDate, newYorkMeetingTime, formatPollDeadline } from '@/lib/poll-scheduling';
+import { DATE_PICKING_KIND, datePickingPath } from '@/lib/date-picking-days';
 import { isCurrentUserAdmin } from '@/lib/isAdmin';
 import type { MeetingPollOption } from '@/types/supabase';
 import { Button, FormInput, FormTextarea, Alert, LoadingSpinner } from '@/components/ui';
@@ -28,6 +29,7 @@ export default function PollPage() {
 
   const [poll, setPoll] = useState<PollWithOptions | null>(null);
   const [loading, setLoading] = useState(true);
+  const [redirecting, setRedirecting] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [order, setOrder] = useState<string[]>([]);
@@ -52,6 +54,12 @@ export default function PollPage() {
     try {
     const [p, user] = await Promise.all([getPoll(pollId), currentUser()]);
     const uid = user?.uid ?? null;
+    if (p?.kind === DATE_PICKING_KIND && p.target_month) {
+      // Keep the spinner up while the calendar page loads.
+      setRedirecting(true);
+      router.replace(datePickingPath(p.target_month));
+      return;
+    }
     setUserId(uid);
     setPoll(p);
     if (p && uid) {
@@ -76,7 +84,7 @@ export default function PollPage() {
     } catch (error) {
       setMessage({ text: error instanceof Error ? error.message : 'Could not load poll responses.', variant: 'error' });
     } finally { setLoading(false); }
-  }, [pollId]);
+  }, [pollId, router]);
 
   useEffect(() => {
     load();
@@ -173,7 +181,7 @@ export default function PollPage() {
     } finally { setCreating(false); }
   };
 
-  if (loading) return <LoadingSpinner text="Loading poll…" className="mt-8" />;
+  if (loading || redirecting) return <LoadingSpinner text="Loading poll…" className="mt-8" />;
 
   if (!userId) {
     return (

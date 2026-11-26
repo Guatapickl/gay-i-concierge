@@ -1,0 +1,243 @@
+{
+  "base": "http://localhost:4193",
+  "month": "2026-12",
+  "startedAt": "2026-11-26T16:02:40.259Z",
+  "ballotResponses": [
+    {
+      "path": "/api/polls/date-picking-2026-12/ballot",
+      "status": 200,
+      "at": "2026-11-26T16:02:46.532Z"
+    },
+    {
+      "path": "/api/polls/date-picking-2026-12/ballot",
+      "status": 200,
+      "at": "2026-11-26T16:02:50.393Z"
+    },
+    {
+      "path": "/api/polls/date-picking-2026-12/ballot",
+      "status": 409,
+      "at": "2026-11-26T16:02:55.093Z"
+    }
+  ],
+  "console": [],
+  "steps": [
+    {
+      "step": "seed",
+      "month": "2026-12",
+      "offeredDays": 22,
+      "firstOffered": "2026-12-10",
+      "closesAt": "2026-12-03T16:02:41.516Z",
+      "emailLinkPath": "/dates/2026-12",
+      "emailSubject": "Pick your December dates"
+    },
+    {
+      "step": "email-link-signed-out",
+      "landedOn": "/auth/sign-in?next=%2Fdates%2F2026-12"
+    },
+    {
+      "step": "magic-link",
+      "continuePath": "/auth/callback?next=%2Fdates%2F2026-12",
+      "landedOn": "/dates/2026-12",
+      "sessionCookie": true
+    },
+    {
+      "step": "sign-in",
+      "landedOn": "/dates/2026-12",
+      "sessionCookie": true
+    },
+    {
+      "step": "fresh-calendar",
+      "heading": "Pick your December dates",
+      "eyebrow": "DATE PICKING OPEN",
+      "status": "Nothing is saved yet. Press Save my dates, even if every day works for you.",
+      "counts": "0 preferred · 0 unavailable · 22 available",
+      "daysInMonth": 31,
+      "offered": 22,
+      "tooSoon": [
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09"
+      ],
+      "states": [
+        "available"
+      ],
+      "firstLabel": "Thursday, December 10: Available"
+    },
+    {
+      "step": "screenshot",
+      "name": "desktop-1-every-day-available"
+    },
+    {
+      "step": "tap-cycle",
+      "day": "2026-12-12",
+      "afterEachTap": [
+        {
+          "state": "preferred",
+          "label": "Saturday, December 12: I prefer this day"
+        },
+        {
+          "state": "unavailable",
+          "label": "Saturday, December 12: Unavailable"
+        },
+        {
+          "state": "available",
+          "label": "Saturday, December 12: Available"
+        }
+      ]
+    },
+    {
+      "step": "screenshot",
+      "name": "desktop-2-marked-not-saved"
+    },
+    {
+      "step": "first-save",
+      "counts": "2 preferred · 1 unavailable · 19 available",
+      "stored": {
+        "exists": true,
+        "ballotsForCycle": 1,
+        "fields": [
+          "available_option_ids",
+          "created_at",
+          "poll_id",
+          "preferred_option_ids",
+          "unavailable_option_ids",
+          "updated_at",
+          "user_id"
+        ],
+        "preferred": [
+          "2026-12-12",
+          "2026-12-15"
+        ],
+        "unavailable": [
+          "2026-12-19"
+        ],
+        "availableCount": 21,
+        "createdAt": "2026-11-26T16:02:46.509Z",
+        "updatedAt": "2026-11-26T16:02:46.509Z"
+      }
+    },
+    {
+      "step": "screenshot",
+      "name": "desktop-3-saved"
+    },
+    {
+      "step": "reopen",
+      "status": "Your dates are saved.",
+      "counts": "2 preferred · 1 unavailable · 19 available",
+      "2026-12-12": "preferred",
+      "2026-12-15": "preferred",
+      "2026-12-19": "unavailable"
+    },
+    {
+      "step": "second-save",
+      "counts": "9 preferred · 1 unavailable · 12 available",
+      "stored": {
+        "exists": true,
+        "ballotsForCycle": 1,
+        "fields": [
+          "available_option_ids",
+          "created_at",
+          "poll_id",
+          "preferred_option_ids",
+          "unavailable_option_ids",
+          "updated_at",
+          "user_id"
+        ],
+        "preferred": [
+          "2026-12-12",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31"
+        ],
+        "unavailable": [
+          "2026-12-22"
+        ],
+        "availableCount": 21,
+        "createdAt": "2026-11-26T16:02:46.509Z",
+        "updatedAt": "2026-11-26T16:02:50.377Z"
+      }
+    },
+    {
+      "step": "mobile-layout",
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "step": "screenshot",
+      "name": "mobile-4-second-save"
+    },
+    {
+      "step": "screenshot",
+      "name": "mobile-5-second-save-dark"
+    },
+    {
+      "step": "stored-answers",
+      "answered": 1,
+      "noAnswer": 2,
+      "members": [
+        {
+          "answer": "saved",
+          "preferred": 9,
+          "unavailable": 1
+        },
+        {
+          "answer": "no_answer",
+          "preferred": 0,
+          "unavailable": 0
+        },
+        {
+          "answer": "no_answer",
+          "preferred": 0,
+          "unavailable": 0
+        }
+      ],
+      "availableOnEveryDay": [
+        1,
+        0
+      ],
+      "daysOffered": 22
+    },
+    {
+      "step": "old-vote-page",
+      "landedOn": "/dates/2026-12"
+    },
+    {
+      "step": "save-after-closing",
+      "alerts": [
+        "Voting has closed. Your previous response has been kept."
+      ],
+      "response": 409,
+      "storedUnchanged": true
+    },
+    {
+      "step": "screenshot",
+      "name": "desktop-6-save-refused-after-closing"
+    },
+    {
+      "step": "closed-calendar",
+      "eyebrow": "DATE PICKING CLOSED",
+      "status": "Voting has closed. These are the dates you saved.",
+      "saveButton": false,
+      "enabledDays": 0,
+      "2026-12-12": "preferred",
+      "2026-12-22": "unavailable"
+    },
+    {
+      "step": "screenshot",
+      "name": "desktop-7-closed"
+    }
+  ],
+  "result": "pass",
+  "finishedAt": "2026-11-26T16:02:57.162Z"
+}

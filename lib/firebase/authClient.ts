@@ -19,6 +19,7 @@ import {
   onAuthStateChanged,
   type User,
 } from 'firebase/auth';
+import { safeNextPath } from '../safeNextPath';
 import { firebaseAuth, googleProvider } from './client';
 
 const EMAIL_LINK_KEY = 'gayiclub:emailForSignIn';
@@ -77,9 +78,14 @@ export async function signInWithGoogle() {
   return cred.user;
 }
 
-export async function sendMagicLink(email: string) {
+/**
+ * `next` is the page the member was trying to open (for example the date
+ * picking calendar from a club email); the callback returns them there.
+ */
+export async function sendMagicLink(email: string, next = '/') {
+  const destination = safeNextPath(next);
   await sendSignInLinkToEmail(firebaseAuth, email, {
-    url: `${siteUrl()}/auth/callback`,
+    url: `${siteUrl()}/auth/callback${destination === '/' ? '' : `?next=${encodeURIComponent(destination)}`}`,
     handleCodeInApp: true,
   });
   try { window.localStorage.setItem(EMAIL_LINK_KEY, email); } catch {}

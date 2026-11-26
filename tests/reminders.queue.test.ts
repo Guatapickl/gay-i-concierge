@@ -52,6 +52,19 @@ describe('reminder delivery claims', () => {
     await processDueReminders();
     expect(sendEmail).not.toHaveBeenCalled();
   });
+  it('honors an opt-out made after a date picking invitation was queued', async () => {
+    state.rows.set('queue-1', { ...state.rows.get('queue-1'), kind: 'date_picking_invite' });
+    state.optedIn = false;
+    await processDueReminders();
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(state.rows.get('queue-1')?.status).toBe('cancelled');
+  });
+  it('sends a date picking invitation to a member who has not unsubscribed', async () => {
+    state.rows.set('queue-1', { ...state.rows.get('queue-1'), kind: 'date_picking_invite' });
+    await processDueReminders();
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(state.rows.get('queue-1')?.status).toBe('sent');
+  });
   it('honors a poll invitation opt-out after it was queued', async () => {
     state.optedIn = false;
     await processDueReminders();

@@ -1,0 +1,32 @@
+{
+  "mode": "status",
+  "project": "gayiclub",
+  "cycleId": "test-inbox-date-picking-2026-12-1",
+  "checkedAt": "2026-11-26T16:10:05.309Z",
+  "rows": [
+    {
+      "recipient": "delivered@resend.dev",
+      "queueId": "91f8f69a898b08c4c810cae4212743d6e12a92260c0bfcdec6787b2214139b62",
+      "exists": true,
+      "kind": "date_picking_invite",
+      "status": "sent",
+      "subject": "Pick your December dates",
+      "attempts": 1,
+      "error": null,
+      "queuedAt": "2026-11-26T16:00:44.576Z",
+      "sentAt": "2026-11-26T16:10:01.772Z"
+    },
+    {
+      "recipient": "praxis+gayiclub@vibeshiftai.com",
+      "queueId": "c0362d17ed86a3b9e0042f4b1b697baece6618e7b1f58eb6c92159aceaedce5e",
+      "exists": true,
+      "kind": "date_picking_invite",
+      "status": "sent",
+      "subject": "Pick your December dates",
+      "attempts": 1,
+      "error": null,
+      "queuedAt": "2026-11-26T16:00:44.576Z",
+      "sentAt": "2026-11-26T16:10:02.059Z"
+    }
+  ]
+}

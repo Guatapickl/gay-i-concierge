@@ -161,7 +161,7 @@ export type EmailReminder = {
   event_id: string | null;
   recipient_email: string;
   recipient_user_id: string | null;
-  kind: 'event_reminder' | 'rsvp_confirmation' | 'agenda_published' | 'event_cancelled' | 'digest' | 'custom' | 'poll_invite' | 'poll_result' | 'meeting_reminder';
+  kind: 'event_reminder' | 'rsvp_confirmation' | 'agenda_published' | 'event_cancelled' | 'digest' | 'custom' | 'poll_invite' | 'poll_result' | 'meeting_reminder' | 'date_picking_invite';
   subject: string;
   body_html: string;
   body_text: string | null;
@@ -196,6 +196,10 @@ export type Resource = {
  * Meeting date poll (ranked-choice vote on candidate dates).
  */
 export type MeetingPoll = {
+  /** Absent on the old ranked polls. `date_picking` is a month calendar cycle (lib/date-picking.ts). */
+  kind?: 'date_picking';
+  /** `YYYY-MM`, the month a date picking cycle or an automated poll is choosing a day in. */
+  target_month?: string;
   auto_schedule?: boolean;
   result_status?: string;
   tie_option_ids?: string[];
@@ -258,6 +262,11 @@ export type MeetingPollBallot = {
   user_id: string;
   available_option_ids: string[];
   unavailable_option_ids: string[];
+  /**
+   * Date picking ballots only: the days the member marked "I prefer this day".
+   * Always a subset of `available_option_ids`. Absent on ranked ballots.
+   */
+  preferred_option_ids?: string[];
   created_at: string;
   updated_at: string;
 };

@@ -1,0 +1,51 @@
+{
+  "mode": "apply",
+  "project": "gayiclub",
+  "cycleId": "test-inbox-date-picking-2026-12-1",
+  "month": "2026-12",
+  "kind": "date_picking_invite",
+  "recipients": [
+    "delivered@resend.dev",
+    "praxis+gayiclub@vibeshiftai.com"
+  ],
+  "accountsChecked": 12,
+  "accountsWithEmail": 12,
+  "invitableMembers": 12,
+  "recipientsThatAreAccounts": 0,
+  "queued": 2,
+  "skipped": 0,
+  "queuedAt": "2026-11-26T16:00:44.576Z",
+  "invitationRowsBefore": 0,
+  "invitationRowsAfter": 2,
+  "everyInvitationRecipientInProject": [
+    "delivered@resend.dev",
+    "praxis+gayiclub@vibeshiftai.com"
+  ],
+  "invitationRecipientsThatAreAccounts": 0,
+  "rows": [
+    {
+      "recipient": "delivered@resend.dev",
+      "queueId": "91f8f69a898b08c4c810cae4212743d6e12a92260c0bfcdec6787b2214139b62",
+      "exists": true,
+      "kind": "date_picking_invite",
+      "status": "pending",
+      "subject": "Pick your December dates",
+      "attempts": 0,
+      "error": null,
+      "queuedAt": "2026-11-26T16:00:44.576Z",
+      "sentAt": null
+    },
+    {
+      "recipient": "praxis+gayiclub@vibeshiftai.com",
+      "queueId": "c0362d17ed86a3b9e0042f4b1b697baece6618e7b1f58eb6c92159aceaedce5e",
+      "exists": true,
+      "kind": "date_picking_invite",
+      "status": "pending",
+      "subject": "Pick your December dates",
+      "attempts": 0,
+      "error": null,
+      "queuedAt": "2026-11-26T16:00:44.576Z",
+      "sentAt": null
+    }
+  ]
+}

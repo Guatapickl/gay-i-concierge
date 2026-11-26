@@ -1,0 +1,17 @@
+{
+  "mode": "dry-run",
+  "project": "gayiclub",
+  "cycleId": "test-inbox-date-picking-2026-12-1",
+  "month": "2026-12",
+  "kind": "date_picking_invite",
+  "recipients": [
+    "delivered@resend.dev",
+    "praxis+gayiclub@vibeshiftai.com"
+  ],
+  "accountsChecked": 12,
+  "accountsWithEmail": 12,
+  "invitableMembers": 12,
+  "recipientsThatAreAccounts": 0,
+  "wouldQueue": 2,
+  "note": "Dry run: nothing was queued. Add --apply to send."
+}
