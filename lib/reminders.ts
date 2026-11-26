@@ -237,10 +237,10 @@ export async function processDueReminders(limit = 50): Promise<{
     try {
       // Poll invitations go to registered members. Recheck just before sending so
       // an unsubscribe made after queueing still prevents delivery.
-      if (row.kind === 'poll_invite') {
+      if (row.kind === 'poll_invite' || row.kind === 'date_picking_invite') {
         const unsubscribed = await listUnsubscribedEmails(db, [row.recipient_email]);
         if (unsubscribed.has(row.recipient_email.trim().toLowerCase())) {
-          await docRef.update({ status: 'cancelled', error: 'Poll invitation cancelled: recipient unsubscribed from club email.' });
+          await docRef.update({ status: 'cancelled', error: 'Invitation cancelled: recipient unsubscribed from club email.' });
           continue;
         }
       }
