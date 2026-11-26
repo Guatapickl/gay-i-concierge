@@ -1,27 +1,30 @@
 # Members pick dates on a month calendar (build 1): November 26, 2026
 
-Nexus task `2024e4b0-a560-416f-a840-aca59791359d`, build stage 1 of `docs/plans/2026-11-25-streamlined-site-plan.md`. This stage builds the member side only. Branch `praxis/run/2024e4b0-a560-416f-a840-aca59791359d`.
+**Built and checked, not live.** The member calendar and its invitation email are finished on a branch and pass every check below. Nothing has been rolled out to gayiclub.com, so no member can use it yet.
 
-## In plain language
+**The invitation reached a real test inbox.** "Pick your December dates" arrived in the Praxis support inbox at 2026-11-26T16:10:03Z, one second after the live sender sent it, in the inbox and not in spam. No member address was sent anything.
 
-What a member can do once this is live:
+**Still open:**
 
-- Open one link from a club email (`/dates/2026-12` for December) and, after signing in, land on that month's calendar. This works for password sign-in and for the emailed magic link.
-- See every offered day as available. Tapping a day changes it to "I prefer this day", tapping again changes it to "unavailable", and a third tap returns it to available. Each state has its own icon and words.
-- Prefer as many days as they like, press Save my dates, and come back later to change the answer. The newest save replaces the earlier one. Once voting closes the calendar is read-only and a late save is refused.
+- Rollout to the live site (see "Rollout").
+- Nothing starts a cycle. No screen or schedule opens a month or invites members. That is build 2 (automatic start, reminder, ranking, results, booking). The old ranked polls are still there and unchanged; removing them is build 3.
+- The second test address, the mail provider's own test sink, has no inbox anyone can open. For that address the record stops at "the provider accepted it".
+- The button in the test email points at the live address, which answers "page not found" until rollout.
+- The calendar was proven in a browser against local test databases, not against the live site.
+
+## What a member gets
+
+- One link from a club email (`/dates/2026-12` for December). After signing in, by password or by emailed magic link, they land on that month's calendar.
+- Every offered day starts as available. Tapping a day changes it to "I prefer this day", tapping again changes it to "unavailable", and a third tap returns it to available. Each state has its own icon and words.
+- They can prefer as many days as they like, press Save my dates, and come back later to change the answer. The newest save replaces the earlier one. Once voting closes the calendar is read-only and a late save is refused.
 - Days that fall less than 7 days after voting closes are shown as "Too soon" and cannot be tapped, because the room could not be requested in time.
 
-What Robert has now:
+## What Robert gets
 
-- The invitation email, "Pick your December dates", with one button. It was sent to two test inboxes only. No member received anything.
+- The invitation email, "Pick your December dates", with one button.
 - A stored record the organizer side will read in build 2: for each member, saved or no answer; for each day, how many members prefer it and how many cannot make it. A member who never pressed Save is reported as no answer and is not counted as available on any day.
 
-What is not done or not proven:
-
-- **Nothing is live yet.** This work is on a branch and has not been rolled out to gayiclub.com. The calendar address returns "page not found" on the live site until it is. See "Rollout" below.
-- **Nothing starts a cycle.** No screen or schedule opens a month or invites members. That is build 2 (automatic start, reminder, ranking, results, booking). The old ranked polls are still there and unchanged; removing them is build 3.
-- **Arrival in the Praxis test inbox was not seen by me.** The mail provider accepted both test messages (details below), but this run has no tool that reads that inbox. Robert or Praxis can confirm by looking for "Pick your December dates" in the Praxis support inbox. The button in that test email points at the live address, which does not exist until rollout.
-- The calendar was proven in a browser against local test databases, not against the live site.
+Nexus task `2024e4b0-a560-416f-a840-aca59791359d`, build stage 1 of `docs/plans/2026-11-25-streamlined-site-plan.md`, member side only. Branch `praxis/run/2024e4b0-a560-416f-a840-aca59791359d`.
 
 ## How it is stored
 
@@ -105,10 +108,23 @@ Screenshots are in `evidence/date-picking-member/` (desktop, mobile, and mobile 
 
 Sent with `npm run dates:test-invite` (`scripts/date-picking-test-invite.ts`). The script only queues the addresses named on the command line, refuses the whole run if any of them belongs to a club account, and uses a test-only cycle ID, so it created no calendar and could not reach a member.
 
-- Recipients: `delivered@resend.dev` (the mail provider's own test sink) and the Praxis support inbox already used for the September launch mail test.
+- Recipients: `delivered@resend.dev` (the mail provider's own test sink) and `praxis+gayiclub@vibeshiftai.com` (the Praxis support inbox already used for the September launch mail test).
 - Before queueing, both addresses were compared with all 12 club accounts: neither is one (`evidence/date-picking-member/test-invite-dry-run.json`).
 - 2 rows were written to the live mail queue at 2026-11-26T16:00:44Z. Before that the project held 0 date picking invitation rows; after, 2, both to the test addresses (`evidence/date-picking-member/test-invite-queued.json`).
-- The live ten-minute sender picked both up on its next run and the mail provider accepted both on the first attempt: status `sent`, no error, at 2026-11-26T16:10:01Z and 16:10:02Z (`evidence/date-picking-member/test-invite-sent.json`). "Sent" means the provider accepted the message. I could not look inside either inbox.
+- The live ten-minute sender picked both up on its next run and the mail provider accepted both on the first attempt: status `sent`, no error, at 2026-11-26T16:10:01Z and 16:10:02Z (`evidence/date-picking-member/test-invite-sent.json`). "Sent" means the provider accepted the message; it is not the proof of arrival. That is the next line.
+- **Arrival, seen in the inbox.** A read-only search of the Praxis support mailbox found exactly one message with this subject (`evidence/date-picking-member/test-invite-inbox-receipt.json`, made by `evidence/date-picking-member/scripts/inbox-receipt.mjs`):
+
+  | What | Observed | Line in the receipt file |
+  |---|---|---|
+  | Recipient | `Delivered-To` and `To` are both the Praxis support test address | 32, 36 |
+  | Subject | "Pick your December dates" | 38 |
+  | Sent | `Date: Thu, 26 Nov 2026 16:10:02 +0000`, matching the queue row's `sentAt` of 16:10:02.059Z | 40 |
+  | Arrived | stored by the mailbox at 2026-11-26T16:10:03Z | 28 |
+  | Where | 1 in the inbox, 0 in spam | 12 to 21 |
+  | Sender | From `noreply@gayiclub.com`; SPF, DKIM and DMARC all pass | 34, 35 |
+
+  The search opened each folder read-only, looked only at messages with this subject, and kept only delivery headers. It is the same kind of check the September mail test used (`mail-findings-2026-09-06.md`).
+- **The provider's test sink.** `delivered@resend.dev` is a simulator address with no inbox to open, and its delivery event can only be read with the mail provider's key, which this run does not hold. For that address the evidence is acceptance only.
 - The message as queued: `evidence/date-picking-member/invitation-email.html`, `.txt` and `.png`. Subject "Pick your December dates"; one button, "Pick your dates"; the account footer and unsubscribe link of the existing poll invitation.
 
 These 2 rows are the only production change made by this stage. No cycle, poll, ballot, setting or member record was written on the live project.
