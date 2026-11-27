@@ -198,6 +198,33 @@ describe('Send it now and Hold this month (D1)', () => {
     expect(await sendDatePickingNow(db, auth, MONTH, ORGANIZER, beforeEnd)).toMatchObject({ created: true });
   });
 
+  it('a hold saved after the scheduler planned its run, but before it created the cycle, still stops it', async () => {
+    // The scheduler has read no hold and planned to start January; Robert's hold
+    // commits just before the scheduler's creating transaction runs.
+    const transaction = memory.runTransaction.bind(memory);
+    let holdResponse: unknown = null;
+    memory.runTransaction = (async (fn: Parameters<typeof transaction>[0]) => {
+      if (holdResponse === null) { holdResponse = 'pending'; holdResponse = await setDatePickingHold(db, MONTH, true, ORGANIZER, afterEnd); }
+      return transaction(fn);
+    }) as typeof memory.runTransaction;
+    const result = await runDatePicking(db, auth, afterEnd);
+    expect(holdResponse).toEqual({ month: MONTH, held: true, alreadyStarted: false });
+    expect(result.errors).toEqual([]);
+    expect(result.started).toEqual([]);
+    expect(result.skipped).toEqual([{ month: MONTH, eventId: MEETING.id, reason: 'held' }]);
+    expect(memory.paths('meeting_polls')).toEqual([]);
+    expect(memory.paths('meeting_poll_options')).toEqual([]);
+    expect(memory.paths('email_reminders')).toEqual([]);
+    // Send it now still starts the held month.
+    memory.runTransaction = transaction;
+    expect(await sendDatePickingNow(db, auth, MONTH, ORGANIZER, afterEnd)).toMatchObject({ created: true, held: false, invitesQueued: 4 });
+  });
+
+  it('a hold saved after the cycle was created says it already started', async () => {
+    await runDatePicking(db, auth, afterEnd);
+    expect(await setDatePickingHold(db, MONTH, true, ORGANIZER, afterEnd)).toEqual({ month: MONTH, held: true, alreadyStarted: true });
+  });
+
   it('Send it now refuses a month that has passed or is not a month', async () => {
     await expect(sendDatePickingNow(db, auth, '2026-11', ORGANIZER, afterEnd)).rejects.toMatchObject({ status: 409 });
     await expect(sendDatePickingNow(db, auth, 'January', ORGANIZER, afterEnd)).rejects.toMatchObject({ status: 400 });
@@ -361,6 +388,56 @@ describe('closing, results and the automatic booking (D2, D3, D6)', () => {
     // February still closed, booked and reported.
     expect(result.closes).toMatchObject({ closed: 1, booked: 1 });
     expect(memory.get('meeting_polls/date-picking-2027-02')).toMatchObject({ status: 'closed', result_status: 'scheduled', event_id: pollEventId('date-picking-2027-02') });
+  });
+
+  it('a ballot that commits after the ranking was read is included in the stored ranking, the results email and the booking', async () => {
+    await runDatePicking(db, auth, afterEnd);
+    await save('ana', [20], []);
+    // Robert's save was accepted just before the deadline (its open check uses its
+    // request time) but commits after the closer read the ballots for its ranking.
+    const transaction = memory.runTransaction.bind(memory);
+    let robertSaved = false;
+    memory.runTransaction = (async (fn: Parameters<typeof transaction>[0]) => {
+      if (!robertSaved) { robertSaved = true; await save(ORGANIZER, [], [20], new Date('2026-12-21T01:34:59.999Z')); }
+      return transaction(fn);
+    }) as typeof memory.runTransaction;
+    const result = await runDatePicking(db, auth, new Date('2026-12-21T01:35:00.001Z'));
+    memory.runTransaction = transaction;
+    expect(robertSaved).toBe(true);
+    expect(result.errors).toEqual([]);
+    expect(result.closes).toMatchObject({ closed: 1, booked: 1 });
+    // The 20th is dropped because of Robert's accepted answer; the earliest remaining day is booked.
+    const stored = memory.get(`date_picking_results/${POLL}`)!;
+    expect((stored.ranked as { date: string }[]).map(d => d.date)).not.toContain('2027-01-20');
+    expect((stored.ranked as { date: string }[])[0].date).toBe('2027-01-01');
+    expect(adminToIso(memory.get(`events/${pollEventId(POLL)}`)!.event_datetime)).toBe('2027-01-01T23:30:00.000Z');
+    const text = String(rows(DATE_PICKING_RESULTS_KIND)[0].body_text);
+    expect(text).toContain('Left out because you marked them unavailable: Wednesday, January 20');
+    expect(text).toContain('2 of 5 members answered.');
+    // Voting is now closed: a later save is refused and changes nothing.
+    await expect(save('ben', [20], [], new Date('2026-12-21T01:34:59.999Z'))).rejects.toMatchObject({ status: 409 });
+  });
+
+  it('when answers keep landing during the close, it leaves the cycle open and the next run closes it with all of them', async () => {
+    await runDatePicking(db, auth, afterEnd);
+    const transaction = memory.runTransaction.bind(memory);
+    const savers = [ORGANIZER, 'ana', 'ben', 'cy', 'dee'];
+    let saving = false;
+    memory.runTransaction = (async (fn: Parameters<typeof transaction>[0]) => {
+      // Each closing attempt finds one more answer landing after its ranking read.
+      const next = saving ? undefined : savers.shift();
+      if (next) { saving = true; try { await save(next, [3], [], new Date('2026-12-21T01:34:59.999Z')); } finally { saving = false; } }
+      return transaction(fn);
+    }) as typeof memory.runTransaction;
+    const first = await runDatePicking(db, auth, closed);
+    memory.runTransaction = transaction;
+    expect(savers).toEqual([]);
+    expect(first.errors).toEqual([{ step: `close ${POLL}`, error: expect.stringContaining('still being saved') }]);
+    expect(memory.get(`meeting_polls/${POLL}`)!.results_queued_at).toBeFalsy();
+    expect(rows(DATE_PICKING_RESULTS_KIND)).toEqual([]);
+    const second = await runDatePicking(db, auth, new Date(closed.getTime() + 300_000));
+    expect(second.errors).toEqual([]);
+    expect(String(rows(DATE_PICKING_RESULTS_KIND)[0].body_text)).toContain('5 of 5 members answered.');
   });
 
   it('ignores the old weekend automation switch, which Robert turned off (D5)', async () => {

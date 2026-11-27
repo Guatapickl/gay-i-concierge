@@ -38,9 +38,7 @@ export async function POST(req: Request) {
   if (who instanceof NextResponse) return who;
   let body: { action?: unknown; month?: unknown };
   try {
-    const raw = await req.text();
-    if (raw.length > 2000) return NextResponse.json({ error: 'Request too large.' }, { status: 413, headers: NO_STORE });
-    body = JSON.parse(raw);
+    body = await req.json();
   } catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400, headers: NO_STORE }); }
   const month = typeof body?.month === 'string' ? body.month : '';
   try {

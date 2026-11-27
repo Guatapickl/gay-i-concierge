@@ -33,7 +33,7 @@ import {
 } from './emailTemplates';
 import { listUnsubscribedEmails } from './meetingReminders';
 import { memberDisplayName } from './memberName';
-import { openDatePicking, queueDatePickingInvites, readDatePickingAnswers, type DatePickingInviteRecipient } from './date-picking';
+import { DATE_PICKING_CONTROLS, openDatePicking, queueDatePickingInvites, readDatePickingAnswers, type DatePickingInviteRecipient } from './date-picking';
 import { DATE_PICKING_KIND, addDays, closesAtFor, datePickingPollId, dayLabel, isMonth, monthLabel, offeredDays } from './date-picking-days';
 import { RESULTS_TOP_DAYS, chooseBooking, rankDatePickingDays, type RankedDay } from './date-picking-ranking';
 import { followingMonth } from './meeting-workflow-dates';
@@ -86,7 +86,7 @@ export type DatePickingCycle = MeetingPoll & {
 type Config = { ownerUid?: string; defaultMeetingTime?: string; defaultMeetingLocation?: string };
 type EventRow = { id: string; event_datetime: string; end_datetime?: string | null };
 
-const controls = (db: Firestore) => db.collection('date_picking_controls');
+const controls = (db: Firestore) => db.collection(DATE_PICKING_CONTROLS);
 const resultsCollection = (db: Firestore) => db.collection('date_picking_results');
 
 /** One queue row per cycle, kind and address, ever. */
@@ -204,13 +204,18 @@ async function queueCycleInvites(db: Firestore, auth: Auth, pollId: string, now:
   return queued;
 }
 
-export type StartResult = { month: string; pollId: string; created: boolean; invitesQueued: number; closesAt: string; days: number };
+export type StartResult = { month: string; pollId: string; created: boolean; held: boolean; invitesQueued: number; closesAt: string; days: number };
 
-/** Open the month's calendar and email everyone. Safe to call again: it starts nothing twice. */
+/**
+ * Open the month's calendar and email everyone. Safe to call again: it starts nothing twice.
+ * The automatic start re-checks Robert's hold inside the creating transaction
+ * (`respectHold`), so a hold saved after the scheduler planned its run still
+ * stops it. Send it now is an explicit organizer action and ignores the hold.
+ */
 export async function startDatePicking(db: Firestore, auth: Auth, args: { month: string; now: Date; actorUid: string | null; trigger: 'automatic' | 'send_now'; sourceEventId?: string | null }): Promise<StartResult> {
-  const opened = await openDatePicking(db, { month: args.month, openedAt: args.now, createdBy: args.actorUid, startedBy: args.trigger, sourceEventId: args.sourceEventId ?? null });
-  const invitesQueued = await queueCycleInvites(db, auth, opened.pollId, args.now);
-  return { month: args.month, pollId: opened.pollId, created: opened.created, invitesQueued, closesAt: opened.closesAt, days: opened.days.length };
+  const opened = await openDatePicking(db, { month: args.month, openedAt: args.now, createdBy: args.actorUid, startedBy: args.trigger, sourceEventId: args.sourceEventId ?? null, respectHold: args.trigger === 'automatic' });
+  const invitesQueued = opened.held ? 0 : await queueCycleInvites(db, auth, opened.pollId, args.now);
+  return { month: args.month, pollId: opened.pollId, created: opened.created, held: opened.held, invitesQueued, closesAt: opened.closesAt, days: opened.days.length };
 }
 
 export type StartSkip = { month: string; eventId: string; reason: 'past_month' | 'too_late' | 'meeting_already_booked' | 'already_started' | 'held' };
@@ -246,7 +251,7 @@ export function planAutomaticStarts(input: { events: EventRow[]; cycleMonths: Se
 }
 
 async function readHeldMonths(db: Firestore): Promise<Set<string>> {
-  const snap = await db.collection('date_picking_controls').where('held', '==', true).get();
+  const snap = await controls(db).where('held', '==', true).get();
   return new Set(snap.docs.map(d => d.id).filter(isMonth));
 }
 
@@ -259,13 +264,17 @@ export async function runAutomaticStarts(db: Firestore, auth: Auth, now: Date) {
   const [events, cycles, held] = await Promise.all([readEvents(db), listCycles(db), readHeldMonths(db)]);
   const plan = planAutomaticStarts({ events, cycleMonths: new Set(cycles.map(c => c.target_month!).filter(Boolean)), heldMonths: held, now });
   const started: StartResult[] = [];
+  const skipped = [...plan.skipped];
   for (const item of plan.start) {
-    started.push(await startDatePicking(db, auth, { month: item.month, now, actorUid: null, trigger: 'automatic', sourceEventId: item.sourceEventId }));
+    const result = await startDatePicking(db, auth, { month: item.month, now, actorUid: null, trigger: 'automatic', sourceEventId: item.sourceEventId });
+    // Held between the plan and the creating transaction: nothing was created or sent.
+    if (result.held) skipped.push({ month: item.month, eventId: item.sourceEventId, reason: 'held' });
+    else started.push(result);
   }
   // Recovery: a cycle whose invitations were interrupted finishes queueing them (each address still at most once).
   let resumed = 0;
   for (const cycle of cycles) if (!cycle.invites_queued_at) resumed += await queueCycleInvites(db, auth, cycle.id, now);
-  return { started, skipped: plan.skipped, resumedInvites: resumed };
+  return { started, skipped, resumedInvites: resumed };
 }
 
 // ---------------------------------------------------------------------------
@@ -282,8 +291,17 @@ export async function sendDatePickingNow(db: Firestore, auth: Auth, month: strin
 /** Hold or release a month. A hold stops the automatic start; it does not undo a cycle that already started. */
 export async function setDatePickingHold(db: Firestore, month: string, held: boolean, actorUid: string, now = new Date()): Promise<{ month: string; held: boolean; alreadyStarted: boolean }> {
   if (!isMonth(month)) throw new PollActionError('Choose a month as YYYY-MM.');
-  await controls(db).doc(month).set({ month, held, updated_by: actorUid, updated_at: now.toISOString(), ...(held ? { held_at: now.toISOString() } : { released_at: now.toISOString() }) }, { merge: true });
-  return { month, held, alreadyStarted: !!(await readCycle(db, datePickingPollId(month))) };
+  // One transaction that reads the cycle and writes the hold, serialized with the
+  // automatic start (which reads the hold when it creates the cycle): either the
+  // hold lands first and no cycle is created, or the cycle exists and this says so.
+  const holdRef = controls(db).doc(month);
+  const pollRef = db.collection('meeting_polls').doc(datePickingPollId(month));
+  const alreadyStarted = await db.runTransaction(async tx => {
+    const [cycle] = await Promise.all([tx.get(pollRef), tx.get(holdRef)]);
+    tx.set(holdRef, { month, held, updated_by: actorUid, updated_at: now.toISOString(), ...(held ? { held_at: now.toISOString() } : { released_at: now.toISOString() }) }, { merge: true });
+    return cycle.exists && cycle.data()?.kind === DATE_PICKING_KIND;
+  });
+  return { month, held, alreadyStarted };
 }
 
 export type OrganizerOverview = {
@@ -406,7 +424,7 @@ const NOT_BOOKED_REASON = {
 } as const;
 
 /** Rank a cycle's answers with names. Read-only. */
-export async function computeDatePickingResults(db: Firestore, auth: Auth, month: string, now = new Date()): Promise<DatePickingResults & { organizerUid: string | null; bookingDay: ResultsDay | null; notBookedReason: keyof typeof NOT_BOOKED_REASON | null }> {
+export async function computeDatePickingResults(db: Firestore, auth: Auth, month: string, now = new Date()): Promise<DatePickingResults & { organizerUid: string | null; bookingDay: ResultsDay | null; notBookedReason: keyof typeof NOT_BOOKED_REASON | null; ballotRevision: number }> {
   if (!isMonth(month)) throw new PollActionError('Choose a month as YYYY-MM.');
   const pollId = datePickingPollId(month);
   const [cycle, configSnap, accounts] = await Promise.all([
@@ -438,17 +456,43 @@ export async function computeDatePickingResults(db: Firestore, auth: Auth, month
     noAnswer: noAnswerIds.map(uid => names.get(uid)!).sort((a, b) => a.localeCompare(b)),
     ranked, top: ranked.slice(0, RESULTS_TOP_DAYS), droppedByOrganizer: ranking.droppedByOrganizer.map(withNames),
     booking, organizerUid, bookingDay, notBookedReason,
+    // Read with the cycle, before the ballots: every ballot save bumps it, so a
+    // close that finds a different value knows a ballot landed after this ranking.
+    ballotRevision: Number(cycle.ballot_revision || 0),
   };
 }
 
 /**
+ * How many times closing re-ranks when ballots keep landing during the close.
+ * Source: the provider's own default for a transaction, Firestore
+ * `DEFAULT_MAX_TRANSACTION_ATTEMPTS` = 5 ("maxAttempts ... Defaults to 5",
+ * @google-cloud/firestore types). If it is still changing after that, the
+ * cycle stays open and the next scheduler run closes it.
+ */
+const CLOSE_ATTEMPTS = 5;
+
+/**
  * Close one cycle: rank, book the top day from the saved defaults, queue
  * Robert's results email, all in one transaction guarded by
- * `results_queued_at`. Ballots cannot change after closing (the ballot save
- * refuses once `closes_at` passes), so the ranking read before the
- * transaction is final.
+ * `results_queued_at`.
+ *
+ * The ranking is read before the transaction, so the transaction checks that
+ * the cycle's `ballot_revision` is still the one the ranking was read at. A
+ * ballot save started just before the deadline can commit after the ranking
+ * read (its open check uses its own request time); it bumps the revision, and
+ * the close then re-ranks with it included. Once the close commits, the cycle
+ * is `closed` and every later save is refused, so the stored ranking, the
+ * results email and the booking always include every accepted ballot.
  */
 async function closeCycle(db: Firestore, auth: Auth, cycle: DatePickingCycle, now: Date) {
+  for (let attempt = 0; attempt < CLOSE_ATTEMPTS; attempt++) {
+    const result = await closeCycleOnce(db, auth, cycle, now);
+    if (result !== 'ballots_changed') return result;
+  }
+  throw new PollActionError('Answers were still being saved while voting closed; the next scheduler run will close it.', 409);
+}
+
+async function closeCycleOnce(db: Firestore, auth: Auth, cycle: DatePickingCycle, now: Date) {
   const results = await computeDatePickingResults(db, auth, cycle.target_month!, now);
   const config = ((await db.collection('meeting_automation_config').doc('default').get()).data() || {}) as Config;
   if (!results.organizerUid) throw new PollActionError('Configure meeting_automation_config/default.ownerUid so the results can reach the organizer.', 409);
@@ -484,6 +528,8 @@ async function closeCycle(db: Firestore, auth: Auth, cycle: DatePickingCycle, no
     const [pollSnap, eventSnap, queueSnap, resultSnap] = await Promise.all([tx.get(pollRef), tx.get(eventRef), tx.get(queueRef), tx.get(resultRef)]);
     const current = adminRowOf<DatePickingCycle>(pollSnap);
     if (!pollSnap.exists || current.results_queued_at) return null;
+    // A ballot committed after the ranking was read: rank again with it included.
+    if (Number(current.ballot_revision || 0) !== results.ballotRevision) return 'ballots_changed' as const;
     // A meeting with this cycle's ID that the cycle does not point to is an orphan: never reassign it silently.
     if (event && eventSnap.exists) throw new PollActionError('A meeting already exists for this date picking; review it before closing.', 409);
     if (event) tx.create(eventRef, adminPayloadOf({ ...event, source_poll_id: cycle.id }));

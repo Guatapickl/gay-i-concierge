@@ -74,7 +74,7 @@ export class MemoryFirestore {
     for (let attempt = 0; attempt < 10; attempt++) {
       this.attempts++;
       const read = new Map<string, number>();
-      const writes: { path: string; row: Row; mode: 'set' | 'update' | 'create' }[] = [];
+      const writes: { path: string; row: Row; mode: 'set' | 'merge' | 'update' | 'create' }[] = [];
       const note = (key: string) => { if (!read.has(key)) read.set(key, this.versions.get(key) ?? 0); };
       let held = false;
       const tx = {
@@ -84,7 +84,7 @@ export class MemoryFirestore {
           const docs = this.matches(ref);
           return { empty: !docs.length, docs };
         },
-        set: (ref: DocRef, row: Row) => { writes.push({ path: ref.path, row, mode: 'set' }); },
+        set: (ref: DocRef, row: Row, options?: { merge?: boolean }) => { writes.push({ path: ref.path, row, mode: options?.merge ? 'merge' : 'set' }); },
         update: (ref: DocRef, row: Row) => { writes.push({ path: ref.path, row, mode: 'update' }); },
         create: (ref: DocRef, row: Row) => { writes.push({ path: ref.path, row, mode: 'create' }); },
       };
@@ -99,7 +99,7 @@ export class MemoryFirestore {
         if (write.mode === 'create' && this.rows.has(write.path)) throw new Error(`already exists: ${write.path}`);
         if (write.mode === 'update' && !this.rows.has(write.path)) throw new Error(`missing: ${write.path}`);
       }
-      for (const write of writes) this.write(write.path, write.mode === 'update' ? { ...this.rows.get(write.path), ...write.row } : write.row);
+      for (const write of writes) this.write(write.path, write.mode === 'update' || write.mode === 'merge' ? { ...this.rows.get(write.path), ...write.row } : write.row);
       this.commits++;
       return result;
     }

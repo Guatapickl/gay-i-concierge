@@ -26,6 +26,8 @@ import {
 import type { MeetingPoll, MeetingPollBallot, MeetingPollOption } from '@/types/supabase';
 
 export const DATE_PICKING_INVITE_KIND = 'date_picking_invite';
+/** Organizer controls per month (`held`), server-only: no Firestore rule matches it, so browsers are denied. */
+export const DATE_PICKING_CONTROLS = 'date_picking_controls';
 
 export type OpenDatePickingArgs = {
   /** `YYYY-MM`: the month members choose a day in. */
@@ -37,6 +39,13 @@ export type OpenDatePickingArgs = {
   startedBy?: 'automatic' | 'send_now' | null;
   /** The meeting whose end started an automatic cycle. */
   sourceEventId?: string | null;
+  /**
+   * The automatic start passes true: a month Robert has held is not created.
+   * The hold is read inside the same transaction that creates the cycle, so a
+   * hold that commits first always wins, and one that commits after sees the
+   * cycle and reports it as already started. Send it now leaves this off.
+   */
+  respectHold?: boolean;
 };
 
 /**
@@ -50,7 +59,7 @@ export type OpenDatePickingArgs = {
  * (`runPollOutcomes`) only picks up polls where it is true, so it never
  * scores a calendar cycle with the retired points system.
  */
-export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs): Promise<{ pollId: string; created: boolean; days: string[]; closesAt: string }> {
+export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs): Promise<{ pollId: string; created: boolean; held: boolean; days: string[]; closesAt: string }> {
   if (!isMonth(args.month)) throw new PollActionError('Choose a month as YYYY-MM.');
   if (!Number.isFinite(args.openedAt.getTime())) throw new PollActionError('Invalid opening time.');
   const pollId = datePickingPollId(args.month);
@@ -58,13 +67,15 @@ export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs):
   const days = offeredDays(args.month, closesAt);
   if (!days.length) throw new PollActionError(`No day of ${monthLabel(args.month)} is far enough after closing to request a room.`, 409);
   const pollRef = db.collection('meeting_polls').doc(pollId);
+  const holdRef = db.collection(DATE_PICKING_CONTROLS).doc(args.month);
   const opened = args.openedAt.toISOString();
   return db.runTransaction(async tx => {
-    const existing = await tx.get(pollRef);
+    const [existing, hold] = await Promise.all([tx.get(pollRef), args.respectHold ? tx.get(holdRef) : Promise.resolve(null)]);
     if (existing.exists) {
       const poll = adminRowOf<MeetingPoll>(existing);
-      return { pollId, created: false, days: poll.closes_at ? offeredDays(args.month, poll.closes_at) : days, closesAt: poll.closes_at ?? closesAt };
+      return { pollId, created: false, held: false, days: poll.closes_at ? offeredDays(args.month, poll.closes_at) : days, closesAt: poll.closes_at ?? closesAt };
     }
+    if (hold?.exists && hold.data()?.held === true) return { pollId, created: false, held: true, days, closesAt };
     tx.create(pollRef, adminPayloadOf({
       kind: DATE_PICKING_KIND,
       title: `${monthLabel(args.month)} meeting dates`,
@@ -87,7 +98,7 @@ export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs):
     days.forEach((date, index) => tx.create(db.collection('meeting_poll_options').doc(datePickingOptionId(pollId, date)), adminPayloadOf({
       poll_id: pollId, option_datetime: pollDateTimestamp(date), label: dateLabel(date), date_only: true, sort_order: index,
     })));
-    return { pollId, created: true, days, closesAt };
+    return { pollId, created: true, held: false, days, closesAt };
   });
 }
 

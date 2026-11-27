@@ -1,0 +1,67 @@
+Reviewer command observations (application source was not edited)
+Reviewed source: f79fd82908daa9a136501f9063c7edb6ee0049c9
+
+Command:
+npx vitest run tests/date-picking-organizer.test.ts tests/date-picking-organizer.routes.test.ts tests/date-picking-ranking.test.ts tests/reminders.queue.test.ts
+Exit: 0
+Test Files  4 passed (4)
+Tests  54 passed (54)
+
+Command: npm run lint
+Exit: 0
+36 problems (0 errors, 36 warnings)
+
+Command: npm test
+Exit: 0
+Runs test:lint, test:type, test:smoke, build.
+Smoke tests passed (0 failure(s)).
+Compiled successfully; static generation and build trace collection completed.
+
+Command:
+npx vitest run --dir /tmp/gayiclub-qa-de7577c5 --reporter verbose deadline-race.test.ts
+Exit: 0 (diagnostic asserts the defect's observed state, not the desired behavior)
+{"acceptedBallot":true,"errors":[],"bookedInstant":"2027-01-20T23:30:00.000Z","storedTopDay":"2027-01-20","excludedByRobert":["2027-01-20"],"finalTopDay":"2027-01-01"}
+
+Command:
+npx vitest run --dir /tmp/gayiclub-qa-de7577c5 hold-race.test.ts
+Exit: 0 (diagnostic asserts the defect's observed state, not the desired behavior)
+{"holdResponse":{"month":"2027-01","held":true,"alreadyStarted":false},"started":[{"month":"2027-01","created":true,"invitesQueued":1}],"held":true}
+
+The two sibling *.test.ts.txt files preserve the diagnostic source. They
+interpose an operation at a precise asynchronous boundary in the existing
+MemoryFirestore fixture; they use the real organizer and ballot functions.
+They do not send email, access a live database, or change application code.
+
+Immutable source evidence commands:
+git show f79fd82908daa9a136501f9063c7edb6ee0049c9:lib/date-picking-organizer.ts
+git show f79fd82908daa9a136501f9063c7edb6ee0049c9:app/api/dates/organizer/route.ts
+
+Source locations supporting the observations:
+lib/date-picking-organizer.ts:259 reads holds before starting any transaction.
+lib/date-picking-organizer.ts:263 starts from the cached plan.
+lib/date-picking-organizer.ts:285 writes a hold without serializing cycle creation.
+lib/date-picking-organizer.ts:452 computes the ranking outside the close transaction.
+lib/date-picking-organizer.ts:486 checks only absence/already-closed state.
+lib/date-picking-organizer.ts:499 increments ballot_revision without validating the ranking's revision.
+app/api/dates/organizer/route.ts:42 introduces a 2000-character request cap without a named provider, structural or resource basis.
+
+Mail proof inspected:
+Author observations A66, A67, A88, A92 in the accepted proof bundle.
+docs/launch/evidence/date-picking-organizer/queued.json
+docs/launch/evidence/date-picking-organizer/inbox-receipt-invite.json
+docs/launch/evidence/date-picking-organizer/inbox-receipt-reminder.json
+docs/launch/evidence/date-picking-organizer/inbox-receipt-results.json
+docs/launch/evidence/date-picking-organizer/inbox-receipt-booked.json
+The queue records test addresses only; the inbox receipts show delivery of
+invitation, reminder, results and booking messages to the test organizer.
+No new mail was sent during QA. No live rollout was performed or claimed.
+
+Patch, proof bundle and disclosure hashes were verified with separate shasum commands:
+a1d294310d79f56d5f2fee527c2b91d4a7777aa1c978213d46f66fc6f58d8b84
+bfc85c722311abd9c6b6cb875b3ec223d91eefb171a57098a3170c8e7a8e39cd
+ab807e60f93b8298f8fbb9e1df771b1b3b1546307f856cbd6168f45ea7439c15
+
+The Nexus read for dependency 2024e4b0-a560-416f-a840-aca59791359d returned status completed.
+Immutable diff for firestore.rules, firestore.indexes.json and functions/src/index.ts was empty.
+lib/emailTemplates.ts:509 and :541 both direct readers to the signed-in meeting page for the place.
+meeting_automation_requests/month-2026-12 is a Firestore document identifier, not a missing filesystem deliverable.

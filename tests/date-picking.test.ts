@@ -30,7 +30,7 @@ beforeEach(() => {
 describe('opening a month', () => {
   it('creates one cycle with one option per offered day, closing a week later', async () => {
     const result = await openDatePicking(db, { month: MONTH, openedAt: opened, createdBy: 'organizer' });
-    expect(result).toEqual({ pollId: POLL, created: true, days: monthDays(MONTH), closesAt: '2026-12-22T15:00:00.000Z' });
+    expect(result).toEqual({ pollId: POLL, created: true, held: false, days: monthDays(MONTH), closesAt: '2026-12-22T15:00:00.000Z' });
     const poll = memory.get(`meeting_polls/${POLL}`)!;
     expect(poll).toMatchObject({ kind: 'date_picking', status: 'open', target_month: MONTH, date_only: true, lead_days: ROOM_BOOKING_LEAD_DAYS, ballot_revision: 0, event_id: null });
     expect(adminToIso(poll.closes_at)).toBe('2026-12-22T15:00:00.000Z');
@@ -58,7 +58,7 @@ describe('opening a month', () => {
     await openDatePicking(db, { month: MONTH, openedAt: opened, createdBy: 'organizer' });
     const before = memory.get(`meeting_polls/${POLL}`);
     const again = await openDatePicking(db, { month: MONTH, openedAt: new Date('2026-12-28T17:00:00Z'), createdBy: 'someone-else' });
-    expect(again).toEqual({ pollId: POLL, created: false, days: monthDays(MONTH), closesAt: '2026-12-22T15:00:00.000Z' });
+    expect(again).toEqual({ pollId: POLL, created: false, held: false, days: monthDays(MONTH), closesAt: '2026-12-22T15:00:00.000Z' });
     expect(memory.get(`meeting_polls/${POLL}`)).toEqual(before);
     expect(memory.paths('meeting_polls')).toHaveLength(1);
     expect(memory.paths('meeting_poll_options')).toHaveLength(31);

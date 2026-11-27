@@ -1,0 +1,31 @@
+import { expect, it, vi } from 'vitest';
+import type { Auth } from 'firebase-admin/auth';
+import type { Firestore } from 'firebase-admin/firestore';
+import { MemoryFirestore } from '@/tests/_memoryFirestore';
+import { FakeAdminAuth } from '@/tests/_fakeAdminDb';
+vi.mock('@/lib/firebase/admin', () => ({ adminDb: () => { throw new Error('Not used by this probe'); } }));
+import { runDatePicking, setDatePickingHold } from '@/lib/date-picking-organizer';
+
+it('observes a completed hold between the start plan and cycle creation', async () => {
+  const memory = new MemoryFirestore({
+    'events/dec': { event_datetime: '2026-12-13T23:30:00.000Z' },
+    'meeting_automation_config/default': { ownerUid: 'robert', defaultMeetingTime: '18:30', defaultMeetingLocation: 'Test room' },
+  });
+  const db = memory as unknown as Firestore;
+  const auth = new FakeAdminAuth([{ uid: 'robert', email: 'robert@example.test' }]) as unknown as Auth;
+  const at = new Date('2026-12-14T01:35:00Z');
+  const transaction = memory.runTransaction.bind(memory);
+  let pendingHold = true;
+  let holdResponse: unknown;
+  memory.runTransaction = async fn => {
+    if (pendingHold) {
+      pendingHold = false;
+      holdResponse = await setDatePickingHold(db, '2027-01', true, 'robert', at);
+    }
+    return transaction(fn);
+  };
+  const result = await runDatePicking(db, auth, at);
+  const observed = { holdResponse, started: result.started, held: memory.get('date_picking_controls/2027-01')?.held };
+  console.log(JSON.stringify(observed));
+  expect(observed).toEqual({ holdResponse: { month: '2027-01', held: true, alreadyStarted: false }, started: [{ month: '2027-01', created: true, invitesQueued: 1 }], held: true });
+});

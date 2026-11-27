@@ -18,7 +18,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ month: string }
   if (!(await isAdminUid(user.uid))) return NextResponse.json({ error: 'Organizers only.' }, { status: 403, headers: NO_STORE });
   try {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- internal fields stay on the server
-    const { organizerUid, bookingDay, notBookedReason, ...results } = await computeDatePickingResults(adminDb(), adminAuth(), (await ctx.params).month);
+    const { organizerUid, bookingDay, notBookedReason, ballotRevision, ...results } = await computeDatePickingResults(adminDb(), adminAuth(), (await ctx.params).month);
     return NextResponse.json(results, { headers: NO_STORE });
   } catch (error) {
     if (error instanceof PollActionError) return NextResponse.json({ error: error.message }, { status: error.status, headers: NO_STORE });
