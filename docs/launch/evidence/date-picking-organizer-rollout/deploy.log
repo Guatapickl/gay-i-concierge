@@ -1,0 +1,19 @@
+=== deploy start 2026-11-27T14:47:07Z commit 24aae96a09d6c7c65139e7ce9a78e150e5c2b85b
+
+=== Deploying to 'gayiclub'...
+
+i  deploying apphosting
+i  apphosting: Found backend(s) gayiclub-web
+i  apphosting: Zipped source for backend gayiclub-web
+i  apphosting: Uploading source for backend gayiclub-web...
+i  apphosting: Uploaded at gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--59560-DHOjXAKy5Tz4-.zip
+i  apphosting: You may also track the rollout(s) at:
+	https://console.firebase.google.com/project/gayiclub/apphosting
+- Starting rollout(s) for backend(s) gayiclub-web; this may take a few minutes. It's safe to exit now.
+
+⚠  apphosting: Rollout for backend gayiclub-web failed.
+⬢  apphosting: FirebaseError: Failed to build your app. Please inspect the build logs at https://console.cloud.google.com/cloud-build/builds;region=us-east4/bd717859-bf87-44dd-9216-b31a4f6d734f?project=692568338842
+
+Error: One or more rollouts failed. Please review the errors above and try again.
+DEPLOY_EXIT=1
+=== deploy end 2026-11-27T14:49:42Z

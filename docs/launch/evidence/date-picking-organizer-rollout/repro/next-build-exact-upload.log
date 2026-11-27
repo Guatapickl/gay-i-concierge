@@ -1,0 +1,23 @@
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+   ▲ Next.js 16.0.10 (webpack)
+
+ ⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+   Creating an optimized production build ...
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+ ✓ Compiled successfully in 26.0s
+   Running TypeScript ...
+Failed to compile.
+
+./scripts/date-picking-test-mail.ts:66:44
+Type error: Cannot find module '../tests/_memoryFirestore' or its corresponding type declarations.
+
+  64 |
+  65 | async function simulate() {
+> 66 |   const { MemoryFirestore } = await import('../tests/_memoryFirestore');
+     |                                            ^
+  67 |   const { FakeAdminAuth } = await import('../tests/_fakeAdminDb');
+  68 |   const { runDatePicking } = await import('@/lib/date-picking-organizer');
+  69 |   const { ballotDocId } = await import('@/lib/poll-ballots');
+Next.js build worker exited with code: 1 and signal: null
