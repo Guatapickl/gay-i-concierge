@@ -1,0 +1,20 @@
+counts-before {"accounts":12,"profiles":12}
+temp-account-created-without-email {"pass":true,"uid":"qa-rollout-check-1795787763437","hasEmail":false,"hasPhone":false,"hasDisplayName":false,"signInProviders":0}
+guest-has-no-session-cookie {"pass":true,"path":"/"}
+member-signed-in-with-session-cookie {"pass":true,"signIn":{"ok":true,"uid":"qa-rollout-check-1795787763437","hasEmail":false,"sessionStatus":200,"sessionBody":{"ok":true}},"sessionCookie":{"present":true,"httpOnly":true,"secure":true,"sameSite":"Lax"}}
+dates-2026-12-shows-no-date-picking-for-december-2026 {"pass":true,"path":"/dates/2026-12","title":"Pick your dates · Gay I Club","cardHeadings":["No date picking for December 2026"],"text":"No date picking for December 2026 The calendar opens when the club sends its date-picking email. Meetings","grid":false,"alerts":[],"meetingsLink":"/events"}
+screenshot {"name":"live-1-dates-2026-12-signed-in.png"}
+screenshot {"name":"live-2-dates-2026-12-signed-in-mobile.png"}
+home-signed-in-dashboard-with-december-13-meeting {"pass":true,"path":"/","h1":"Welcome back","nextMeetup":"Next meetup Calendar → DEC 13 Gay I Club Meeting Sun 6:30 PM · LGBTQ center, 208 W 13th St, room 304 View event & RSVP","eventLink":"/events/h54OozqepceXLj5V3wju","dashboardError":false,"dateVoteCard":false,"clipBottom":489}
+home-shows-no-open-date-vote {"pass":true,"dateVoteCard":false}
+screenshot {"name":"live-3-home-signed-in-next-meetup.png"}
+meeting-page-december-13-2026-at-6-30-pm {"pass":true,"path":"/events/h54OozqepceXLj5V3wju","h1":"Gay I Club Meeting","hasDate":true,"hasTime":true,"notFound":false}
+screenshot {"name":"live-4-meeting-2026-12-13.png"}
+old-ranked-polls-list-loads {"pass":true,"path":"/vote","h1":"Meeting date votes","noOpenPolls":true,"signInPrompt":false,"closed":[{"title":"Next Gay-I-Club meeting","href":"/vote/k5J7IsmeXjkr9UWsWvbo"},{"title":"October 2026 meeting date","href":"/vote/automation-month-2026-10"},{"title":"September meeting date","href":"/vote/september-2026"}]}
+screenshot {"name":"live-5-old-ranked-polls.png"}
+old-ranked-poll-page-loads {"pass":true,"path":"/vote/k5J7IsmeXjkr9UWsWvbo","h1":"Next Gay-I-Club meeting","notFound":false,"text":"All polls Closed 4 respondents Next Gay-I-Club meeting Rank the dates from best to worst. We will book the top pick. Voting deadline: Nov 3, 2026, 7:00 PM EST View the scheduled meeting Current standings # Date Points Can attend Can’t attend Unanswered 1st picks Avg rank 1 Sunday, November 15 at 6:30 PM 22 4 0 0 2 1.50 2 Sunday, November 8 at 6:30 PM 17 4 0 0 1 2.75 3 Saturday, November 14 at
+screenshot {"name":"live-6-old-ranked-poll.png"}
+no-client-firestore-writes {"pass":true,"firestoreChannels":{"Listen":41}}
+only-write-request-was-the-session-sign-in {"pass":true,"nonGetApiRequests":[{"method":"POST","path":"/api/auth/session","page":"/","status":200}]}
+temp-account-and-profile-removed-counts-unchanged {"pass":true,"before":{"accounts":12,"profiles":12},"after":{"accounts":12,"profiles":12},"accountGone":true,"profileGone":true,"chromeProfileDeleted":true}
+ALL PASS

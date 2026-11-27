@@ -1,0 +1,210 @@
+{
+  "origin": "https://gayiclub.com",
+  "uid": "qa-rollout-check-1795787763437",
+  "startedAt": "2026-11-27T13:56:03.437Z",
+  "steps": [
+    {
+      "step": "counts-before",
+      "at": "2026-11-27T13:56:04.482Z",
+      "accounts": 12,
+      "profiles": 12
+    },
+    {
+      "step": "temp-account-created-without-email",
+      "at": "2026-11-27T13:56:04.847Z",
+      "pass": true,
+      "uid": "qa-rollout-check-1795787763437",
+      "hasEmail": false,
+      "hasPhone": false,
+      "hasDisplayName": false,
+      "signInProviders": 0
+    },
+    {
+      "step": "guest-has-no-session-cookie",
+      "at": "2026-11-27T13:56:07.114Z",
+      "pass": true,
+      "path": "/"
+    },
+    {
+      "step": "member-signed-in-with-session-cookie",
+      "at": "2026-11-27T13:56:08.943Z",
+      "pass": true,
+      "signIn": {
+        "ok": true,
+        "uid": "qa-rollout-check-1795787763437",
+        "hasEmail": false,
+        "sessionStatus": 200,
+        "sessionBody": {
+          "ok": true
+        }
+      },
+      "sessionCookie": {
+        "present": true,
+        "httpOnly": true,
+        "secure": true,
+        "sameSite": "Lax"
+      }
+    },
+    {
+      "step": "dates-2026-12-shows-no-date-picking-for-december-2026",
+      "at": "2026-11-27T13:56:10.351Z",
+      "pass": true,
+      "path": "/dates/2026-12",
+      "title": "Pick your dates · Gay I Club",
+      "cardHeadings": [
+        "No date picking for December 2026"
+      ],
+      "text": "No date picking for December 2026 The calendar opens when the club sends its date-picking email. Meetings",
+      "grid": false,
+      "alerts": [],
+      "meetingsLink": "/events"
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-11-27T13:56:10.591Z",
+      "name": "live-1-dates-2026-12-signed-in.png"
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-11-27T13:56:11.329Z",
+      "name": "live-2-dates-2026-12-signed-in-mobile.png"
+    },
+    {
+      "step": "home-signed-in-dashboard-with-december-13-meeting",
+      "at": "2026-11-27T13:56:13.162Z",
+      "pass": true,
+      "path": "/",
+      "h1": "Welcome back",
+      "nextMeetup": "Next meetup Calendar → DEC 13 Gay I Club Meeting Sun 6:30 PM · LGBTQ center, 208 W 13th St, room 304 View event & RSVP",
+      "eventLink": "/events/h54OozqepceXLj5V3wju",
+      "dashboardError": false,
+      "dateVoteCard": false,
+      "clipBottom": 489
+    },
+    {
+      "step": "home-shows-no-open-date-vote",
+      "at": "2026-11-27T13:56:13.162Z",
+      "pass": true,
+      "dateVoteCard": false
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-11-27T13:56:13.485Z",
+      "name": "live-3-home-signed-in-next-meetup.png"
+    },
+    {
+      "step": "meeting-page-december-13-2026-at-6-30-pm",
+      "at": "2026-11-27T13:56:15.510Z",
+      "pass": true,
+      "path": "/events/h54OozqepceXLj5V3wju",
+      "h1": "Gay I Club Meeting",
+      "hasDate": true,
+      "hasTime": true,
+      "notFound": false
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-11-27T13:56:15.852Z",
+      "name": "live-4-meeting-2026-12-13.png"
+    },
+    {
+      "step": "old-ranked-polls-list-loads",
+      "at": "2026-11-27T13:56:17.230Z",
+      "pass": true,
+      "path": "/vote",
+      "h1": "Meeting date votes",
+      "noOpenPolls": true,
+      "signInPrompt": false,
+      "closed": [
+        {
+          "title": "Next Gay-I-Club meeting",
+          "href": "/vote/k5J7IsmeXjkr9UWsWvbo"
+        },
+        {
+          "title": "October 2026 meeting date",
+          "href": "/vote/automation-month-2026-10"
+        },
+        {
+          "title": "September meeting date",
+          "href": "/vote/september-2026"
+        }
+      ]
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-11-27T13:56:17.509Z",
+      "name": "live-5-old-ranked-polls.png"
+    },
+    {
+      "step": "old-ranked-poll-page-loads",
+      "at": "2026-11-27T13:56:19.203Z",
+      "pass": true,
+      "path": "/vote/k5J7IsmeXjkr9UWsWvbo",
+      "h1": "Next Gay-I-Club meeting",
+      "notFound": false,
+      "text": "All polls Closed 4 respondents Next Gay-I-Club meeting Rank the dates from best to worst. We will book the top pick. Voting deadline: Nov 3, 2026, 7:00 PM EST View the scheduled meeting Current standings # Date Points Can attend Can’t attend Unanswered 1st picks Avg rank 1 Sunday, November 15 at 6:30 PM 22 4 0 0 2 1.50 2 Sunday, November 8 at 6:30 PM 17 4 0 0 1 2.75 3 Saturday, November 14 at 6:30 PM 16 4 0 0 0 3.00 4 Saturday, November 7 at 6:30 PM 10 3 1 0 0 3.67 5 Sunday, November 22 at 6:30 "
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-11-27T13:56:19.419Z",
+      "name": "live-6-old-ranked-poll.png"
+    },
+    {
+      "step": "no-client-firestore-writes",
+      "at": "2026-11-27T13:56:19.419Z",
+      "pass": true,
+      "firestoreChannels": {
+        "Listen": 41
+      }
+    },
+    {
+      "step": "only-write-request-was-the-session-sign-in",
+      "at": "2026-11-27T13:56:19.420Z",
+      "pass": true,
+      "nonGetApiRequests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/session",
+          "page": "/",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "step": "temp-account-and-profile-removed-counts-unchanged",
+      "at": "2026-11-27T13:56:21.875Z",
+      "pass": true,
+      "before": {
+        "accounts": 12,
+        "profiles": 12
+      },
+      "after": {
+        "accounts": 12,
+        "profiles": 12
+      },
+      "accountGone": true,
+      "profileGone": true,
+      "chromeProfileDeleted": true
+    }
+  ],
+  "console": [],
+  "apiRequests": [
+    {
+      "method": "POST",
+      "path": "/api/auth/session",
+      "page": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/events/rsvp",
+      "page": "/events/h54OozqepceXLj5V3wju",
+      "status": 200
+    }
+  ],
+  "firestoreChannels": {
+    "Listen": 41
+  },
+  "finishedAt": "2026-11-27T13:56:21.875Z",
+  "ok": true
+}

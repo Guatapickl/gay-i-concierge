@@ -1,0 +1,7 @@
+Scheduled job log lines since 2026-11-27T13:46:00Z (Cloud Logging, project gayiclub)
+meetingpolltick 2026-11-27T14:00:05.394390Z INFO Automation completed {"created": 0, "enabled": false}
+pollresultstick 2026-11-27T13:48:04.369388Z INFO Automation completed {"ties": 0, "booked": 0, "errors": [], "processed": 0, "reportsQueued": 0}
+pollresultstick 2026-11-27T13:53:04.522110Z INFO Automation completed {"errors": [], "booked": 0, "reportsQueued": 0, "processed": 0, "ties": 0}
+pollresultstick 2026-11-27T13:58:04.342497Z INFO Automation completed {"processed": 0, "ties": 0, "reportsQueued": 0, "booked": 0, "errors": []}
+reminderstick 2026-11-27T13:50:00.916978Z INFO reminders tick ok "{\"ok\":true,\"attempted\":0,\"sent\":0,\"failed\":0}"
+reminderstick 2026-11-27T14:00:03.918475Z INFO reminders tick ok "{\"ok\":true,\"attempted\":9,\"sent\":9,\"failed\":0}"

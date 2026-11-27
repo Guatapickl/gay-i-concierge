@@ -1,0 +1,44 @@
+{
+  "build": "build-2026-11-14-001",
+  "archive_files": 247,
+  "release_commit": "5ad61b16468804c08ca862d4db0e2718b274718f",
+  "matching_commits": [
+    "1906edc1b7f142781bf9d3a71ff804d218fe9478 2026-11-26T09:57:32-05:00 Merge praxis/run/2ed7ffc8-0536-4cae-bb9b-513fc82d2db0 into main: Gay I Club build 0: switch off the old weekend-only date automation",
+    "b1b3ca8e0ec1f41c4beeed2699d6efb6e60e3478 2026-11-26T09:57:32-05:00 Gay I Club build 0: switch off the old weekend-only date automation",
+    "09403be299a641a6cc9e1661149c8abe967fd3ca 2026-11-26T09:50:35-05:00 Record switching off the old weekend-only date automation",
+    "8eec10c51da8a7660d4d642af9b37c614c181316 2026-11-26T09:04:16-05:00 Gay I Club site: make the new meeting details live and plan the streamlined site members asked for",
+    "7eaf33bc7ea267bde203ce0fb8d345cb09d21ed7 2026-11-25T15:56:16-05:00 Verify the December meeting against the serving build and mail worker",
+    "e2c68e194b941a09ea3c541d10c33b7de7880993 2026-11-25T14:43:44-05:00 Open the streamlined site plan with the decisions",
+    "5ffdf25d48a276ce45f1e5116eda002e614bb974 2026-11-25T14:12:31-05:00 Record the new meeting place and December 13 meeting; add the streamlined site plan",
+    "c304bb8a3414be192117fe90fab9d8f62ebff9f3 2026-11-14T08:38:43-05:00 Record verified meeting-title cleanup rollout",
+    "d40d6d2f3b0547afb9fa817471091d7cfe0ae4db 2026-11-14T08:32:13-05:00 Remove date-poll question from meeting titles"
+  ],
+  "release_vs_archive": {
+    "changed": [
+      "app/api/polls/[id]/notify/route.ts",
+      "app/auth/callback/page.tsx",
+      "app/auth/sign-in/page.tsx",
+      "app/robots.ts",
+      "app/vote/[id]/page.tsx",
+      "app/vote/page.tsx",
+      "components/DashboardView.tsx",
+      "lib/emailTemplates.ts",
+      "lib/firebase/authClient.ts",
+      "lib/poll-ballots.ts",
+      "lib/reminders.ts",
+      "middleware.ts",
+      "package.json",
+      "types/supabase.ts"
+    ],
+    "added": [
+      "app/dates/[month]/layout.tsx",
+      "app/dates/[month]/page.tsx",
+      "components/DatePickingCalendar.tsx",
+      "lib/date-picking-client.ts",
+      "lib/date-picking-days.ts",
+      "lib/date-picking.ts",
+      "scripts/date-picking-test-invite.ts"
+    ],
+    "removed": []
+  }
+}

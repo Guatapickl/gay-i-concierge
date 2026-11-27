@@ -1,0 +1,37 @@
+{
+  "read_at": "2026-11-27T14:02:59.177Z",
+  "what": "The 9 rows the 14:00:03 UTC remindersTick run sent. Written to the live queue by the build 2 task (de7577c5) test-mail script, scripts/date-picking-test-mail.ts in its worktree at commit 5e7c22a; not by this release.",
+  "test_cycle_id": "test-inbox-date-picking-2027-01-1",
+  "rows": 9,
+  "by_kind_status": {
+    "date_picking_booked/sent": 3,
+    "date_picking_invite/sent": 3,
+    "date_picking_reminder/sent": 2,
+    "date_picking_results/sent": 1
+  },
+  "recipients": [
+    "delivered+noanswer@resend.dev",
+    "delivered@resend.dev",
+    "praxis+gayiclub@vibeshiftai.com"
+  ],
+  "any_recipient_is_a_club_account": false,
+  "club_accounts_checked": 12,
+  "any_recipient_user_id": false,
+  "any_event_id": false,
+  "created_between": [
+    "2026-11-27T13:57:50.725Z",
+    "2026-11-27T13:57:50.725Z"
+  ],
+  "doc_created_between": [
+    "2026-11-27T13:57:51.051Z",
+    "2026-11-27T13:57:53.170Z"
+  ],
+  "sent_between": [
+    "2026-11-27T14:00:01.110Z",
+    "2026-11-27T14:00:03.829Z"
+  ],
+  "released_commit_check": {
+    "command": "git grep -E \"date_picking_(reminder|booked|results)\" 5ad61b1 -- .",
+    "matching_lines": 0
+  }
+}

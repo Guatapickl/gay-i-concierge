@@ -1,16 +1,16 @@
 # Members pick dates on a month calendar (build 1): November 26, 2026
 
-**Built and checked, not live.** The member calendar and its invitation email are finished on a branch and pass every check below. Nothing has been rolled out to gayiclub.com, so no member can use it yet.
+**Live since November 27, 2026.** The calendar was rolled out to gayiclub.com on 2026-11-27 as `build-2026-11-27-001`, made from main at `5ad61b1`. The release and the live checks are in [date-picking-member-rollout-2026-11-27.md](date-picking-member-rollout-2026-11-27.md). The rest of this note records the build as checked on November 26, when it was finished on a branch and not yet live.
 
 **The invitation reached a real test inbox.** "Pick your December dates" arrived in the Praxis support inbox at 2026-11-26T16:10:03Z, one second after the live sender sent it, in the inbox and not in spam. No member address was sent anything.
 
 **Still open:**
 
-- Rollout to the live site (see "Rollout").
+- Rollout to the live site: done on 2026-11-27, see [the rollout note](date-picking-member-rollout-2026-11-27.md).
 - Nothing starts a cycle. No screen or schedule opens a month or invites members. That is build 2 (automatic start, reminder, ranking, results, booking). The old ranked polls are still there and unchanged; removing them is build 3.
 - The second test address, the mail provider's own test sink, has no inbox anyone can open. For that address the record stops at "the provider accepted it".
-- The button in the test email points at the live address, which answers "page not found" until rollout.
-- The calendar was proven in a browser against local test databases, not against the live site.
+- The button in the test email points at the live address. It answered "page not found" until the rollout; since 2026-11-27 it leads to sign-in and then the calendar ([the rollout note](date-picking-member-rollout-2026-11-27.md)).
+- The calendar was proven in a browser against local test databases. After the rollout a signed-in test member opened it on the live site and saw "No date picking for December 2026" ([the rollout note](date-picking-member-rollout-2026-11-27.md)). Marking and saving days on the live site waits for the first real cycle, which build 2 starts.
 
 ## What a member gets
 
@@ -131,7 +131,9 @@ These 2 rows are the only production change made by this stage. No cycle, poll, 
 
 ## Rollout
 
-Not rolled out, by my choice. This task's rules keep the work on its own branch and forbid merging it to main, and releasing an unreviewed branch would put a new protected page and a changed sign-in return path on the live site ahead of that review. So the live site is unchanged, and criterion evidence for the calendar comes from the local production build described above.
+**Update, November 27, 2026: rolled out.** Main at `5ad61b1`, which includes this build, was released to gayiclub.com as `build-2026-11-27-001`. The live checks came out as predicted below: a signed-out visitor to `https://gayiclub.com/dates/2026-12` is sent to sign-in, and a signed-in member sees "No date picking for December 2026". Details are in [date-picking-member-rollout-2026-11-27.md](date-picking-member-rollout-2026-11-27.md). The two paragraphs that follow are the November 26 record.
+
+On November 26 it was not rolled out, by my choice. This task's rules keep the work on its own branch and forbid merging it to main, and releasing an unreviewed branch would put a new protected page and a changed sign-in return path on the live site ahead of that review. So the live site is unchanged, and criterion evidence for the calendar comes from the local production build described above.
 
 When this lands on main, rollout is the usual App Hosting release. Nothing else is needed: no database rules, indexes or scheduled jobs changed, and no cycle exists until build 2 starts one. After release, `https://gayiclub.com/dates/2026-12` should answer with the sign-in redirect for a signed-out visitor and "No date picking for December 2026" for a signed-in member.
 
