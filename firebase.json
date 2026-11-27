@@ -28,6 +28,7 @@
       "docs",
       "Gayiclub.com redesign review",
       "tests",
+      "scripts",
       ".next",
       ".next-audit",
       "*.log"
