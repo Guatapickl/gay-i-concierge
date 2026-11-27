@@ -1,0 +1,16 @@
+First scheduled runs of newsTick and meetingPollTick after 2026-11-27T16:00:00.000000Z (Cloud Logging, project gayiclub), captured 2026-11-27T17:33:43.367024Z
+== newsTick: attempts started in the window: none
+== meetingPollTick: attempts started in the window: none
+== checks
+FAIL newsTick.ran: no scheduled attempt logged in the window
+FAIL meetingPollTick.ran: no scheduled attempt logged in the window
+ok   hosting.all_traffic_on_expected_build: traffic: 100% on build-2026-11-27-003 (read 2026-11-27T17:33:44.156802+00:00)
+ok   state.no_date_picking: date picking cycles 0, options 0, ballots 0, holds 0, stored results 0, bookings 0
+ok   state.no_date_picking_mail: date picking mail pending 0, for a real cycle 0, to a club account address 0
+ok   state.weekend_automation_off: enabled false, last written 2026-11-26T14:47:16.804Z (before: 2026-11-26T14:47:16.804Z)
+ok   state.december_questionnaire_unchanged: awaiting_owner, content hash f6b551cf30aa654327385f4d7008bcc686b09dd4107ad3e1a343204822ab7dfb, last written 2026-11-16T14:00:53.319Z
+ok   state.questionnaires_unchanged: 3 questionnaires; IDs, states and last writes unchanged since the read at 2026-11-27T16:35:52.450Z
+ok   state.polls_unchanged: 3 polls, 0 open; polls and tie decisions unchanged since the read at 2026-11-27T16:35:52.450Z
+ok   mail.none_relevant_since: 0 mail rows created since 2026-11-27T16:00:00.000000Z; poll, poll result or date picking rows among them: 0
+ok   mail.none_during_runs: mail rows created during the two runs: 0; RSVP confirmations from a member's own RSVP during them, not counted: 0; rows with no readable creation time: 0
+== verdict: fail (failed: newsTick.ran, meetingPollTick.ran)

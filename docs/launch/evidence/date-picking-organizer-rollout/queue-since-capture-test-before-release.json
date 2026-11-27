@@ -1,0 +1,98 @@
+{
+  "read_at": "2026-11-27T17:33:56.817Z",
+  "since": "2026-11-27T12:55:00.000Z",
+  "total_rows": 62,
+  "rows_without_created_at": [],
+  "rows_since": [
+    {
+      "id": "test-inbox-d",
+      "kind": "date_picking_booked",
+      "status": "sent",
+      "created_at": "2026-11-27T13:57:50.725Z",
+      "send_at": "2026-11-27T13:57:50.725Z",
+      "sent_at": "2026-11-27T14:00:01.110Z",
+      "poll_id": "test-inbox-date-picking-2027-01-1",
+      "recipient": "address at resend.dev"
+    },
+    {
+      "id": "test-inbox-d",
+      "kind": "date_picking_invite",
+      "status": "sent",
+      "created_at": "2026-11-27T13:57:50.725Z",
+      "send_at": "2026-11-27T13:57:50.725Z",
+      "sent_at": "2026-11-27T14:00:01.459Z",
+      "poll_id": "test-inbox-date-picking-2027-01-1",
+      "recipient": "address at vibeshiftai.com"
+    },
+    {
+      "id": "test-inbox-d",
+      "kind": "date_picking_booked",
+      "status": "sent",
+      "created_at": "2026-11-27T13:57:50.725Z",
+      "send_at": "2026-11-27T13:57:50.725Z",
+      "sent_at": "2026-11-27T14:00:01.725Z",
+      "poll_id": "test-inbox-date-picking-2027-01-1",
+      "recipient": "address at vibeshiftai.com"
+    },
+    {
+      "id": "test-inbox-d",
+      "kind": "date_picking_reminder",
+      "status": "sent",
+      "created_at": "2026-11-27T13:57:50.725Z",
+      "send_at": "2026-11-27T13:57:50.725Z",
+      "sent_at": "2026-11-27T14:00:01.974Z",
+      "poll_id": "test-inbox-date-picking-2027-01-1",
+      "recipient": "address at vibeshiftai.com"
+    },
+    {
+      "id": "test-inbox-d",
+      "kind": "date_picking_booked",
+      "status": "sent",
+      "created_at": "2026-11-27T13:57:50.725Z",
+      "send_at": "2026-11-27T13:57:50.725Z",
+      "sent_at": "2026-11-27T14:00:02.290Z",
+      "poll_id": "test-inbox-date-picking-2027-01-1",
+      "recipient": "address at resend.dev"
+    },
+    {
+      "id": "test-inbox-d",
+      "kind": "date_picking_reminder",
+      "status": "sent",
+      "created_at": "2026-11-27T13:57:50.725Z",
+      "send_at": "2026-11-27T13:57:50.725Z",
+      "sent_at": "2026-11-27T14:00:02.548Z",
+      "poll_id": "test-inbox-date-picking-2027-01-1",
+      "recipient": "address at resend.dev"
+    },
+    {
+      "id": "test-inbox-d",
+      "kind": "date_picking_results",
+      "status": "sent",
+      "created_at": "2026-11-27T13:57:50.725Z",
+      "send_at": "2026-11-27T13:57:50.725Z",
+      "sent_at": "2026-11-27T14:00:02.857Z",
+      "poll_id": "test-inbox-date-picking-2027-01-1",
+      "recipient": "address at vibeshiftai.com"
+    },
+    {
+      "id": "test-inbox-d",
+      "kind": "date_picking_invite",
+      "status": "sent",
+      "created_at": "2026-11-27T13:57:50.725Z",
+      "send_at": "2026-11-27T13:57:50.725Z",
+      "sent_at": "2026-11-27T14:00:03.188Z",
+      "poll_id": "test-inbox-date-picking-2027-01-1",
+      "recipient": "address at resend.dev"
+    },
+    {
+      "id": "test-inbox-d",
+      "kind": "date_picking_invite",
+      "status": "sent",
+      "created_at": "2026-11-27T13:57:50.725Z",
+      "send_at": "2026-11-27T13:57:50.725Z",
+      "sent_at": "2026-11-27T14:00:03.829Z",
+      "poll_id": "test-inbox-date-picking-2027-01-1",
+      "recipient": "address at resend.dev"
+    }
+  ]
+}
