@@ -1,0 +1,37 @@
+{
+  "read_at": "2026-11-27T13:51:10.578138+00:00",
+  "commit": "5ad61b16468804c08ca862d4db0e2718b274718f",
+  "splits": [
+    {
+      "build": "build-2026-11-27-001",
+      "percent": 100,
+      "state": "READY",
+      "create_time": "2026-11-27T13:46:26.891620949Z",
+      "archive": "gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--54363-12InAQU5BgGZ-.zip",
+      "archive_sha256": "d681604bbed1d42a508afe9c9eed8687142254ce4ae95d477954fb05c31ab155",
+      "archive_files": 254,
+      "site_files_in_commit": 215,
+      "site_files_in_archive": 215,
+      "site_path_sets_equal": true,
+      "site_files_differing": [],
+      "archive_files_not_matching_commit": [],
+      "tracked_but_not_uploaded": [
+        ".env.example",
+        ".superpowers",
+        "Gayiclub.com redesign review",
+        "Internal Communications",
+        "Supabase Hub Upgrade.sql",
+        "Supabase Meeting Vote.sql",
+        "Supabase Production.sql",
+        "docs",
+        "functions",
+        "scripts",
+        "supabase",
+        "tests"
+      ],
+      "site_files_match_byte_for_byte": true,
+      "whole_archive_matches_commit": true
+    }
+  ],
+  "total_percent": 100
+}

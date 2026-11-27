@@ -1,0 +1,7 @@
+=== 2026-11-27T13:51:37Z curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://gayiclub.com/dates/2026-12
+307 https://gayiclub.com/auth/sign-in?next=%2Fdates%2F2026-12
+=== same request, headers only
+HTTP/2 307 
+location: https://gayiclub.com/auth/sign-in?next=%2Fdates%2F2026-12
+=== following the redirect
+200 https://gayiclub.com/auth/sign-in?next=%2Fdates%2F2026-12
