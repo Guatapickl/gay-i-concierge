@@ -1,0 +1,28 @@
+{
+  "commit": "c1aa03947d3219d20ba94b40eb57c33e0827a8d8",
+  "tracked_files": 736,
+  "files_in_copy": 736,
+  "missing": [],
+  "extra": [],
+  "differing": [],
+  "identical": true,
+  "benchmark_prompt_in_copy": false,
+  "apphosting_ignore": [
+    "node_modules",
+    ".git",
+    "functions",
+    "netlify",
+    "*.sql",
+    "Internal Communications",
+    ".env*",
+    "service-account*.json",
+    "docs",
+    "Gayiclub.com redesign review",
+    "tests",
+    "scripts",
+    ".next",
+    ".next-audit",
+    "*.log"
+  ],
+  "scripts_ignored": true
+}

@@ -1,0 +1,158 @@
+{
+  "read_at": "2026-11-27T16:10:03.972000+00:00",
+  "backend": {
+    "name": "projects/gayiclub/locations/us-east4/backends/gayiclub-web",
+    "uri": "gayiclub-web--gayiclub.us-east4.hosted.app",
+    "createTime": "2026-09-04T14:17:48.867518898Z",
+    "updateTime": "2026-11-27T15:59:25.005439Z",
+    "servingLocality": "GLOBAL_ACCESS",
+    "appId": "1:692568338842:web:431417ac41fa188e2a0a23",
+    "managedResources": [
+      {
+        "runService": {
+          "service": "projects/692568338842/locations/us-east4/services/gayiclub-web"
+        }
+      }
+    ]
+  },
+  "traffic": {
+    "name": "projects/gayiclub/locations/us-east4/backends/gayiclub-web/traffic",
+    "reconciling": false,
+    "createTime": "2026-11-27T16:10:04.590213079Z",
+    "updateTime": "2026-09-04T14:17:49.229481Z",
+    "etag": "pFR2xAwgRoOG-i7kGxGKZD7tpX4HqNrxIS5UPaj6kz4",
+    "uid": "",
+    "current": {
+      "splits": [
+        {
+          "build": "projects/692568338842/locations/us-east4/backends/gayiclub-web/builds/build-2026-11-27-003",
+          "percent": 100
+        }
+      ]
+    }
+  },
+  "recent_builds": [
+    {
+      "name": "build-2026-11-27-003",
+      "state": "READY",
+      "createTime": "2026-11-27T15:55:52.413838494Z",
+      "image": "us-east4-docker.pkg.dev/gayiclub/firebaseapphosting-images/gayiclub-web:build-2026-11-27-003",
+      "source_archive": "gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--62903-EcnuwSjnDe0I-.zip",
+      "source": {
+        "archive": {
+          "rootDirectory": "/",
+          "userStorageUri": "gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--62903-EcnuwSjnDe0I-.zip"
+        }
+      }
+    },
+    {
+      "name": "build-2026-11-27-002",
+      "state": "FAILED",
+      "createTime": "2026-11-27T14:47:13.950718196Z",
+      "image": null,
+      "source_archive": "gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--59560-DHOjXAKy5Tz4-.zip",
+      "source": {
+        "archive": {
+          "rootDirectory": "/",
+          "userStorageUri": "gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--59560-DHOjXAKy5Tz4-.zip"
+        }
+      }
+    },
+    {
+      "name": "build-2026-11-27-001",
+      "state": "READY",
+      "createTime": "2026-11-27T13:46:26.891620949Z",
+      "image": "us-east4-docker.pkg.dev/gayiclub/firebaseapphosting-images/gayiclub-web:build-2026-11-27-001",
+      "source_archive": "gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--54363-12InAQU5BgGZ-.zip",
+      "source": {
+        "archive": {
+          "rootDirectory": "/",
+          "userStorageUri": "gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--54363-12InAQU5BgGZ-.zip"
+        }
+      }
+    },
+    {
+      "name": "build-2026-11-14-001",
+      "state": "READY",
+      "createTime": "2026-11-14T13:32:38.060263261Z",
+      "image": "us-east4-docker.pkg.dev/gayiclub/firebaseapphosting-images/gayiclub-web:build-2026-11-14-001",
+      "source_archive": "gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--48058-F0Oxgp0oxVo4-.zip",
+      "source": {
+        "archive": {
+          "rootDirectory": "/",
+          "userStorageUri": "gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--48058-F0Oxgp0oxVo4-.zip"
+        }
+      }
+    },
+    {
+      "name": "build-2026-11-08-002",
+      "state": "READY",
+      "createTime": "2026-11-08T00:29:50.922092349Z",
+      "image": "us-east4-docker.pkg.dev/gayiclub/firebaseapphosting-images/gayiclub-web:build-2026-11-08-002",
+      "source_archive": "gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--26970-T7Q0MZPvgjAR-.zip",
+      "source": {
+        "archive": {
+          "rootDirectory": "/",
+          "userStorageUri": "gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--26970-T7Q0MZPvgjAR-.zip"
+        }
+      }
+    },
+    {
+      "name": "build-2026-11-08-001",
+      "state": "READY",
+      "createTime": "2026-11-08T00:17:20.821150412Z",
+      "image": "us-east4-docker.pkg.dev/gayiclub/firebaseapphosting-images/gayiclub-web:build-2026-11-08-001",
+      "source_archive": "gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--78138-zjFeHoLDRrXt-.zip",
+      "source": {
+        "archive": {
+          "rootDirectory": "/",
+          "userStorageUri": "gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--78138-zjFeHoLDRrXt-.zip"
+        }
+      }
+    }
+  ],
+  "recent_rollouts": [
+    {
+      "name": "build-2026-11-27-003",
+      "build": "build-2026-11-27-003",
+      "state": "SUCCEEDED",
+      "createTime": "2026-11-27T15:55:52.570181916Z",
+      "error": null
+    },
+    {
+      "name": "build-2026-11-27-002",
+      "build": "build-2026-11-27-002",
+      "state": "FAILED",
+      "createTime": "2026-11-27T14:47:14.122383451Z",
+      "error": null
+    },
+    {
+      "name": "build-2026-11-27-001",
+      "build": "build-2026-11-27-001",
+      "state": "SUCCEEDED",
+      "createTime": "2026-11-27T13:46:27.141715719Z",
+      "error": null
+    },
+    {
+      "name": "build-2026-11-14-001",
+      "build": "build-2026-11-14-001",
+      "state": "SUCCEEDED",
+      "createTime": "2026-11-14T13:32:38.321494366Z",
+      "error": null
+    },
+    {
+      "name": "build-2026-11-08-002",
+      "build": "build-2026-11-08-002",
+      "state": "SUCCEEDED",
+      "createTime": "2026-11-08T00:29:51.093799117Z",
+      "error": null
+    },
+    {
+      "name": "build-2026-11-08-001",
+      "build": "build-2026-11-08-001",
+      "state": "SUCCEEDED",
+      "createTime": "2026-11-08T00:17:20.986277946Z",
+      "error": null
+    }
+  ]
+}

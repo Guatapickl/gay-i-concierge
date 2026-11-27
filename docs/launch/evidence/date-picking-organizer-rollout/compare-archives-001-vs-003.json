@@ -1,0 +1,42 @@
+{
+  "old": "/Volumes/Projects/BuildArtifacts/gayiclub-build-2-rollout-2026-11-27/repro/archive-001",
+  "new": "/Volumes/Projects/BuildArtifacts/gayiclub-build-2-rollout-2026-11-27/repro/archive-003",
+  "old_files": 254,
+  "new_files": 257,
+  "changed": [
+    "app/api/cron/poll-results/route.ts",
+    "app/events/page.tsx",
+    "firebase.json",
+    "lib/date-picking.ts",
+    "lib/emailTemplates.ts",
+    "lib/reminders.ts",
+    "package.json",
+    "types/supabase.ts"
+  ],
+  "added": [
+    "app/api/dates/[month]/results/route.ts",
+    "app/api/dates/organizer/route.ts",
+    "app/dates/[month]/results/layout.tsx",
+    "app/dates/[month]/results/page.tsx",
+    "app/dates/manage/layout.tsx",
+    "app/dates/manage/page.tsx",
+    "data/tasks/de7577c5-33b0-4fab-8b3c-20aecc395a2c/evidence/deadline-race.test.ts.txt",
+    "data/tasks/de7577c5-33b0-4fab-8b3c-20aecc395a2c/evidence/hold-race.test.ts.txt",
+    "data/tasks/de7577c5-33b0-4fab-8b3c-20aecc395a2c/evidence/reviewer-observations.txt",
+    "lib/date-picking-organizer-client.ts",
+    "lib/date-picking-organizer.ts",
+    "lib/date-picking-ranking.ts"
+  ],
+  "removed": [
+    "scripts/afterimage-preview.tsx",
+    "scripts/backfill-user-profiles.ts",
+    "scripts/date-picking-test-invite.ts",
+    "scripts/migrate-supabase-to-firestore.mjs",
+    "scripts/open-seat-preview.tsx",
+    "scripts/preview-afterimage.mjs",
+    "scripts/preview-open-seat.mjs",
+    "scripts/smoke-tests.mjs",
+    "scripts/supabase-users-to-firebase.mjs"
+  ],
+  "unchanged": 237
+}

@@ -1,0 +1,3 @@
+c1aa03947d3219d20ba94b40eb57c33e0827a8d8
+c1aa03947d3219d20ba94b40eb57c33e0827a8d8 2026-11-27T10:46:05-05:00 Gay I Club: leave the scripts folder out of the hosting upload so build 2 can release
+read 2026-11-27T15:52:34Z (resumed run, after Robert's answer at 2026-11-27T15:50:33Z: fix is on main, proceed)

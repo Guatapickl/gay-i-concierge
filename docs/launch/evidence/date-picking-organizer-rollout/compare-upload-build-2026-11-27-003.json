@@ -1,0 +1,22 @@
+{
+  "clean_copy_files": 736,
+  "archive_files": 257,
+  "expected_after_ignore": 257,
+  "in_archive_not_expected": [],
+  "expected_not_in_archive": [],
+  "content_differs": [],
+  "dropped_by_pattern": {
+    "*.log": 1,
+    "*.sql": 9,
+    ".env*": 1,
+    "Gayiclub.com redesign review": 17,
+    "Internal Communications": 5,
+    "docs": 362,
+    "functions": 4,
+    "scripts": 10,
+    "tests": 70
+  },
+  "tests_dir_in_archive": false,
+  "scripts_in_archive": [],
+  "files_importing_tests_dir": []
+}

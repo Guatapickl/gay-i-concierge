@@ -1,12 +1,12 @@
 # Date picking starts itself, reminds, ranks and books (build 2): November 27, 2026
 
-**Built and checked, not live.** The organizer side of date picking is built on its branch. A QA review found two timing problems (a hold saved at the wrong moment could be ignored, and a ballot saved in the last instant could be left out of the result); both are fixed, with tests, and every check passes again. It still needs QA to pass and a release before it does anything. Nothing has been rolled out to gayiclub.com, so no cycle can start on its own yet. A first release attempt on November 27, 2026 stopped before anything went live: App Hosting's build failed on `scripts/date-picking-test-mail.ts`, which imports from `tests/`, a folder the release copy leaves out. See `docs/launch/date-picking-organizer-rollout-2026-11-27.md`.
+**Live on gayiclub.com since November 27, 2026, about 16:00 UTC.** Build 2 was released from main at `c1aa039` as App Hosting build `build-2026-11-27-003`; the release, its live checks, what happens on and after the 13 December meeting, and Robert's organizer checks are in `docs/launch/date-picking-organizer-rollout-2026-11-27.md`. A first release attempt that morning stopped before anything went live: App Hosting's build failed on `scripts/date-picking-test-mail.ts`, which imports from `tests/`, a folder the release copy leaves out. The fix (`"scripts"` in `apphosting.ignore`) landed on main first, and `c1aa039` is main with that fix. Before release, a QA review found two timing problems (a hold saved at the wrong moment could be ignored, and a ballot saved in the last instant could be left out of the result); both were fixed, with tests, and every check passed again. Nothing has started on its own yet: the first automatic start is January 2027, after the 13 December meeting ends.
 
 **Every email reached a test inbox.** Invitation, day-four reminder, Robert's results email and the booking email were produced by the real scheduler code and delivered through the live sender to test addresses only. All four arrived in the Praxis support inbox at 2026-11-27T14:00:02Z to 14:00:03Z, in the inbox and not in spam, with SPF, DKIM and DMARC passing. No member address was sent anything.
 
 **Still open:**
 
-- Rollout to the live site (see "Rollout").
+- The first automatic start on the live site (January 2027, at about 8:33 PM New York on December 13) has not happened yet (see "Rollout").
 - The old ranked polls and the old weekend automation are still there and unchanged; removing them is build 3.
 - The mail provider's test sink addresses have no inbox anyone can open. For those the record stops at "the provider accepted it".
 
@@ -90,14 +90,14 @@ These 9 rows are the only production change made by this stage. No cycle, meetin
 
 ## Rollout
 
-Not rolled out, as instructed. What the release will need:
+Rolled out on November 27, 2026: main at `c1aa039` became App Hosting build `build-2026-11-27-003`, with 100% of traffic from about 16:00 UTC. The previous build, `build-2026-11-27-001`, stays READY as the one to return to. The record is `docs/launch/date-picking-organizer-rollout-2026-11-27.md`. What the release needed:
 
-- **Site code only**, the usual App Hosting release from main. The first attempt (2026-11-27) showed that the release copy must also leave out `scripts/`, or App Hosting's type check fails on `scripts/date-picking-test-mail.ts`; see `docs/launch/date-picking-organizer-rollout-2026-11-27.md`.
+- **Site code only**, the usual App Hosting release from main. The first attempt (2026-11-27) showed that the release copy must also leave out `scripts/`, or App Hosting's type check fails on `scripts/date-picking-test-mail.ts`. That fix landed on main first, and `c1aa039` carries it.
 - **No rules change.** The two new server-only collections, `date_picking_controls` and `date_picking_results`, have no rule and are therefore denied to browsers by Firestore's default; only the server reads them.
 - **No index change.** Every new query is a single equality filter.
 - **No new scheduled job.** The existing `pollResultsTick` (every 5 minutes, `/api/cron/poll-results`) now also runs date picking, and the existing `remindersTick` (every 10 minutes) delivers the new emails.
 
-What to check on the live site afterwards:
+What to check on the live site afterwards. During the rollout, items 1 and 3 and the member half of item 2 were checked and passed; the organizer half of item 2 is Robert's (exact steps in the rollout note); items 4 and 5 fall in December.
 
 1. `npm run dates:test-mail -- --project gayiclub --live-plan` (read-only) shows `wouldStartNow: []`, `dateCycles: []` and the config with `ownerUidSet: true`, `defaultMeetingTime: "18:30"`, `defaultMeetingLocationSet: true`. As of today that is what it shows (`evidence/date-picking-organizer/live-plan.json`).
 2. Signed in as Robert, the Events page shows a "Date picking" button and `/dates/manage` shows January 2027 as the next month, not held, not started. Signed in as a member, `/dates/manage` refuses.

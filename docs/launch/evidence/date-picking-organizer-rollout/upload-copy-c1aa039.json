@@ -1,0 +1,36 @@
+{
+  "source": "/Volumes/Projects/BuildArtifacts/gayiclub-build-2-rollout-2026-11-27/deploy-source-c1aa039",
+  "copy": "/Volumes/Projects/BuildArtifacts/gayiclub-build-2-rollout-2026-11-27/repro/upload-c1aa039",
+  "ignore": [
+    "node_modules",
+    ".git",
+    "functions",
+    "netlify",
+    "*.sql",
+    "Internal Communications",
+    ".env*",
+    "service-account*.json",
+    "docs",
+    "Gayiclub.com redesign review",
+    "tests",
+    "scripts",
+    ".next",
+    ".next-audit",
+    "*.log"
+  ],
+  "files_kept": 257,
+  "dropped_by_pattern": {
+    "*.log": 1,
+    "*.sql": 9,
+    ".env*": 1,
+    "Gayiclub.com redesign review": 17,
+    "Internal Communications": 5,
+    "docs": 362,
+    "functions": 4,
+    "scripts": 10,
+    "tests": 70
+  },
+  "scripts_in_copy": false,
+  "tests_in_copy": false,
+  "docs_in_copy": false
+}

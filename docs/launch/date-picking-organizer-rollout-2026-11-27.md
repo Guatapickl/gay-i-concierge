@@ -1,100 +1,211 @@
-# Gay I Club: build 2 rollout to gayiclub.com, stopped before release
+# Gay I Club: build 2 rolled out to gayiclub.com
 
-**Status at 15:21 UTC on November 27, 2026: build 2 is not live.** The release of main failed inside Firebase App Hosting's build step, so App Hosting never moved any traffic. gayiclub.com still runs build 1 (`build-2026-11-27-001`, made from `5ad61b1`), exactly as it did this morning. Nothing was sent, started or changed. At 15:15 UTC Robert chose to fix this on main first (see "Robert's decision and what happens next"). The fix is not on main yet, and this task may not change main, so the rollout waits for it. When the rollout runs again on the fixed main and the release succeeds, this note becomes the rollout note, "Gay I Club: build 2 rolled out to gayiclub.com".
+**Live since about 16:00 UTC (11:00 AM New York) on November 27, 2026.** gayiclub.com now runs build 2 as App Hosting build `build-2026-11-27-003`, made from main at `c1aa03947d3219d20ba94b40eb57c33e0827a8d8`. The build it replaced, and the one to return to, is `build-2026-11-27-001` (build 1, made from `5ad61b1`). Nothing was sent, started, held or answered.
 
-Robert asked on 2026-11-27 to "roll out build 2". Nexus task `8cb5ae9a-a45f-4fc7-86db-2b19a59e5960`. The commit to release is the one main pointed at when the task started: `24aae96a09d6c7c65139e7ce9a78e150e5c2b85b` (it carries build 2, commit `816e93c`). Build 2 itself is described in `docs/launch/date-picking-organizer-2026-11-27.md`.
+Robert asked on 2026-11-27 to "roll out build 2". Nexus task `8cb5ae9a-a45f-4fc7-86db-2b19a59e5960`. Build 2 itself (automatic start, day-four reminder, ranking, results and automatic booking, commit `816e93c`) is described in `docs/launch/date-picking-organizer-2026-11-27.md`.
+
+**Which commit, and why.** The brief said to release the commit main pointed at when the task started. The first attempt started on `24aae96` and stopped before anything went live: App Hosting's build failed on `scripts/date-picking-test-mail.ts`, which imports from `tests/`, a folder the upload leaves out (history below). At 15:15:29 UTC Robert chose to fix this on main first and then run the rollout again on the new main. The fix landed on main as `c1aa039` (task `a8b719b3`; its record, `docs/launch/hosting-upload-scripts-fix-2026-11-27.md`, is on main, not on this task's branch), and at 15:50:33 UTC Robert answered "fix is on main, proceed". This run started at 15:52:34 UTC with main at `c1aa039` and released exactly that commit. Outside `docs/`, `c1aa039` differs from `24aae96` only by one added line in `firebase.json`: `"scripts"` in the `apphosting.ignore` list.
 
 ## In plain language
 
-- **Not live yet.** The website did not change. Members see what they saw this morning.
-- **Why it failed.** The copy of the code sent to App Hosting leaves out the `tests/` folder (the `apphosting.ignore` list in `firebase.json`), but it still includes the `scripts/` folder. Build 2 added an operator script, `scripts/date-picking-test-mail.ts`, that borrows two files from `tests/`. App Hosting's build checks every TypeScript file it receives, could not find those two files, and stopped. On a developer machine `tests/` is present, which is why build 2's own checks passed.
-- **Nothing happened to members.** No email was sent, no date picking was started, and no hold was set or cleared. The December weekend questionnaire and the old weekend automation switch are untouched (content hash and write times below).
-- **The fix is one line, and it is tested.** Add `"scripts"` to `apphosting.ignore` in `firebase.json`, so operator scripts stay out of the release copy the way tests and docs already do. No page or API on the site uses anything in `scripts/`. I rebuilt the exact copy App Hosting received, with the same build command: it fails with the same error at the same line. Without `scripts/` it builds cleanly, including all the new date picking pages and routes.
-- **Why I stopped instead of fixing it.** This task may release only the commit main pointed at when it started, from a clean copy of that commit, and must stop and ask if anything beyond that is needed. Any fix changes what is released. Retrying the same release would fail the same way, so I did not retry it.
-- **Robert's choice: fix on main first.** A small separate change puts the one line on main. Then this rollout runs again from the new main commit, with every check repeated. Until then the site stays on build 1.
+**What is live now.**
 
-## Robert's decision and what happens next
+- The organizer page `/dates/manage` with "Send it now" and "Hold this month", the results pages `/dates/<month>/results`, and a "Date picking" button on the Events page. Only organizers can use them; a signed-in member is refused (checked on the live site, below).
+- The automatic start, the day-four reminder, the ranking and the automatic booking. They run inside the existing five-minute scheduled job. Since the release that job has run build 2's date picking code every five minutes and found nothing to do: no errors, nothing started.
+- Members see no difference until January's invitation arrives. The member calendar, the home page and the 13 December meeting look as they did this morning.
 
-I offered two routes: (1) add the line on this task's branch and release that commit, or (2) land the fix on main first, then run this rollout again on the new main commit. Robert answered at 15:15:29 UTC: "2 please, we will just have to clean up that branch later, lets get everything working correctly on main".
+**What will happen, and when** (New York time first, UTC in brackets):
 
-This task does not change main and cannot file tasks, so the fix has to come from a separate task or from Robert. Checked after his answer: at 15:20 main was still `24aae96`, its `firebase.json` still did not leave out `scripts/`, and no task for the fix was on the board (42 tasks in the project, this one the newest).
+- **Until the 13 December meeting ends, nothing starts.** No member gets date picking email before then.
+- **Sunday, December 13, about 8:33 PM** (01:33 UTC, December 14): the meeting ends at 8:30 PM, and the first five-minute run after that opens January 2027 date picking and queues an invitation to every member. The ten-minute mail job sends them by about 8:40 PM. This happens by itself unless Robert presses "Hold this month" on `/dates/manage` before 8:30 PM.
+- **Wednesday, December 16, soon after 10:00 AM** (15:00 UTC): the first five-minute run after 10:00 AM queues one reminder, only to members who have not saved their dates, and the mail job sends it by about 10:10 AM. Never a second one.
+- **Sunday, December 20, about 8:33 to 8:38 PM** (01:33 to 01:38 UTC, December 21): the voting week ends. The top day is booked at the saved time (6:30 PM) and place, Robert gets the results email, every member gets the booking email, and the January meeting appears on the Events page. If there is no day to book (nobody answered, or nobody who answered can make any remaining day), nothing is booked and Robert's results email says why.
+- After that it repeats every month: when a meeting ends, the next month's calendar opens and every member is emailed.
 
-**What the fix on main needs:**
+**Not done or not proven** (details in "Not done or not proven" below):
 
-- Add `"scripts"` to `apphosting.ignore` in `firebase.json`. Nothing else in `firebase.json` changes, and no site file changes.
-- Prove it without deploying, the way this note did. Make a clean `git archive` of the fix commit and remove what `apphosting.ignore` lists, matching each pattern against every part of a file's path, as `scripts/compare-upload.py` in the evidence folder does. That leaves the copy App Hosting would receive. Run `tsc --noEmit` and `next build --webpack` on it; both must exit 0. The type check is what proves nothing in the copy imports from a left-out folder. A text search is only a first look: `files_importing_tests_dir` in `compare-upload.py` matches `../tests/` only and misses the `@/` path alias and `docs/`.
-- The one line is enough today. With `scripts/` removed, the uploaded copy passes the type check, which fails on any import from a missing folder (`repro/tsc-without-scripts.log`, `repro/next-build-without-scripts.log`). The underlying rule is that nothing sent to App Hosting may import from a folder that is left out (`tests/`, `docs/`), because local checks will not notice. A check that enforces the rule, such as a build-only TypeScript config, is optional and is not needed for this release.
-- Noticed, not part of the fix: the upload also carries the three QA evidence text files build 2 added under `data/tasks/` (step 6). Nothing on the site reads `data/`, and the build skips `.txt` files, so they do no harm; they simply do not need to be uploaded.
+- The organizer's own view of `/dates/manage` was not seen on the live site. Only an organizer can see it, and this task may not sign in as Robert or make any account an organizer. What it should show is written out in Robert's steps.
+- Nothing has started on the live site yet, so the January invitation, reminder, booking and their emails have not happened for real. Build 2's own checks proved them with test data and test inboxes.
+- Going back to the previous build was not needed and was not rehearsed.
 
-**When this rollout runs again:**
+**Robert's steps** (exact checks in "Robert's steps" below):
 
-1. Record main at that moment (the fixed commit) and the serving build. `build-2026-11-27-001` stays the build to return to, unless traffic has moved since.
-2. Repeat every check before the release: the read-only live plan (at the start and again just before the release), live data, rules, indexes and scheduled jobs, and the comparison of the new main with the serving build. It should differ only in site code and the one `firebase.json` line.
-3. Release from a clean archive of that commit. Then run the checks listed under "Not done or not proven", watch the first five-minute and ten-minute job runs on the new code, and turn this note into the rollout note.
+1. Sign in and look at `/dates/manage` before December 13. It should show January 2027, "Starts by itself after the meeting ends, Dec 13, 2026, 8:30 PM EST.", and the buttons "Send it now" and "Hold this month".
+2. Decide before 8:30 PM New York on Sunday, December 13 whether January starts by itself (do nothing) or waits (press "Hold this month"). Do not press "Send it now" unless you want every member emailed right away.
+3. Leave the December weekend questionnaire unanswered until it expires at 9:00 AM New York on Monday, November 30.
+4. Do not delete the 13 December meeting or move it out of December.
 
-**Timing:**
+## What was released
 
-- The rerun has to release well before the 13 December meeting ends (01:30 UTC on December 14). After that time the live plan shows January 2027 as due, so releasing build 2 would itself start January and email every member, and the rollout would stop and ask instead of releasing. Just before that time, the first job runs it watches on the new code would start January.
-- The December questionnaire expires at 14:00:06 UTC on November 30. If the rerun spans that moment, the questionnaire should be read right before and right after the release, so a change caused by the expiry is not mistaken for one caused by the release.
+| | |
+| --- | --- |
+| Commit | `c1aa03947d3219d20ba94b40eb57c33e0827a8d8`, "Gay I Club: leave the scripts folder out of the hosting upload so build 2 can release" (main at 15:52:34 UTC, and again just before the deploy) |
+| New build | `build-2026-11-27-003`, created 15:55:52 UTC, READY; its rollout SUCCEEDED |
+| Previous build, the one to return to | `build-2026-11-27-001`, from `5ad61b1` (build 1), still READY |
+| Traffic | 100% on `build-2026-11-27-003` at 16:00:21, 16:10:03, 16:16:24 and 16:35:27 UTC |
+| Failed first attempt | `build-2026-11-27-002` stays in App Hosting's history as FAILED; it never served |
 
-## What was done, in order (all times UTC, November 27, 2026)
+### The live site files match the commit
 
-1. **14:40:58**: main at the start of the task is `24aae96a09d6c7c65139e7ce9a78e150e5c2b85b` (`main-at-start.txt`).
-2. **14:42:41**: App Hosting backend `gayiclub-web` sends 100% of traffic to `build-2026-11-27-001`. That is the build to return to (`hosting-before.json`). At 14:44:35 its source archive (254 files) matched `5ad61b1` byte for byte, all 215 site files included (`serving-before.json`).
-3. **14:43:14, and again at 14:46:59 just before the release**: the read-only live plan (`npm run dates:test-mail -- --project gayiclub --live-plan`) shows nothing would start (`wouldStartNow: []`), no date picking cycle and no hold. October is skipped as a past month, November as too late, December because the 13 December meeting is already booked. The old weekend automation is off (`live-plan-before.json`, `live-plan-just-before.json`).
-4. **14:43:35**: live data read (`state-before.json`; summary under "Live data before and after the attempt").
-5. **14:43:56**: the deployed Firestore rules (ruleset `9efd060c-7509-4cdc-9f87-ae5a38c1802e`) are byte for byte the repository's `firestore.rules`; 16 of 16 indexes match `firestore.indexes.json`, with no field overrides on either side; the four scheduled functions match `functions/` at `24aae96`; the four scheduler jobs are enabled on their usual schedules (`backend-before.json`).
-6. **Main differs from the serving build only in site code** (`compare-build-2026-11-27-001-vs-24aae96.json`). It changes 7 files (`app/api/cron/poll-results/route.ts`, `app/events/page.tsx`, `lib/date-picking.ts`, `lib/emailTemplates.ts`, `lib/reminders.ts`, `types/supabase.ts`, and one new `dates:test-mail` line in `package.json`) and adds 13: the organizer and results pages and APIs under `app/`, three files under `lib/`, the operator script `scripts/date-picking-test-mail.ts`, and three QA evidence text files under `data/tasks/`. The lockfile, `firestore.rules`, `firestore.indexes.json`, `functions/`, `firebase.json`, `apphosting.yaml` and `next.config.ts` are unchanged. So build 2 needs no rules, index, function or scheduler change; the release itself turned out to need the `scripts/` fix (step 9 below, and "Robert's decision and what happens next").
-7. **14:46:24**: a signed-out visitor asking for `/dates/manage` gets `307 https://gayiclub.com/auth/sign-in?next=%2Fdates%2Fmanage` (`curl-dates-manage-before.log`).
-8. **Clean copy**: `git archive` of `24aae96` on the Projects volume, 735 of 735 files identical to the commit; the shared checkout's untracked `components/robots/BENCHMARK_PROMPT.md` is not in it and was not touched (`deploy-source-check.json`).
-9. **14:47:07 to 14:49:42**: `firebase deploy --only apphosting --project gayiclub --non-interactive --force` from the clean copy (`deploy.log`). App Hosting created `build-2026-11-27-002` at 14:47:13. Cloud Build `bd717859-bf87-44dd-9216-b31a4f6d734f` failed in its build step at 14:49:09 with `./scripts/date-picking-test-mail.ts:66:44 Type error: Cannot find module '../tests/_memoryFirestore'` (`cloudbuild-build-2026-11-27-002.log`). The build and its rollout are recorded as FAILED; traffic stayed 100% on `build-2026-11-27-001` (`hosting-after-failed-build.json`, read at 14:49:53).
-10. **Reproduction, on the Projects volume, nothing deployed** (14:57 to 14:59): the archive App Hosting received is exactly the clean copy minus the `apphosting.ignore` list: 267 files, none extra, none missing, none different. `tests/` (70 files) was left out, `scripts/` (10 files) went in, and `scripts/date-picking-test-mail.ts` is the only file with a `../tests/` import (`compare-upload-build-2026-11-27-002.json`; the type check below rules out other kinds of import). On that copy, `tsc --noEmit` reports 8 errors, all in that one script (`repro/tsc-exact-upload.log`), and `next build --webpack` fails with the same error at the same line as Cloud Build (`repro/next-build-exact-upload.log`). On the same copy without `scripts/`, `tsc --noEmit` exits 0 with no output (`repro/tsc-without-scripts.log`, run again at 15:27 to record the exit code), and `next build --webpack` exits 0 with every route listed, including `/dates/manage`, `/dates/[month]`, `/dates/[month]/results`, `/api/dates/organizer`, `/api/dates/[month]/results` and `/api/cron/poll-results` (`repro/next-build-without-scripts.log`).
-11. **15:00**: everything still as before: traffic 100% on `build-2026-11-27-001` (`hosting-at-stop.json`); live data identical on every field read (`state-at-stop.json`); rules, indexes, functions and scheduler jobs identical (`backend-at-stop.json`). The home page answered 200 at 15:01:36.
-12. **15:15:29**: Robert chose to fix this on main first. **15:16 to 15:21**, after his answer: main still `24aae96`, with `firebase.json` unchanged, and no fix task on the board; traffic still 100% on `build-2026-11-27-001` at 15:17:56 and 15:20:57 (`hosting-after-decision.json`, `hosting-after-decision-2.json`); live data identical on every field to the 15:00 read (`state-after-decision.json`, read at 15:20:58); at 15:21:04 the home page answered 200 and a signed-out `/dates/manage` still got `307` to sign-in (`curl-after-decision.log`).
+- `serving-after-release.json` (`verify-serving.py`): App Hosting's stored source archive for `build-2026-11-27-003` (257 files, sha256 `c932e995a6df7c74de84ef206d9ecf30e335a4fe1f2e5e7097912b9c1c81c4f0`) matches `c1aa039` byte for byte; all 224 site files (everything under `app/`, `components/`, `hooks/`, `lib/` and `public/`, plus `middleware.ts`) are present and identical.
+- `compare-upload-build-2026-11-27-003.json` (`compare-upload.py`): the archive is exactly the clean copy of `c1aa039` (736 files) minus the commit's own `apphosting.ignore` list: 257 files, none extra, none missing, none different. No `scripts/` or `tests/` file went up.
+- The copy that was built and checked on this Mac before the deploy was made the same way, the clean copy minus the same ignore list, also 257 files (`upload-copy-c1aa039.json`; step 8 of "Checks before the release"). So App Hosting built the same files that had passed the check.
 
-## Live data before and after the attempt
+### What changed on the live site
 
-Read with `scripts/inspect.mjs` (read-only; mail recipients recorded by domain only).
+Comparing the two real uploads, `build-2026-11-27-001` (254 files) and `build-2026-11-27-003` (257 files), file by file (`compare-archives-001-vs-003.json`):
 
-| What | 14:43:35 | 15:00:09 | 15:20:58 |
+- **Changed (8):** `app/api/cron/poll-results/route.ts`, `app/events/page.tsx`, `firebase.json`, `lib/date-picking.ts`, `lib/emailTemplates.ts`, `lib/reminders.ts`, `package.json` (one new `dates:test-mail` script line), `types/supabase.ts`.
+- **Added (12):** the organizer and results pages and APIs (`app/api/dates/organizer/route.ts`, `app/api/dates/[month]/results/route.ts`, `app/dates/manage/layout.tsx`, `app/dates/manage/page.tsx`, `app/dates/[month]/results/layout.tsx`, `app/dates/[month]/results/page.tsx`), three library files (`lib/date-picking-organizer.ts`, `lib/date-picking-organizer-client.ts`, `lib/date-picking-ranking.ts`), and three QA evidence text files under `data/tasks/de7577c5-33b0-4fab-8b3c-20aecc395a2c/evidence/`, which nothing on the site reads.
+- **No longer uploaded (9):** the operator scripts under `scripts/` (`afterimage-preview.tsx`, `backfill-user-profiles.ts`, `date-picking-test-invite.ts`, `migrate-supabase-to-firestore.mjs`, `open-seat-preview.tsx`, `preview-afterimage.mjs`, `preview-open-seat.mjs`, `smoke-tests.mjs`, `supabase-users-to-firebase.mjs`). That is the fix. No page or API uses them: the upload copy without `scripts/` passes the type check and the production build, and the live checks below pass.
+- **Unchanged:** the other 237 files, including `package-lock.json`, `apphosting.yaml`, `next.config.ts` and `middleware.ts`.
+
+`compare-build-2026-11-27-001-vs-c1aa039.json` is the same comparison against the commit instead of the upload. It applies build 1's ignore list, so it lists `scripts/date-picking-test-mail.ts` as added and does not show the 9 scripts leaving the upload; the archive comparison above is the exact list.
+
+## Why nothing else needed releasing
+
+Read before the release (15:52:57 UTC, `backend-before-release.json`) and after it (16:11:00 UTC, `backend-after-release.json`), with the same result:
+
+- **Firestore rules:** the deployed ruleset `9efd060c-7509-4cdc-9f87-ae5a38c1802e` is byte for byte the repository's `firestore.rules`.
+- **Indexes:** 16 of 16 match `firestore.indexes.json`, all READY, with no field overrides on either side.
+- **Scheduled functions:** all four (`newsTick`, `remindersTick`, `meetingPollTick`, `pollResultsTick`) are ACTIVE on Node.js 20, last deployed 2026-09-06, and match `functions/` at `c1aa039` (`src/index.ts`, `package.json`, `package-lock.json`, `tsconfig.json`).
+- **Scheduler jobs:** the same four jobs, ENABLED, on the same schedules (`pollResultsTick` every 5 minutes, `remindersTick` every 10 minutes, `newsTick` at 8:00 AM and `meetingPollTick` at 9:00 AM New York). Between the two reads only each job's last-run time moved.
+
+Build 2 needs no rule change (its two new collections are server-only and denied to browsers by default), no index and no new job: `pollResultsTick` already calls `/api/cron/poll-results`, which now also runs date picking. The release was `firebase deploy --only apphosting`, and nothing else was deployed or changed.
+
+## Checks before the release (all times UTC, November 27, 2026)
+
+1. **15:52:34**: main is `c1aa03947d3219d20ba94b40eb57c33e0827a8d8` (`main-at-release-start.txt`).
+2. **15:52:34**: App Hosting backend `gayiclub-web` sends 100% of traffic to `build-2026-11-27-001`, which is not reconciling. That is the build to return to (`hosting-before-release.json`).
+3. **15:52:36**: the read-only live plan (`npm run dates:test-mail -- --project gayiclub --live-plan`) shows nothing would start (`wouldStartNow: []`), no date picking cycle and no hold. October is skipped as a past month, November as too late, December because the 13 December meeting is already booked. The old weekend automation is off (`oldAutomationEnabled: false`) (`live-plan-before-release.json`).
+4. **15:52:52**: live data read; identical on every field to the reads at 15:00 and 15:20 during the first attempt (`state-before-release.json`; table below).
+5. **15:52:57**: rules, indexes, functions and scheduler jobs match the repository at `c1aa039` (`backend-before-release.json`; "Why nothing else needed releasing").
+6. **The serving build differs from `c1aa039` only where build 2 and the fix change things** (`compare-build-2026-11-27-001-vs-c1aa039.json`): build 2's site code, one script line in `package.json`, three QA text files, the operator script `scripts/date-picking-test-mail.ts` (which the new ignore list keeps out of the upload) and the `firebase.json` line. The serving build's archive matches `5ad61b1` and the later commits that changed no site file. `firestore.rules`, `firestore.indexes.json`, `apphosting.yaml`, `next.config.ts` and `package-lock.json` are unchanged. Outside `docs/`, the only change from `24aae96` to `c1aa039` is the one line in `firebase.json`.
+7. **15:53:22**: a signed-out visitor asking for `/dates/manage` gets `307 https://gayiclub.com/auth/sign-in?next=%2Fdates%2Fmanage`, and the home page answers 200 (`curl-before-release.log`).
+8. **The exact upload, built before deploying** (15:54:47 to 15:55:04). A clean `git archive` of `c1aa039` on the Projects volume holds 736 of 736 files, identical to the commit. The shared checkout's untracked `components/robots/BENCHMARK_PROMPT.md` is not in it and was not touched (`deploy-source-check-c1aa039.json`). Removing the commit's own `apphosting.ignore` list from that copy leaves 257 files, with no `scripts/`, `tests/` or `docs/` (`upload-copy-c1aa039.json`, made with `scripts/make-upload-copy.py`). On that copy, run through the storage helper, `tsc --noEmit` exits 0 (15:54:47 to 15:54:50) and `next build --webpack` exits 0 (15:54:50 to 15:55:04) with every route listed, including `/dates/manage`, `/dates/[month]/results`, `/api/dates/organizer`, `/api/dates/[month]/results` and `/api/cron/poll-results` (`repro/upload-c1aa039-tsc.log`, `repro/upload-c1aa039-next-build.log`, `repro/upload-c1aa039-run.log`). This is the step that failed inside App Hosting on the first attempt.
+9. **15:55:41**: main still `c1aa039`, and the live plan again shows nothing due, no cycle and no hold (`live-plan-just-before-release.json`).
+
+## The release
+
+- **15:55:42 to 16:00:04**: `firebase deploy --only apphosting --project gayiclub --non-interactive --force`, run once from the clean copy of `c1aa039` with a fresh Firebase CLI configuration (`deploy-release.log`). The source went up as `gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--62903-EcnuwSjnDe0I-.zip`. App Hosting created `build-2026-11-27-003` at 15:55:52, built it, and reported "Rollout for backend gayiclub-web complete!" The command exited 0.
+- **Traffic moved between 15:58:04 and 16:00:01.** The site's request log shows the 15:58:04 scheduled call answered by `build-2026-11-27-001` and the 16:00:01 call by `build-2026-11-27-003` (`cron-requests-after-release.json`).
+- **16:00:21**: traffic 100% on `build-2026-11-27-003`, not reconciling, build READY, rollout SUCCEEDED (`hosting-after-release.json`). Still so at 16:10:03, just before the signed-in check (`hosting-before-live-check.json`), at 16:16:24 (`hosting-final-release.json`), and at 16:35:27, just before this record was committed, with no newer build or rollout (`hosting-report-time.json`).
+
+## Live checks after the release
+
+### A signed-out visitor
+
+At 16:00:21 (`curl-after-release.log`), 16:16:29 (`curl-final-release.log`) and 16:35:33 (`curl-report-time.log`):
+
+```
+$ curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://gayiclub.com/dates/manage
+307 https://gayiclub.com/auth/sign-in?next=%2Fdates%2Fmanage
+```
+
+The home page answered 200, `/dates/2026-12` redirected to sign-in the same way (16:00:21), and `/api/dates/organizer` answered 401. That route exists only in build 2, so the 401 also shows the new code answering.
+
+### A signed-in member
+
+From 16:10:05 to 16:10:29 UTC, with `scripts/verify-live-member.mjs`. All 15 expectations passed (`live-member/live-verification.json`, `live-member/verify-live.log`).
+
+- **The temporary member.** An account `qa-rollout-check-1795795805324` was created with no email address, no phone number, no display name and no sign-in method. Headless Chrome, set to New York time and US English, signed it in on gayiclub.com with a one-time custom token, using the Firebase web SDK at the version the site's lockfile pins (11.10.0, from `www.gstatic.com`, which the site's security policy allows). It then sent the account's ID token to the site's own `POST /api/auth/session`, the call the sign-in page makes. That returned 200 and set the `__session` cookie (HttpOnly, Secure, SameSite Lax). From there on every page was the live site's own code. This is the same method as build 1's check.
+- **The organizer APIs refuse a member.** With the member's ID token, `GET /api/dates/organizer` and `GET /api/dates/2026-12/results` both answered 403 `{"error":"Organizers only."}`. Both routes check sign-in and the organizer list before reading anything.
+- **`/dates/manage` refuses a member.** The page stayed on `/dates/manage` and showed "Date picking controls are for organizers only." There was no "Send it now", "Hold this month" or "Remove the hold" button, no month status and no "Date picking" organizer heading. The page's own request to `/api/dates/organizer` got 403. Screenshot `live-member/live-1-dates-manage-refused.png`.
+- **The results page refuses a member.** `/dates/2026-12/results` showed "Date picking results are for organizers only."; its request to `/api/dates/2026-12/results` got 403 (`live-member/live-2-dates-results-refused.png`).
+- **The member calendar.** `/dates/2026-12` showed "No date picking for December 2026", "The calendar opens when the club sends its date-picking email." and a Meetings button, with no calendar grid, no error and no sign-in prompt (`live-member/live-3-dates-2026-12-signed-in.png`, and at phone width `live-member/live-4-dates-2026-12-signed-in-mobile.png`).
+- **The home page** showed the member dashboard ("Welcome back") with no loading error. Its next meetup was "Gay I Club Meeting", DEC 13, "Sun 6:30 PM · LGBTQ center, 208 W 13th St, room 304", linking to `/events/h54OozqepceXLj5V3wju`. There was no "Date vote open" card and no link to `/dates/manage`, `/events/rsvps` or `/events/new`. Screenshot `live-member/live-5-home-signed-in-next-meetup.png`, cropped to the greeting and the next meetup so no other member's posts are in it.
+- **The Events page** listed the meeting ("Sun, Dec 13", "6:30 PM", LGBTQ center, 208 W 13th St, room 304) and showed none of the organizer buttons ("Next meeting RSVPs", "Date picking", "New Event") and no link to the organizer pages (`live-member/live-6-events-list.png`).
+- **The meeting page** `/events/h54OozqepceXLj5V3wju` showed "Gay I Club Meeting", Sunday, December 13, 2026, 6:30 PM, LGBTQ center, 208 W 13th St, room 304 (`live-member/live-7-meeting-2026-12-13.png`). It asked "Are you coming?", the wording for a member who has not answered. Nothing was clicked.
+- **The pages wrote nothing.** The browser made 40 Firestore read-stream requests and no write-stream request. The only request to the site's API that was not a GET was the sign-in `POST /api/auth/session`. No console errors or page exceptions.
+- **Cleanup.** The temporary account and the member profile the sign-in created were deleted, and the browser profile holding its tokens was removed. Accounts: 12 before and 12 after. Member profiles: 12 before and 12 after. No `qa-` account is left.
+
+### The site's server log since the release
+
+From 15:55 to 16:11:52 UTC the site (Cloud Run service `gayiclub-web`) wrote 518 log entries (`site-log-after-release.json`, `scripts/read-site-errors.py`). Its HTTP answers were 200 (490 times), 307 (8), 308 (1), 401 (1) and 403 (4). There was no error entry and no 5xx answer. The only five warnings are this task's own requests: the signed-out 401 from `/api/dates/organizer` at 16:00:23, and the temporary member's four 403s from 16:10:13 to 16:10:16.
+
+## Scheduled jobs after the release
+
+Every scheduled call to the site from 15:50 to 16:33 answered 200 (`cron-requests-after-release.json`, and `cron-requests-report-time.json` from 16:15), and the jobs logged (`job-logs-after-release-1.log`, `job-logs-after-release-2.log`, `job-logs-final-release.log`, read at 16:16:20, and `job-logs-report-time.log`, read at about 16:35):
+
+| UTC | Job | Served by | Logged |
 | --- | --- | --- | --- |
-| Accounts | 12, all with an email address, no temporary `qa-` account | same | same |
-| Member profiles | 12 | 12 | 12 |
-| Organizers (`app_admins`) | 1 (ID hash `10caf9659183ebb8282c1f99851ab4b797f6eeacc8ad70f28430f7bebe85b7a2`) | same | same |
-| `meeting_automation_config/default.enabled` | `false` (boolean); other fields hash `273211b42756a510a00f66ce6b27474de00ffe3136a4c943b70e621fe709a456`, last written 2026-11-26T14:47:16.804Z | same | same |
-| December questionnaire `meeting_automation_requests/month-2026-12` | `awaiting_owner`, ledger `question_sent` only, content hash `f6b551cf30aa654327385f4d7008bcc686b09dd4107ad3e1a343204822ab7dfb`, last written 2026-11-16T14:00:53.319Z, expires 2026-11-30T14:00:06Z | same | same |
-| Date picking cycles, options, ballots, holds, stored results, bookings, tie decisions | none | none | none |
-| Mail queue | 62 rows, 0 pending, newest row created 13:57:50.725Z | same | same |
-| Date picking mail rows | 11, all sent to test inboxes (5 invitations, 3 booked, 2 reminders, 1 results), 0 to any club account's address | same | same |
-| Upcoming meetings | the 13 December meeting (`h54OozqepceXLj5V3wju`) only | same | same |
-| Automatic meeting reminders switch | off | off | off |
+| 15:50:01 | `remindersTick` | `build-2026-11-27-001` | ok, 0 attempted, 0 sent |
+| 15:53:04 | `pollResultsTick` | `build-2026-11-27-001` | "Automation completed", `processed: 0, booked: 0, errors: []`, no `datePicking` key |
+| 15:58:04 | `pollResultsTick` | `build-2026-11-27-001` | the same |
+| **16:00:01** | `remindersTick` | **`build-2026-11-27-003`**, the first scheduled run on build 2 | ok, 0 attempted, 0 sent (logged at 16:00:04) |
+| **16:03:04** | `pollResultsTick` | **`build-2026-11-27-003`**, the first five-minute run on build 2 | "Automation completed", `processed: 0, booked: 0, errors: []`, and build 2's `datePicking` result: `started: []`, `errors: []`, closes `closed: 0, booked: 0, bookingEmailsQueued: 0, failures: []`, reminders `cycles: 0, queued: 0, failures: []`, `resumedInvites: 0`; skipped October (`past_month`), December (`meeting_already_booked`), November (`too_late`) |
+| 16:08:04 | `pollResultsTick` | `build-2026-11-27-003` | the same (logged at 16:08:05) |
+| 16:10:01 | `remindersTick` | `build-2026-11-27-003` | ok, 0 attempted, 0 sent |
+| 16:13:04 | `pollResultsTick` | `build-2026-11-27-003` | the same as 16:03:04 |
+| 16:18:04, 16:23:04, 16:28:04, 16:33:04 | `pollResultsTick` | `build-2026-11-27-003` | the same as 16:03:04 each time |
+| 16:20:01, 16:30:00 | `remindersTick` | `build-2026-11-27-003` | ok, 0 attempted, 0 sent |
 
-## Scheduled jobs during the attempt
+The `datePicking` key is the proof a run reached build 2's code; build 1's runs do not have it. No run errored and none started anything, so no return to the previous build was called for.
 
-They kept running build 1's code (`job-logs-at-stop.log` since 14:40, `job-logs-after-decision.log` since 15:00):
+At 16:24:04 the read-only live plan, run again, still showed nothing would start, no cycle and no hold, with the same skipped months and the booking settings in place: organizer set, meeting time 18:30, meeting place set, old weekend automation off (`live-plan-after-release.json`).
 
-- `pollResultsTick` at 14:43:04, 14:48:04, 14:53:03, 14:58:03, 15:03:03, 15:08:04, 15:13:04 and 15:18:04: "Automation completed" with `processed: 0, booked: 0, errors: []`, and no `datePicking` key (that key comes only from build 2's code).
-- `remindersTick` at 14:40:01, 14:50:01, 15:00:00, 15:10:01 and 15:20:01: ok, 0 attempted, 0 sent.
+## Live data before and after the release
 
-## What will happen once build 2 is live
+Read with `scripts/inspect.mjs` (read-only; mail recipients recorded by domain only) at 15:52:52 before the release, and at 16:10:57, 16:16:25 and 16:35:52 after it. All four reads are identical on every field except the time of the read (`state-before-release.json`, `state-after-release.json`, `state-final-release.json`, `state-report-time.json`).
 
-This stop changes none of it:
+| What | Before the release (15:52:52) | After the release (16:10:57, 16:16:25 and 16:35:52) |
+| --- | --- | --- |
+| Accounts | 12, all with an email address, no temporary `qa-` account | 12, all with an email address, no `qa-` account |
+| Member profiles | 12 | 12 |
+| Organizers (`app_admins`) | 1 (ID hash `10caf9659183ebb8282c1f99851ab4b797f6eeacc8ad70f28430f7bebe85b7a2`) | the same 1 |
+| `meeting_automation_config/default.enabled` | `false` (boolean); other fields hash `273211b42756a510a00f66ce6b27474de00ffe3136a4c943b70e621fe709a456`, last written 2026-11-26T14:47:16.804Z | `false`, same hash, same last write |
+| December questionnaire `meeting_automation_requests/month-2026-12` | `awaiting_owner`, ledger `question_sent` only, not answered, content hash `f6b551cf30aa654327385f4d7008bcc686b09dd4107ad3e1a343204822ab7dfb`, last written 2026-11-16T14:00:53.319Z, expires 2026-11-30T14:00:06Z | the same state, ledger, content hash and last write |
+| Date picking cycles, options, ballots, holds, stored results, bookings, tie decisions | none | none |
+| Mail queue | 62 rows, 0 pending, newest row created 13:57:50.725Z (before the release) | 62 rows, 0 pending, same newest row |
+| Date picking mail rows | 11, all from the test-inbox sends of November 26 and 27 (`test-inbox-date-picking-2026-12-1`, `test-inbox-date-picking-2027-01-1`), to addresses at `resend.dev` (the mail provider's test addresses) and `vibeshiftai.com` (the Praxis support inbox); 0 to any club account's address | the same 11; 0 to any club account's address |
+| Upcoming meetings | the 13 December meeting (`h54OozqepceXLj5V3wju`) only | the same |
+| Automatic meeting reminders switch | off | off |
 
-- **Nothing starts at release.** The live plan shows nothing due.
-- **The first automatic start is January 2027.** Running the real planner on the live meetings (`plan-what-if.json`): nothing at 01:29 UTC on December 14; January 2027 at 01:31 UTC. The 13 December meeting is 18:30 to 20:30 New York time, which ends at 01:30 UTC on December 14. The five-minute job would start January on its first run after that, about 8:33 PM New York time on Sunday, December 13, and email every member. Robert can stop that beforehand on `/dates/manage`: the page is about the month after the latest meeting, which is January 2027 (its heading), and its "Hold this month" button holds that month.
+## What happens on and after December 13
+
+- **The meeting** is Sunday, December 13, 6:30 to 8:30 PM New York (23:30 UTC on December 13 to 01:30 UTC on December 14). Build 2 treats a meeting as ended at its stored end time, or two hours after its start.
+- **January 2027 starts by itself after it ends.** Running the real planner on the live meetings during the first attempt (`plan-what-if.json`) gave: nothing at 01:29 UTC on December 14; January 2027 at 01:31 UTC. Today the five-minute job ran at minutes ending in 3 and 8 (16:03:04, 16:08:04 and 16:13:04), so the first run after the meeting ends should be at about 01:33 UTC (8:33 PM New York, Sunday, December 13). That run creates `meeting_polls/date-picking-2027-01` and queues one `date_picking_invite` per member, and the ten-minute mail job sends them at about 01:40 UTC (8:40 PM New York).
+- **Unless January is held first.** "Hold this month" on `/dates/manage` before 8:30 PM New York on December 13 stops the automatic start. A hold does not undo a month that has already started.
+- **The reminder**: day four, counting the day the invitation went out (December 13 in New York) as day one, at 10:00 AM New York: Wednesday, December 16, 15:00 UTC. The first five-minute run after that queues it for members who have not saved, once.
+- **The close and the booking**: voting closes seven days after the start, about 01:33 UTC on December 21 (8:33 PM New York, Sunday, December 20). The first five-minute run after that ranks the days (fewest members unavailable first, then most preferred), books the top day at 6:30 PM at the saved place, and queues Robert's results email and every member's booking email. If no day can be booked, nothing is booked and the results email says why.
+- **Then every month the same way**: when the January meeting ends, February opens by itself, and so on.
 - **Caution.** If the 13 December meeting were deleted, or moved out of December, while build 2 is live, December 2026 date picking would start on the next five-minute run and email every member (`plan-what-if.json`, last case).
+- **The December weekend questionnaire is unchanged by this release** and still accepts an answer until it expires at 14:00:06 UTC on November 30 (9:00 AM New York, Monday). Answering it with a day marked Available would open an old-style December poll and email members, even with the old automation switched off (`lib/meeting-automation.ts` did not change; see `docs/launch/weekend-automation-off-2026-11-26.md`). Please leave it unanswered until then.
+
+## Robert's steps
+
+These are the organizer checks this task could not do itself (it may not sign in as Robert or make any account an organizer). The expected wording comes from the released code (`app/dates/manage/page.tsx`, `app/events/page.tsx`, `lib/date-picking-organizer.ts`) and today's live data.
+
+1. **Sign in.** On a computer, sign in at https://gayiclub.com with your own account.
+2. **Events page.** Open **Events** in the left menu. At the top right you should see three buttons: **Next meeting RSVPs**, **Date picking** and **New Event**. (A member sees none of them; checked above.)
+3. **The organizer page.** Click **Date picking**, or go to https://gayiclub.com/dates/manage. You should see:
+   - the small heading "Organizer" (shown in capitals), the title **Date picking**, and a paragraph starting "When a meeting ends, next month's calendar opens and every member is emailed.";
+   - one card headed **January 2027** that says "Starts by itself after the meeting ends, Dec 13, 2026, 8:30 PM EST.", with two buttons, **Send it now** and **Hold this month**;
+   - no "Every month" list yet, because no month has run.
+   - If you see "Date picking controls are for organizers only." instead, your account is not on the organizer list: nothing will break, but tell Praxis before December 13. "Sign in as an organizer to manage date picking." means you are not signed in.
+4. **Do not press Send it now** unless you want January's calendar opened and every member emailed straight away. It first asks "Open the January 2027 calendar and email every member now?"; Cancel backs out and sends nothing.
+5. **Decide about January before 8:30 PM New York on Sunday, December 13.**
+   - To let January start by itself: do nothing. Members get the invitation at about 8:33 to 8:40 PM.
+   - To keep it from starting: press **Hold this month**. You should see "January 2027 is on hold: it will not start by itself." and the card then says "On hold. It will not start by itself." The button becomes **Remove the hold**, which brings back the automatic start ("Hold removed: January 2027 will start by itself after the meeting.").
+6. **Optional, the results page.** https://gayiclub.com/dates/2026-12/results should say "No date picking for December 2026." (December was booked the old way). Once January has started, the January card on `/dates/manage` shows "Open until ..." with **Open the calendar** and **Standings so far**.
+7. **Leave the December weekend questionnaire unanswered** until it expires at 9:00 AM New York on Monday, November 30.
+8. **Do not delete the 13 December meeting or move it out of December** while build 2 is live.
 
 ## Not done or not proven
 
-- Build 2 is not live, so none of the checks after a release have run: the signed-in temporary member, the first scheduled runs on the new code, and the signed-out `/dates/manage` check against the new code. They run when the release succeeds.
-- The fix on main is not done. This task may not change main and cannot file tasks; the fix needs a separate task or Robert (see "Robert's decision and what happens next").
-- No temporary account was created (12 accounts before and after).
-- The successful build without `scripts/` ran on this Mac (Node v23.7.0, the shared `node_modules`, lockfile unchanged), not on Cloud Build, which picks the latest Node runtime for its stack. Cloud Build's own log shows the same error at the same line, so the cause is confirmed; the fixed build is proven locally only.
-- The failed `build-2026-11-27-002` stays in App Hosting's history as FAILED. It serves nothing. The next attempt gets a new build ID.
+- **The organizer's view was not seen on the live site.** Only an organizer can see `/dates/manage`, the results pages and the Events page's organizer buttons, and this task may not sign in as Robert or make any account an organizer. The steps above say what they should show. What was proven live is the other side: a signed-in member is refused by the pages and by both APIs, and a signed-out visitor is redirected or gets 401.
+- **Nothing has started on the live site yet.** The first automatic start is January's, at about 01:33 UTC on December 14. The start, reminder, ranking, booking and their four emails were proven by build 2's own checks, against test databases and with test inboxes (`docs/launch/date-picking-organizer-2026-11-27.md`), not with members.
+- **No email was sent by this task**, so the January invitation's link has not been clicked from a real inbox.
+- **The temporary member signed in with a custom token**, because the task required an account with no email address. The sign-in page itself, password sign-in and emailed sign-in links were not exercised live; build 2 did not change them.
+- **Browsers**: the check ran in Chrome at desktop and phone widths, not on real phones or in other browsers.
+- **Going back to the previous build was not needed and was not rehearsed.**
+- **Where the build ran**: the check before the deploy ran on this Mac (Node v23.7.0, the shared `node_modules`, lockfile unchanged). App Hosting's own build of the same 257 files then succeeded (`build-2026-11-27-003` READY), so this time both agree.
+- **Still uploaded, harmless**: the three QA evidence text files under `data/tasks/`. Nothing on the site reads them.
+- **The data reads cover the collections in the table above**, not the whole database.
 
 ## To return to the previous version
 
-Not needed: traffic never left `build-2026-11-27-001`. After a successful release, the return step is a rollout of the recorded build:
+One step: a rollout of the recorded build, `build-2026-11-27-001` (still READY), either from the Firebase console's App Hosting page for `gayiclub-web` or with the App Hosting API:
 
 ```sh
 curl -X POST -H "Authorization: Bearer $(gcloud auth application-default print-access-token)" \
@@ -103,15 +214,35 @@ curl -X POST -H "Authorization: Bearer $(gcloud auth application-default print-a
   -d '{"build": "projects/gayiclub/locations/us-east4/backends/gayiclub-web/builds/build-2026-11-27-001"}'
 ```
 
+Then confirm with `scripts/read-hosting.py <label>` that traffic is 100% on `build-2026-11-27-001`. This command was not run in this task. Going back removes the organizer and results pages and the Events page's "Date picking" button, and build 1's `/api/cron/poll-results`, which the five-minute job calls, has no automatic start, reminder or booking. No data needs restoring, because the release wrote none. If January had already started by then, members could still open its calendar (build 1 has the member calendar), but nothing would remind, close or book it until build 2 is back.
+
+## The first attempt, stopped before release
+
+Kept as history; the full record is this note as of commit `c02664f` on the task branch.
+
+1. **14:40:58**: main was `24aae96a09d6c7c65139e7ce9a78e150e5c2b85b` (`main-at-start.txt`). **14:42:41**: traffic 100% on `build-2026-11-27-001`, whose archive (254 files) matched `5ad61b1` (`hosting-before.json`, `serving-before.json`).
+2. **14:43:14 and 14:46:59**: the live plan showed nothing due, no cycle, no hold (`live-plan-before.json`, `live-plan-just-before.json`). **14:43:35** live data and **14:43:56** rules, indexes, functions and scheduler jobs read; all matched (`state-before.json`, `backend-before.json`). `24aae96` differed from the serving build only in site code (`compare-build-2026-11-27-001-vs-24aae96.json`). **14:46:24**: signed-out `/dates/manage` got 307 to sign-in (`curl-dates-manage-before.log`). The clean copy of `24aae96` held 735 of 735 files (`deploy-source-check.json`).
+3. **14:47:07 to 14:49:42**: the deploy from that copy (`deploy.log`) created `build-2026-11-27-002`. Cloud Build `bd717859-bf87-44dd-9216-b31a4f6d734f` failed in its build step at 14:49:09 with `./scripts/date-picking-test-mail.ts:66:44 Type error: Cannot find module '../tests/_memoryFirestore'` (`cloudbuild-build-2026-11-27-002.log`). Traffic stayed 100% on `build-2026-11-27-001` (`hosting-after-failed-build.json`). It was not retried: the same release would fail the same way.
+4. **14:57 to 14:59, nothing deployed**: the uploaded archive was exactly the clean copy minus build 1's ignore list (267 files): `tests/` was left out but `scripts/` went in (`compare-upload-build-2026-11-27-002.json`). On that copy `tsc --noEmit` reported 8 errors, all in that one script, and `next build --webpack` failed at the same line as Cloud Build (`repro/tsc-exact-upload.log`, `repro/next-build-exact-upload.log`). Without `scripts/` both exited 0 (`repro/tsc-without-scripts.log`, `repro/next-build-without-scripts.log`).
+5. **15:00 and 15:20**: everything still as before (`hosting-at-stop.json`, `state-at-stop.json`, `backend-at-stop.json`, `job-logs-at-stop.log`, `hosting-after-decision.json`, `hosting-after-decision-2.json`, `state-after-decision.json`, `job-logs-after-decision.log`, `curl-after-decision.log`). Build 1's jobs ran normally throughout, with no `datePicking` key.
+6. **15:15:29**: Robert chose to fix the upload on main first: "2 please, we will just have to clean up that branch later, lets get everything working correctly on main". The task stopped and asked for the fix, which it may not make on main itself.
+7. The fix landed on main as `c1aa039` (task `a8b719b3`; record on main in `docs/launch/hosting-upload-scripts-fix-2026-11-27.md`). **15:50:33**: Robert answered "fix is on main, proceed", and this run released `c1aa039` as described above.
+
 ## Evidence and how to repeat the checks
 
-Everything is in `docs/launch/evidence/date-picking-organizer-rollout/`. Colour codes were removed from the copied build logs; nothing else was changed. No file holds an email address of a member or of Robert.
+Everything is in `docs/launch/evidence/date-picking-organizer-rollout/`. Colour codes were removed from copied logs; nothing else was changed. This run's files were copied by `scripts/copy-evidence.py`, which checks that each text file is valid UTF-8 and refuses any text file holding an email address. It copies screenshots as they are, without that check, so the seven screenshots were looked at one by one: none shows an email address or a member's name. A scan of every text file in the folder finds one address, the club's own no-reply sending address on gayiclub.com, in the first attempt's build log `cloudbuild-build-2026-11-27-002.log`. No file holds an address of a member or of Robert.
 
-- Before the release: `main-at-start.txt`, `hosting-before.json`, `serving-before.json`, `live-plan-before.json`, `live-plan-just-before.json`, `plan-what-if.json`, `state-before.json`, `backend-before.json`, `compare-build-2026-11-27-001-vs-24aae96.json`, `curl-dates-manage-before.log`, `deploy-source-check.json`.
-- The attempt: `deploy.log`, `cloudbuild-build-2026-11-27-002.log`, `hosting-after-failed-build.json`.
-- Reproduction: `compare-upload-build-2026-11-27-002.json`, `repro/tsc-exact-upload.log`, `repro/next-build-exact-upload.log`, `repro/tsc-without-scripts.log`, `repro/next-build-without-scripts.log`.
-- At the stop: `hosting-at-stop.json`, `state-at-stop.json`, `backend-at-stop.json`, `job-logs-at-stop.log`.
-- After Robert's decision: `hosting-after-decision.json` (15:17:56), `hosting-after-decision-2.json` (15:20:57), `state-after-decision.json`, `job-logs-after-decision.log`, `curl-after-decision.log`.
-- Scripts in `scripts/`, all read-only, use the shared checkout's service account: `read-hosting.py <label>`, `verify-serving.py <commit> <label>`, `compare-serving.py`, `compare-backend.py <commit> <label>` and `read-job-logs.py <since> <label>` are unchanged copies of build 1's (`docs/launch/evidence/date-picking-member-rollout/scripts/`). `inspect.mjs <label>` is build 1's with build 2's collections added (holds, stored results, organizers, and every date picking mail row with whether its recipient is a club account). `plan-what-if.ts.txt` runs the real `planAutomaticStarts` in memory on a live plan file; it is stored as `.txt` so the project's type check does not compile it, and it was run as a temporary copy `scripts/<name>.ts` with `npx vite-node --config vitest.config.ts`, then removed. `compare-upload.py <clean-copy> <unzipped-archive> <firebase.json> <out.json>` compares an uploaded archive with the clean copy.
-- The scripts write their output beside themselves, so running them here would overwrite this evidence. To repeat a check, copy `scripts/` to a scratch folder on the Projects volume, create a `serving-archive/` folder beside the copies (`verify-serving.py` and `compare-serving.py` download archives into it), and run them with the repository root as the working directory.
-- To repeat the reproduction: download the build's `userStorageUri` from `hosting-at-stop.json`, unzip it into an empty folder on the Projects volume, link `node_modules` to the shared checkout's, set the five `NEXT_PUBLIC_*` values from `apphosting.yaml` (plus `NEXT_TELEMETRY_DISABLED=1`), and run `tsc --noEmit -p tsconfig.json` and `next build --webpack` with and without `scripts/`.
+- **Before the release**: `main-at-release-start.txt`, `hosting-before-release.json`, `live-plan-before-release.json`, `state-before-release.json`, `backend-before-release.json`, `compare-build-2026-11-27-001-vs-c1aa039.json`, `curl-before-release.log`, `deploy-source-check-c1aa039.json`, `upload-copy-c1aa039.json`, `repro/upload-c1aa039-tsc.log`, `repro/upload-c1aa039-next-build.log`, `repro/upload-c1aa039-run.log`, `live-plan-just-before-release.json`.
+- **The release**: `deploy-release.log`, `hosting-after-release.json`, `serving-after-release.json`, `compare-upload-build-2026-11-27-003.json`, `compare-archives-001-vs-003.json`.
+- **After the release**: `curl-after-release.log`, `hosting-before-live-check.json`, `live-member/` (`live-verification.json`, `verify-live.log` and seven screenshots), `site-log-after-release.json`, `cron-requests-after-release.json`, `job-logs-after-release-1.log`, `job-logs-after-release-2.log`, `job-logs-final-release.log`, `state-after-release.json`, `state-final-release.json`, `backend-after-release.json`, `hosting-final-release.json`, `curl-final-release.log`, `hosting-report-time.json`, `curl-report-time.log`, `cron-requests-report-time.json`, `job-logs-report-time.log`, `state-report-time.json`, `live-plan-after-release.json`.
+- **The first attempt**: the files named in the section above.
+
+Scripts in `scripts/`. None of them changes anything on the live project except `verify-live-member.mjs`, which creates and then deletes the temporary account:
+
+- `read-hosting.py <label>`, `verify-serving.py <commit> <label>`, `compare-serving.py <build-id> <gs-uri> <commit>`, `compare-backend.py <commit> <label>` and `read-job-logs.py <since> <label>` are unchanged copies of build 1's; `inspect.mjs <label>` is build 1's with build 2's collections added. They write their output beside themselves, so running them here would overwrite this evidence: copy `scripts/` to a scratch folder on the Projects volume, create a `serving-archive/` folder beside the copies, and run them with the repository root as the working directory.
+- `compare-upload.py <clean-copy> <unzipped-archive> <firebase.json> <out.json>` compares an uploaded archive with a clean copy of the commit minus that `firebase.json`'s ignore list.
+- `make-upload-copy.py <clean-copy> <new-folder> <summary.json>` makes the copy App Hosting would receive, and `upload-checks.sh <copy> <log-prefix>` runs `tsc --noEmit` and `next build --webpack` on it using the shared checkout's `node_modules`. It was run as `python3 /Volumes/Projects/StorageManagement/storage.py run --project gayiclub-build-2-rollout -- upload-checks.sh <copy> <copy>`; its temporary folder is fixed to this task's work folder, which it does not create, so point `TMPDIR` at an existing folder before reusing it.
+- `compare-archives.py <old-folder> <new-folder> <out.json>` compares two unzipped App Hosting archives file by file. The archives are the builds' `source.archive.userStorageUri` in the hosting reads; download them with `gcloud storage cp` and unzip each into its own empty folder.
+- `read-site-errors.py <since> <out.json>` counts the site's log entries and HTTP answers and lists its warnings and errors (messages cut to 200 characters, addresses reduced to their domain). `read-cron-requests.py <since> <out.json>` lists the scheduled jobs' calls to the site with the build that answered each one.
+- `verify-live-member.mjs --out <folder> --work <scratch-folder>` repeats the signed-in member check: it creates a temporary account with no email address, signs it in on the live site, checks the pages, then deletes the account and its profile and compares the counts. The comparison is exact, as the task required, so a real sign-up during the half-minute run would make it report FAILED even though the cleanup worked. If it stops with an error instead of printing ALL PASS or FAILED, check by hand that no account whose ID starts with `qa-` is left.
+- `copy-evidence.py <work-folder> <evidence-folder> <file>[=<dest>] ...` copies evidence with the checks described above.
