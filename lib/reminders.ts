@@ -10,10 +10,14 @@ import { adminPayloadOf, adminRowOf } from './firebase/adminDb';
 import { eventReminderEmail, rsvpConfirmationEmail } from './emailTemplates';
 import { sendEmail } from './email';
 import { listUnsubscribedEmails } from './meetingReminders';
+import { ballotDocId } from './poll-ballots';
 import { isAttending, rsvpStatusOf, type RsvpStatus } from './rsvpStatus';
 import type { Event, EmailReminder } from '@/types/supabase';
 
 const REMINDER_OFFSETS_HOURS = [24, 1] as const;
+
+/** Date picking mail sent to every member: an unsubscribe made after queueing still stops it. */
+const CLUB_WIDE_DATE_PICKING_KINDS = new Set(['date_picking_invite', 'date_picking_reminder', 'date_picking_booked']);
 
 /**
  * Organizer switch for the automatic 24h/1h event reminders, stored in
@@ -237,10 +241,19 @@ export async function processDueReminders(limit = 50): Promise<{
     try {
       // Poll invitations go to registered members. Recheck just before sending so
       // an unsubscribe made after queueing still prevents delivery.
-      if (row.kind === 'poll_invite' || row.kind === 'date_picking_invite') {
+      if (row.kind === 'poll_invite' || CLUB_WIDE_DATE_PICKING_KINDS.has(row.kind)) {
         const unsubscribed = await listUnsubscribedEmails(db, [row.recipient_email]);
         if (unsubscribed.has(row.recipient_email.trim().toLowerCase())) {
           await docRef.update({ status: 'cancelled', error: 'Invitation cancelled: recipient unsubscribed from club email.' });
+          continue;
+        }
+      }
+      // The date picking reminder is only for members with no saved answer:
+      // a member who saved after it was queued is not reminded.
+      if (row.kind === 'date_picking_reminder' && row.poll_id && row.recipient_user_id) {
+        const ballot = await db.collection('meeting_poll_ballots').doc(ballotDocId(row.poll_id, row.recipient_user_id)).get();
+        if (ballot.exists) {
+          await docRef.update({ status: 'cancelled', error: 'Reminder cancelled: member saved their dates after it was queued.' });
           continue;
         }
       }

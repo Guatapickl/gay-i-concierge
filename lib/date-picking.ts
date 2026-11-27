@@ -7,8 +7,8 @@
  * polls use.
  *
  * Nothing in this file decides who is invited or when a cycle starts: the
- * organizer side (build 2) does that. `queueDatePickingInvites` only writes
- * the rows it is handed.
+ * organizer side (lib/date-picking-organizer.ts) does that.
+ * `queueDatePickingInvites` only writes the rows it is handed.
  */
 import { createHash } from 'node:crypto';
 import type { Auth } from 'firebase-admin/auth';
@@ -33,6 +33,10 @@ export type OpenDatePickingArgs = {
   /** When the invitation goes out; voting closes VOTING_DAYS later. */
   openedAt: Date;
   createdBy: string | null;
+  /** What started it: the scheduler after a meeting ended, or an organizer's Send it now. */
+  startedBy?: 'automatic' | 'send_now' | null;
+  /** The meeting whose end started an automatic cycle. */
+  sourceEventId?: string | null;
 };
 
 /**
@@ -75,6 +79,8 @@ export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs):
       opened_at: opened,
       closes_at: closesAt,
       created_by: args.createdBy,
+      started_by: args.startedBy ?? null,
+      source_event_id: args.sourceEventId ?? null,
       created_at: opened,
       updated_at: opened,
     }));
@@ -174,9 +180,8 @@ export function datePickingInviteQueueId(pollId: string, email: string): string 
  * Put the invitation in the `email_reminders` queue for exactly the
  * recipients given; the ten-minute sender delivers it.
  *
- * It does not look up members. In this stage the only caller is the
- * test-inbox script; the organizer side will pass the member list when it
- * starts a cycle.
+ * It does not look up members. The organizer side passes the member list
+ * when it starts a cycle; the test-inbox script passes test addresses.
  *
  * Each row is created only if absent, so a retry or a second caller queues
  * nothing new for an address that already has this cycle's invitation.

@@ -161,7 +161,7 @@ export type EmailReminder = {
   event_id: string | null;
   recipient_email: string;
   recipient_user_id: string | null;
-  kind: 'event_reminder' | 'rsvp_confirmation' | 'agenda_published' | 'event_cancelled' | 'digest' | 'custom' | 'poll_invite' | 'poll_result' | 'meeting_reminder' | 'date_picking_invite';
+  kind: 'event_reminder' | 'rsvp_confirmation' | 'agenda_published' | 'event_cancelled' | 'digest' | 'custom' | 'poll_invite' | 'poll_result' | 'meeting_reminder' | 'date_picking_invite' | 'date_picking_reminder' | 'date_picking_results' | 'date_picking_booked';
   subject: string;
   body_html: string;
   body_text: string | null;
@@ -173,6 +173,8 @@ export type EmailReminder = {
   created_at: string;
   /** Groups the rows of one organizer-sent blast (meeting_reminder). */
   batch_id?: string | null;
+  /** The date picking cycle a date_picking_* row belongs to. */
+  poll_id?: string | null;
 };
 
 /**

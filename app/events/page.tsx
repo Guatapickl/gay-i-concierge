@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Users } from 'lucide-react';
+import { CalendarDays, Plus, Users } from 'lucide-react';
 import { getUpcomingEvents } from '@/lib/events';
 import { saveRsvp, deleteRsvp, getRsvpStatuses, type RsvpStatus } from '@/lib/rsvp';
 import { isAttending } from '@/lib/rsvpStatus';
@@ -71,6 +71,12 @@ export default function EventsPage() {
               <Button variant="secondary" size="md">
                 <Users className="w-4 h-4" />
                 Next meeting RSVPs
+              </Button>
+            </Link>
+            <Link href="/dates/manage">
+              <Button variant="secondary" size="md">
+                <CalendarDays className="w-4 h-4" />
+                Date picking
               </Button>
             </Link>
             <Link href="/events/new">

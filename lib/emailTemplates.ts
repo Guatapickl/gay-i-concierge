@@ -400,6 +400,128 @@ ${button('Pick your dates', calendarUrl)}`;
   return { subject, html: shell({ title: subject, preheader: `Pick the days that work for you in ${month}`, body, footer: ACCOUNT_FOOTER }), text, calendarUrl };
 }
 
+const NEW_YORK_WHEN: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' };
+
+/**
+ * The one mid-week reminder, sent only to members with no saved answer.
+ * Same shell, footer and single button as the invitation.
+ */
+export function datePickingReminderEmail(cycle: DatePickingForEmail) {
+  const month = monthName(cycle.target_month);
+  const calendarUrl = `${SITE_URL}${datePickingPath(cycle.target_month)}`;
+  const subject = `Reminder: pick your ${month} dates`;
+  const closesText = cycle.closes_at ? new Date(cycle.closes_at).toLocaleString('en-US', NEW_YORK_WHEN) : null;
+  const intro = `You have not saved your days for the ${month} meeting yet. It takes a minute: every day starts as available, so mark only the days you prefer and the days you cannot make, then press Save my dates.`;
+  const body = `
+<h1 style="margin:0 0 12px;font-size:22px;">Pick your ${escapeHtml(month)} dates</h1>
+<p style="margin:0 0 16px;line-height:1.5;">${escapeHtml(intro)}</p>
+${closesText ? `<p style="margin:0 0 20px;color:${PALETTE.muted};font-size:14px;">Open until ${escapeHtml(closesText)}. This is the only reminder.</p>` : ''}
+${button('Pick your dates', calendarUrl)}`;
+  const text = [
+    `Pick your ${month} dates`,
+    '',
+    intro,
+    ...(closesText ? ['', `Open until ${closesText}. This is the only reminder.`] : []),
+    '',
+    `Pick your dates: ${calendarUrl}`,
+    '',
+    ACCOUNT_FOOTER,
+    `Unsubscribe from club email: ${SITE_URL}/alerts/unsubscribe`,
+  ].join('\n');
+  return { subject, html: shell({ title: subject, preheader: `Voting for the ${month} meeting closes soon`, body, footer: ACCOUNT_FOOTER }), text, calendarUrl };
+}
+
+export type DatePickingResultsDay = {
+  label: string;
+  available: number;
+  preferred: number;
+  unavailable: number;
+  /** Names of the members who cannot make this day. */
+  cannotMake: string[];
+};
+export type DatePickingResultsForEmail = {
+  target_month: string;
+  /** Best first; the email lists the first RESULTS_TOP_DAYS given. */
+  top: DatePickingResultsDay[];
+  answered: number;
+  members: number;
+  noAnswer: string[];
+  droppedByOrganizer: string[];
+  /** What happened when voting closed. */
+  booking:
+    | { kind: 'booked'; when: string; location: string; eventUrl: string }
+    | { kind: 'not_booked'; reason: string };
+};
+
+/** Robert's results email when voting closes (plan section 4, "How the result reaches you"; D2, D3, D6). */
+export function datePickingResultsEmail(results: DatePickingResultsForEmail) {
+  const month = monthName(results.target_month);
+  const resultsUrl = `${SITE_URL}${datePickingPath(results.target_month)}/results`;
+  const booked = results.booking.kind === 'booked' ? results.booking : null;
+  const subject = booked ? `${month} dates: booked for ${booked.when}` : `${month} dates: results, nothing booked`;
+  const countLine = (d: DatePickingResultsDay) => `${d.available} can come, ${d.preferred} prefer it, ${d.unavailable} cannot make it`;
+  const cannotLine = (d: DatePickingResultsDay) => (d.cannotMake.length ? `Cannot make it: ${d.cannotMake.join(', ')}` : 'Everyone who answered can make it');
+  const bookingHtml = booked
+    ? `<p style="margin:0 0 16px;line-height:1.5;">The top day was booked automatically: <strong>${escapeHtml(booked.when)}</strong>, ${escapeHtml(booked.location)}. Members are being emailed the date.</p>`
+    : `<p style="margin:0 0 16px;line-height:1.5;"><strong>Nothing was booked.</strong> ${escapeHtml(results.booking.kind === 'not_booked' ? results.booking.reason : '')}</p>`;
+  const list = results.top.map(d => `<li style="margin:0 0 10px;"><strong>${escapeHtml(d.label)}</strong><br><span style="color:${PALETTE.muted};font-size:14px;">${escapeHtml(countLine(d))}</span><br><span style="font-size:14px;">${escapeHtml(cannotLine(d))}</span></li>`).join('');
+  const body = `
+<h1 style="margin:0 0 12px;font-size:22px;">${escapeHtml(month)} meeting dates: results</h1>
+${bookingHtml}
+<p style="margin:0 0 8px;">Top ${results.top.length} day${results.top.length === 1 ? '' : 's'}, fewest unavailable first, then most preferred:</p>
+${results.top.length ? `<ol style="margin:0 0 20px;padding-left:20px;line-height:1.5;">${list}</ol>` : `<p style="margin:0 0 20px;color:${PALETTE.muted};">No day is left to rank.</p>`}
+<p style="margin:0 0 8px;">${results.answered} of ${results.members} members answered.</p>
+<p style="margin:0 0 16px;">${results.noAnswer.length ? `Did not answer: ${escapeHtml(results.noAnswer.join(', '))}` : 'Everyone answered.'}</p>
+${results.droppedByOrganizer.length ? `<p style="margin:0 0 16px;color:${PALETTE.muted};font-size:14px;">Left out because you marked them unavailable: ${escapeHtml(results.droppedByOrganizer.join(', '))}</p>` : ''}
+${booked ? `<p style="margin:0 0 16px;"><a href="${booked.eventUrl}" style="color:${PALETTE.primary};">Open the meeting</a></p>` : ''}
+${button('See the full results', resultsUrl)}`;
+  const text = [
+    `${month} meeting dates: results`,
+    '',
+    booked ? `The top day was booked automatically: ${booked.when}, ${booked.location}. Members are being emailed the date.` : `Nothing was booked. ${results.booking.kind === 'not_booked' ? results.booking.reason : ''}`,
+    '',
+    `Top ${results.top.length} days, fewest unavailable first, then most preferred:`,
+    ...results.top.flatMap((d, i) => [`${i + 1}. ${d.label}: ${countLine(d)}`, `   ${cannotLine(d)}`]),
+    ...(results.top.length ? [] : ['No day is left to rank.']),
+    '',
+    `${results.answered} of ${results.members} members answered.`,
+    results.noAnswer.length ? `Did not answer: ${results.noAnswer.join(', ')}` : 'Everyone answered.',
+    ...(results.droppedByOrganizer.length ? ['', `Left out because you marked them unavailable: ${results.droppedByOrganizer.join(', ')}`] : []),
+    ...(booked ? ['', `Meeting: ${booked.eventUrl}`] : []),
+    '',
+    `Full results: ${resultsUrl}`,
+  ].join('\n');
+  return { subject, html: shell({ title: subject, preheader: `Results for the ${month} meeting dates`, body, footer: 'You are receiving this because you organize Gay I Club meetings.' }), text, resultsUrl };
+}
+
+/**
+ * Tell members the day that was booked. Like `pollResultEmail`, it leaves the
+ * place to the meeting page, which signed-in members can open.
+ */
+export function datePickingBookedEmail(event: Pick<Event, 'id' | 'title' | 'event_datetime'>) {
+  const when = new Date(event.event_datetime).toLocaleString('en-US', NEW_YORK_WHEN);
+  const eventUrl = `${SITE_URL}/events/${encodeURIComponent(event.id)}`;
+  const subject = `Next meeting: ${when}`;
+  const body = `
+<h1 style="margin:0 0 12px;font-size:22px;">${escapeHtml(event.title)}</h1>
+<p style="margin:0 0 6px;line-height:1.5;">Thanks for picking your dates. The day most members can make is:</p>
+<p style="margin:0 0 16px;font-size:18px;font-weight:700;">${escapeHtml(when)}</p>
+<p style="margin:0 0 16px;">Sign in to see the place and details, and let us know if you are coming.</p>
+${button('RSVP & add to calendar', eventUrl)}`;
+  const text = [
+    event.title,
+    '',
+    `The day most members can make is: ${when}`,
+    'Sign in to see the place and details, and let us know if you are coming.',
+    '',
+    `RSVP: ${eventUrl}`,
+    '',
+    ACCOUNT_FOOTER,
+    `Unsubscribe from club email: ${SITE_URL}/alerts/unsubscribe`,
+  ].join('\n');
+  return { subject, html: shell({ title: subject, preheader: `Next meeting: ${when}`, body, footer: ACCOUNT_FOOTER }), text, eventUrl };
+}
+
 /** Announce the booked meeting after a poll closes. */
 export function pollResultEmail(poll: PollForEmail, event: Event) {
   const when = new Date(event.event_datetime).toLocaleString('en-US', {

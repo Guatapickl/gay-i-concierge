@@ -35,6 +35,7 @@ vi.mock('@/lib/firebase/admin', () => ({ adminDb: () => ({
 vi.mock('@/lib/email', () => ({ sendEmail: vi.fn().mockResolvedValue({ ok: true }) }));
 import { sendEmail } from '@/lib/email';
 import { processDueReminders } from '@/lib/reminders';
+import { ballotDocId } from '@/lib/poll-ballots';
 
 beforeEach(() => {
   vi.clearAllMocks(); state.rows.clear(); state.optedIn = true; state.subscriberRows = null; state.rsvp = { exists: true, status: 'yes' }; state.remindersEnabled = undefined; state.serial = Promise.resolve(); state.beforeClaim = null;
@@ -61,6 +62,26 @@ describe('reminder delivery claims', () => {
   });
   it('sends a date picking invitation to a member who has not unsubscribed', async () => {
     state.rows.set('queue-1', { ...state.rows.get('queue-1'), kind: 'date_picking_invite' });
+    await processDueReminders();
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(state.rows.get('queue-1')?.status).toBe('sent');
+  });
+  it.each(['date_picking_reminder', 'date_picking_booked'])('honors an opt-out made after a %s row was queued', async kind => {
+    state.rows.set('queue-1', { ...state.rows.get('queue-1'), kind, poll_id: 'date-picking-2027-01', recipient_user_id: 'member' });
+    state.optedIn = false;
+    await processDueReminders();
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(state.rows.get('queue-1')?.status).toBe('cancelled');
+  });
+  it('does not send the date picking reminder to a member who saved after it was queued', async () => {
+    state.rows.set('queue-1', { ...state.rows.get('queue-1'), kind: 'date_picking_reminder', poll_id: 'date-picking-2027-01', recipient_user_id: 'member' });
+    state.rows.set(ballotDocId('date-picking-2027-01', 'member'), { poll_id: 'date-picking-2027-01', user_id: 'member' });
+    await processDueReminders();
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(state.rows.get('queue-1')).toMatchObject({ status: 'cancelled', error: expect.stringContaining('saved their dates') });
+  });
+  it('sends the date picking reminder to a member who still has not saved', async () => {
+    state.rows.set('queue-1', { ...state.rows.get('queue-1'), kind: 'date_picking_reminder', poll_id: 'date-picking-2027-01', recipient_user_id: 'member' });
     await processDueReminders();
     expect(sendEmail).toHaveBeenCalledTimes(1);
     expect(state.rows.get('queue-1')?.status).toBe('sent');

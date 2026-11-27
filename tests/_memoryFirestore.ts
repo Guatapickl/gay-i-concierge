@@ -57,7 +57,15 @@ export class MemoryFirestore {
       ...query([]),
       doc: (id: string) => {
         const ref: DocRef = { kind: 'doc', collection: name, id, path: `${name}/${id}` };
-        return { ...ref, get: async () => this.snapshot(ref) };
+        return {
+          ...ref,
+          get: async () => this.snapshot(ref),
+          set: async (row: Row, options?: { merge?: boolean }) => { this.write(ref.path, options?.merge ? { ...this.rows.get(ref.path), ...row } : row); },
+          update: async (row: Row) => {
+            if (!this.rows.has(ref.path)) throw new Error(`missing: ${ref.path}`);
+            this.write(ref.path, { ...this.rows.get(ref.path), ...row });
+          },
+        };
       },
     };
   }
