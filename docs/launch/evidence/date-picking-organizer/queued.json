@@ -1,0 +1,206 @@
+{
+  "mode": "apply",
+  "project": "gayiclub",
+  "batch": "1",
+  "recipients": [
+    "praxis+gayiclub@vibeshiftai.com",
+    "delivered@resend.dev",
+    "delivered+noanswer@resend.dev"
+  ],
+  "accountsChecked": 12,
+  "recipientsThatAreAccounts": 0,
+  "simulatedRows": 9,
+  "rowsToNonTestAddresses": 0,
+  "simulation": [
+    {
+      "step": "meeting ended",
+      "at": "2026-12-14T01:35:00.000Z",
+      "result": {
+        "started": [
+          {
+            "month": "2027-01",
+            "created": true,
+            "invitesQueued": 3
+          }
+        ],
+        "skipped": [],
+        "resumedInvites": 0,
+        "reminders": {
+          "cycles": 0,
+          "queued": 0
+        },
+        "closes": {
+          "closed": 0,
+          "booked": 0,
+          "bookingEmailsQueued": 0
+        },
+        "errors": []
+      }
+    },
+    {
+      "step": "day four, 10 am",
+      "at": "2026-12-16T15:00:00.000Z",
+      "result": {
+        "started": [],
+        "skipped": [
+          {
+            "month": "2027-01",
+            "eventId": "test-meeting",
+            "reason": "already_started"
+          }
+        ],
+        "resumedInvites": 0,
+        "reminders": {
+          "cycles": 1,
+          "queued": 2
+        },
+        "closes": {
+          "closed": 0,
+          "booked": 0,
+          "bookingEmailsQueued": 0
+        },
+        "errors": []
+      }
+    },
+    {
+      "step": "voting closed",
+      "at": "2026-12-21T01:40:00.000Z",
+      "result": {
+        "started": [],
+        "skipped": [
+          {
+            "month": "2027-01",
+            "eventId": "test-meeting",
+            "reason": "already_started"
+          }
+        ],
+        "resumedInvites": 0,
+        "reminders": {
+          "cycles": 0,
+          "queued": 0
+        },
+        "closes": {
+          "closed": 1,
+          "booked": 1,
+          "bookingEmailsQueued": 3
+        },
+        "errors": []
+      }
+    }
+  ],
+  "simulatedCycle": {
+    "kind": "date_picking",
+    "title": "January 2027 meeting dates",
+    "description": "Every day starts as available. Mark the days you prefer and the days you cannot make, then save.",
+    "status": "closed",
+    "event_id": "poll-2bd939af740fdc446ba328231edc5cb60f971262",
+    "date_only": true,
+    "target_month": "2027-01",
+    "auto_schedule": false,
+    "lead_days": 7,
+    "ballot_revision": 1,
+    "opened_at": "2026-12-14T01:35:00.000Z",
+    "closes_at": {
+      "_seconds": 1797816900,
+      "_nanoseconds": 0
+    },
+    "created_by": null,
+    "started_by": "automatic",
+    "source_event_id": "test-meeting",
+    "created_at": {
+      "_seconds": 1797212100,
+      "_nanoseconds": 0
+    },
+    "updated_at": {
+      "_seconds": 1797817200,
+      "_nanoseconds": 0
+    },
+    "invites_queued_at": "2026-12-14T01:35:00.000Z",
+    "invites_count": 3,
+    "reminder_queued_at": "2026-12-16T15:00:00.000Z",
+    "reminder_count": 2,
+    "result_status": "scheduled",
+    "results_queued_at": "2026-12-21T01:40:00.000Z",
+    "selected_option_id": "date-picking-2027-01-2027-01-20",
+    "booking_emails_queued_at": "2026-12-21T01:40:00.000Z",
+    "booking_emails_count": 3
+  },
+  "simulatedBooking": [
+    {
+      "title": "Gay I Club Meeting",
+      "description": null,
+      "event_datetime": {
+        "_seconds": 1800487800,
+        "_nanoseconds": 0
+      },
+      "location": "LGBTQ center, 208 W 13th St, room 304",
+      "created_at": {
+        "_seconds": 1797817200,
+        "_nanoseconds": 0
+      },
+      "updated_at": {
+        "_seconds": 1797817200,
+        "_nanoseconds": 0
+      },
+      "source_poll_id": "date-picking-2027-01"
+    }
+  ],
+  "rows": [
+    {
+      "liveId": "test-inbox-date-picking-1-20027ae4f0ed5cf84b3ad85e8689cefb4823160173f89885315b3865d3cd1cff",
+      "kind": "date_picking_booked",
+      "to": "delivered@resend.dev",
+      "subject": "Next meeting: Wednesday, January 20 at 6:30 PM EST"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-575efa8e04645dc467d7a03b94fa60b4421cc0eea81b2ab380bee5320e3af77c",
+      "kind": "date_picking_invite",
+      "to": "praxis+gayiclub@vibeshiftai.com",
+      "subject": "Pick your January dates"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-817c6d70a25e6660802a76638da09aebfa11c99f0b1fef6a259d1482d82bcb72",
+      "kind": "date_picking_booked",
+      "to": "praxis+gayiclub@vibeshiftai.com",
+      "subject": "Next meeting: Wednesday, January 20 at 6:30 PM EST"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-8244ab8dfaff13f8f601666071e3450116d6aacb74d4b4525dabcc8ce1e21950",
+      "kind": "date_picking_reminder",
+      "to": "praxis+gayiclub@vibeshiftai.com",
+      "subject": "Reminder: pick your January dates"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-8ab314620402db48a46f52a36ecfff172351838cd8fc6873ceb68b8ee23e8be1",
+      "kind": "date_picking_booked",
+      "to": "delivered+noanswer@resend.dev",
+      "subject": "Next meeting: Wednesday, January 20 at 6:30 PM EST"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-be1acfff14a868e87e23c5d1b040522d658df47c4982a2fb72bca5b42e799bc5",
+      "kind": "date_picking_reminder",
+      "to": "delivered+noanswer@resend.dev",
+      "subject": "Reminder: pick your January dates"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-date-picking-results-2bd939af740fdc446ba328231edc5cb60f971262",
+      "kind": "date_picking_results",
+      "to": "praxis+gayiclub@vibeshiftai.com",
+      "subject": "January dates: booked for Jan 20, 2027, 6:30 PM EST"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-e45ea620cabffe8b3f7ee27a570db202c51c14d7a8985506f402a2ab4c5e0421",
+      "kind": "date_picking_invite",
+      "to": "delivered@resend.dev",
+      "subject": "Pick your January dates"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-e92e78c8e2d4648f5752ad8bc1d173dfb36767597b78c6499e2fedc814c7925d",
+      "kind": "date_picking_invite",
+      "to": "delivered+noanswer@resend.dev",
+      "subject": "Pick your January dates"
+    }
+  ],
+  "queued": 9,
+  "queuedAt": "2026-11-27T13:57:50.725Z"
+}

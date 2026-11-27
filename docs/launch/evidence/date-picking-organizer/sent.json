@@ -1,0 +1,115 @@
+{
+  "mode": "status",
+  "project": "gayiclub",
+  "checkedAt": "2026-11-27T14:00:26.350Z",
+  "rows": [
+    {
+      "liveId": "test-inbox-date-picking-1-20027ae4f0ed5cf84b3ad85e8689cefb4823160173f89885315b3865d3cd1cff",
+      "exists": true,
+      "kind": "date_picking_booked",
+      "to": "delivered@resend.dev",
+      "subject": "Next meeting: Wednesday, January 20 at 6:30 PM EST",
+      "status": "sent",
+      "attempts": 1,
+      "error": null,
+      "queuedAt": "2026-11-27T13:57:50.725Z",
+      "sentAt": "2026-11-27T14:00:01.110Z"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-575efa8e04645dc467d7a03b94fa60b4421cc0eea81b2ab380bee5320e3af77c",
+      "exists": true,
+      "kind": "date_picking_invite",
+      "to": "praxis+gayiclub@vibeshiftai.com",
+      "subject": "Pick your January dates",
+      "status": "sent",
+      "attempts": 1,
+      "error": null,
+      "queuedAt": "2026-11-27T13:57:50.725Z",
+      "sentAt": "2026-11-27T14:00:01.459Z"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-817c6d70a25e6660802a76638da09aebfa11c99f0b1fef6a259d1482d82bcb72",
+      "exists": true,
+      "kind": "date_picking_booked",
+      "to": "praxis+gayiclub@vibeshiftai.com",
+      "subject": "Next meeting: Wednesday, January 20 at 6:30 PM EST",
+      "status": "sent",
+      "attempts": 1,
+      "error": null,
+      "queuedAt": "2026-11-27T13:57:50.725Z",
+      "sentAt": "2026-11-27T14:00:01.725Z"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-8244ab8dfaff13f8f601666071e3450116d6aacb74d4b4525dabcc8ce1e21950",
+      "exists": true,
+      "kind": "date_picking_reminder",
+      "to": "praxis+gayiclub@vibeshiftai.com",
+      "subject": "Reminder: pick your January dates",
+      "status": "sent",
+      "attempts": 1,
+      "error": null,
+      "queuedAt": "2026-11-27T13:57:50.725Z",
+      "sentAt": "2026-11-27T14:00:01.974Z"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-8ab314620402db48a46f52a36ecfff172351838cd8fc6873ceb68b8ee23e8be1",
+      "exists": true,
+      "kind": "date_picking_booked",
+      "to": "delivered+noanswer@resend.dev",
+      "subject": "Next meeting: Wednesday, January 20 at 6:30 PM EST",
+      "status": "sent",
+      "attempts": 1,
+      "error": null,
+      "queuedAt": "2026-11-27T13:57:50.725Z",
+      "sentAt": "2026-11-27T14:00:02.290Z"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-be1acfff14a868e87e23c5d1b040522d658df47c4982a2fb72bca5b42e799bc5",
+      "exists": true,
+      "kind": "date_picking_reminder",
+      "to": "delivered+noanswer@resend.dev",
+      "subject": "Reminder: pick your January dates",
+      "status": "sent",
+      "attempts": 1,
+      "error": null,
+      "queuedAt": "2026-11-27T13:57:50.725Z",
+      "sentAt": "2026-11-27T14:00:02.548Z"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-date-picking-results-2bd939af740fdc446ba328231edc5cb60f971262",
+      "exists": true,
+      "kind": "date_picking_results",
+      "to": "praxis+gayiclub@vibeshiftai.com",
+      "subject": "January dates: booked for Jan 20, 2027, 6:30 PM EST",
+      "status": "sent",
+      "attempts": 1,
+      "error": null,
+      "queuedAt": "2026-11-27T13:57:50.725Z",
+      "sentAt": "2026-11-27T14:00:02.857Z"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-e45ea620cabffe8b3f7ee27a570db202c51c14d7a8985506f402a2ab4c5e0421",
+      "exists": true,
+      "kind": "date_picking_invite",
+      "to": "delivered@resend.dev",
+      "subject": "Pick your January dates",
+      "status": "sent",
+      "attempts": 1,
+      "error": null,
+      "queuedAt": "2026-11-27T13:57:50.725Z",
+      "sentAt": "2026-11-27T14:00:03.188Z"
+    },
+    {
+      "liveId": "test-inbox-date-picking-1-e92e78c8e2d4648f5752ad8bc1d173dfb36767597b78c6499e2fedc814c7925d",
+      "exists": true,
+      "kind": "date_picking_invite",
+      "to": "delivered+noanswer@resend.dev",
+      "subject": "Pick your January dates",
+      "status": "sent",
+      "attempts": 1,
+      "error": null,
+      "queuedAt": "2026-11-27T13:57:50.725Z",
+      "sentAt": "2026-11-27T14:00:03.829Z"
+    }
+  ]
+}

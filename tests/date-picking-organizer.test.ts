@@ -215,11 +215,11 @@ describe('the mid-week reminder', () => {
     await runDatePicking(db, auth, afterEnd);
     await save('ana', [5], []);
     await save(ORGANIZER, [], [9]);
-    expect((await runDatePicking(db, auth, new Date('2026-12-16T14:55:00Z'))).reminders).toEqual({ cycles: 0, queued: 0 });
+    expect((await runDatePicking(db, auth, new Date('2026-12-16T14:55:00Z'))).reminders).toEqual({ cycles: 0, queued: 0, failures: [] });
     expect(rows(DATE_PICKING_REMINDER_KIND)).toEqual([]);
 
     const due = await runDatePicking(db, auth, new Date('2026-12-16T15:00:00Z'));
-    expect(due.reminders).toEqual({ cycles: 1, queued: 2 });
+    expect(due.reminders).toEqual({ cycles: 1, queued: 2, failures: [] });
     const reminders = rows(DATE_PICKING_REMINDER_KIND);
     // Ben and Cy have not saved. Ana and Robert have; Dee unsubscribed.
     expect(reminders.map(r => r.recipient_email).sort()).toEqual(['ben@example.test', 'cy@example.test']);
@@ -229,7 +229,7 @@ describe('the mid-week reminder', () => {
     // Later runs, with Cy still silent and a new member, send no second reminder.
     fakeAuth.users.push({ uid: 'late', email: 'late@example.test' });
     for (const at of ['2026-12-16T15:05:00Z', '2026-12-18T15:00:00Z', '2026-12-20T15:00:00Z']) {
-      expect((await runDatePicking(db, auth, new Date(at))).reminders).toEqual({ cycles: 0, queued: 0 });
+      expect((await runDatePicking(db, auth, new Date(at))).reminders).toEqual({ cycles: 0, queued: 0, failures: [] });
     }
     expect(rows(DATE_PICKING_REMINDER_KIND)).toHaveLength(2);
     expect(memory.get(`meeting_polls/${POLL}`)!.reminder_count).toBe(2);
@@ -290,7 +290,7 @@ describe('closing, results and the automatic booking (D2, D3, D6)', () => {
     for (const at of ['2026-12-21T01:45:00Z', '2026-12-22T01:45:00Z']) {
       const again = await runDatePicking(db, auth, new Date(at));
       expect(again.errors).toEqual([]);
-      expect(again.closes).toEqual({ closed: 0, booked: 0, bookingEmailsQueued: 0 });
+      expect(again.closes).toEqual({ closed: 0, booked: 0, bookingEmailsQueued: 0, failures: [] });
     }
     expect(memory.paths('email_reminders')).toEqual(queue);
     expect(memory.paths('events')).toEqual([`events/${eventId}`, `events/${MEETING.id}`].sort());
@@ -343,8 +343,24 @@ describe('closing, results and the automatic booking (D2, D3, D6)', () => {
     memory.put('meeting_automation_config/default', { defaultMeetingTime: '18:30', defaultMeetingLocation: 'Test room' });
     await runDatePicking(db, auth, afterEnd);
     const result = await runDatePicking(db, auth, closed);
-    expect(result.errors).toEqual([{ step: 'close', error: expect.stringContaining('ownerUid') }]);
+    expect(result.errors).toEqual([{ step: `close ${POLL}`, error: expect.stringContaining('ownerUid') }]);
     expect(memory.get(`meeting_polls/${POLL}`)!.results_queued_at).toBeFalsy();
+  });
+
+  it('one month that cannot close does not stop a later month closing', async () => {
+    await runDatePicking(db, auth, afterEnd);
+    await sendDatePickingNow(db, auth, '2027-02', ORGANIZER, afterEnd);
+    await save('ana', [3], []);
+    await savePollBallot('date-picking-2027-02', 'ana', { preferredOptionIds: [datePickingOptionId('date-picking-2027-02', '2027-02-10')], unavailableOptionIds: [] }, new Date('2026-12-15T12:00:00Z'));
+    // A stray meeting already holds January's booking ID, so January refuses to close.
+    memory.put(`events/${pollEventId(POLL)}`, { title: 'Stray', event_datetime: '2027-01-03T23:30:00.000Z' });
+
+    const result = await runDatePicking(db, auth, closed);
+    expect(result.errors).toEqual([{ step: `close ${POLL}`, error: expect.stringContaining('A meeting already exists') }]);
+    expect(memory.get(`meeting_polls/${POLL}`)!.results_queued_at).toBeFalsy();
+    // February still closed, booked and reported.
+    expect(result.closes).toMatchObject({ closed: 1, booked: 1 });
+    expect(memory.get('meeting_polls/date-picking-2027-02')).toMatchObject({ status: 'closed', result_status: 'scheduled', event_id: pollEventId('date-picking-2027-02') });
   });
 
   it('ignores the old weekend automation switch, which Robert turned off (D5)', async () => {

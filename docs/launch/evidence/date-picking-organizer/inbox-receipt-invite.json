@@ -1,0 +1,106 @@
+{
+  "checkedAt": "2026-11-27T14:00:51.254Z",
+  "mailbox": "praxis@vibeshiftai.com",
+  "searchedFor": {
+    "subject": "Pick your January dates",
+    "to": "praxis+gayiclub@vibeshiftai.com",
+    "since": "2026-11-27"
+  },
+  "readOnly": true,
+  "folders": [
+    {
+      "folder": "INBOX",
+      "matches": 2
+    },
+    {
+      "folder": "[Gmail]/All Mail",
+      "matches": 2
+    },
+    {
+      "folder": "[Gmail]/Spam",
+      "matches": 0
+    }
+  ],
+  "messages": [
+    {
+      "folder": "INBOX",
+      "uid": 48,
+      "arrivedAt": "2026-11-27T14:00:03.000Z",
+      "alreadyMarkedReadBeforeThisCheck": false,
+      "addressedToTestInbox": true,
+      "headers": {
+        "delivered-to": "praxis+gayiclub@vibeshiftai.com",
+        "received-spf": "pass (google.com: domain of 010001a21d4e53e7-c1bce2cf-4bba-4cc7-a70c-1c61f0f2a7a1-000000@send.gayiclub.com designates 54.240.11.27 as permitted sender) client-ip=54.240.11.27;",
+        "authentication-results": "mx.google.com; dkim=pass header.i=@gayiclub.com header.s=resend header.b=\"XcsyI+/9\"; dkim=pass header.i=@amazonses.com header.s=224i4yxa5dv7c2xz3womw6peuasteono header.b=pWKm8p37; spf=pass (google.com: domain of 010001a21d4e53e7-c1bce2cf-4bba-4cc7-a70c-1c61f0f2a7a1-000000@send.gayiclub.com designates 54.240.11.27 as permitted sender) smtp.mailfrom=010001a21d4e53e7-c1bce2cf-4bba-4cc7-a70c-1c61f0f2a7a1-000000@send.gayiclub.com; dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=gayiclub.com",
+        "from": "VibeShift AI Support <noreply@gayiclub.com>",
+        "to": "praxis+gayiclub@vibeshiftai.com",
+        "reply-to": "praxis+gayiclub@vibeshiftai.com",
+        "subject": "Reminder: pick your January dates",
+        "message-id": "<010001a21d4e53e7-c1bce2cf-4bba-4cc7-a70c-1c61f0f2a7a1-000000@email.amazonses.com>",
+        "date": "Fri, 27 Nov 2026 14:00:02 +0000",
+        "receivedByMailbox": "by 2002:a2e:2e10:0:b0:3ae:6946:6593 with SMTP id u16csp6610602lju; Fri, 27 Nov 2026 06:00:03 -0800 (PST)",
+        "receivedHops": 2
+      }
+    },
+    {
+      "folder": "INBOX",
+      "uid": 49,
+      "arrivedAt": "2026-11-27T14:00:03.000Z",
+      "alreadyMarkedReadBeforeThisCheck": false,
+      "addressedToTestInbox": true,
+      "headers": {
+        "delivered-to": "praxis+gayiclub@vibeshiftai.com",
+        "received-spf": "pass (google.com: domain of 010001a21d4e51af-b4225fcb-6bae-474c-a45c-c9fcd0a65297-000000@send.gayiclub.com designates 54.240.48.63 as permitted sender) client-ip=54.240.48.63;",
+        "authentication-results": "mx.google.com; dkim=pass header.i=@gayiclub.com header.s=resend header.b=Wm5egvMg; dkim=pass header.i=@amazonses.com header.s=224i4yxa5dv7c2xz3womw6peuasteono header.b=LvXJ+5Ui; spf=pass (google.com: domain of 010001a21d4e51af-b4225fcb-6bae-474c-a45c-c9fcd0a65297-000000@send.gayiclub.com designates 54.240.48.63 as permitted sender) smtp.mailfrom=010001a21d4e51af-b4225fcb-6bae-474c-a45c-c9fcd0a65297-000000@send.gayiclub.com; dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=gayiclub.com",
+        "from": "VibeShift AI Support <noreply@gayiclub.com>",
+        "to": "praxis+gayiclub@vibeshiftai.com",
+        "reply-to": "praxis+gayiclub@vibeshiftai.com",
+        "subject": "Pick your January dates",
+        "message-id": "<010001a21d4e51af-b4225fcb-6bae-474c-a45c-c9fcd0a65297-000000@email.amazonses.com>",
+        "date": "Fri, 27 Nov 2026 14:00:01 +0000",
+        "receivedByMailbox": "by 2002:a2e:2e10:0:b0:3ae:6946:6593 with SMTP id u16csp6610603lju; Fri, 27 Nov 2026 06:00:03 -0800 (PST)",
+        "receivedHops": 2
+      }
+    },
+    {
+      "folder": "[Gmail]/All Mail",
+      "uid": 157,
+      "arrivedAt": "2026-11-27T14:00:03.000Z",
+      "alreadyMarkedReadBeforeThisCheck": false,
+      "addressedToTestInbox": true,
+      "headers": {
+        "delivered-to": "praxis+gayiclub@vibeshiftai.com",
+        "received-spf": "pass (google.com: domain of 010001a21d4e53e7-c1bce2cf-4bba-4cc7-a70c-1c61f0f2a7a1-000000@send.gayiclub.com designates 54.240.11.27 as permitted sender) client-ip=54.240.11.27;",
+        "authentication-results": "mx.google.com; dkim=pass header.i=@gayiclub.com header.s=resend header.b=\"XcsyI+/9\"; dkim=pass header.i=@amazonses.com header.s=224i4yxa5dv7c2xz3womw6peuasteono header.b=pWKm8p37; spf=pass (google.com: domain of 010001a21d4e53e7-c1bce2cf-4bba-4cc7-a70c-1c61f0f2a7a1-000000@send.gayiclub.com designates 54.240.11.27 as permitted sender) smtp.mailfrom=010001a21d4e53e7-c1bce2cf-4bba-4cc7-a70c-1c61f0f2a7a1-000000@send.gayiclub.com; dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=gayiclub.com",
+        "from": "VibeShift AI Support <noreply@gayiclub.com>",
+        "to": "praxis+gayiclub@vibeshiftai.com",
+        "reply-to": "praxis+gayiclub@vibeshiftai.com",
+        "subject": "Reminder: pick your January dates",
+        "message-id": "<010001a21d4e53e7-c1bce2cf-4bba-4cc7-a70c-1c61f0f2a7a1-000000@email.amazonses.com>",
+        "date": "Fri, 27 Nov 2026 14:00:02 +0000",
+        "receivedByMailbox": "by 2002:a2e:2e10:0:b0:3ae:6946:6593 with SMTP id u16csp6610602lju; Fri, 27 Nov 2026 06:00:03 -0800 (PST)",
+        "receivedHops": 2
+      }
+    },
+    {
+      "folder": "[Gmail]/All Mail",
+      "uid": 158,
+      "arrivedAt": "2026-11-27T14:00:03.000Z",
+      "alreadyMarkedReadBeforeThisCheck": false,
+      "addressedToTestInbox": true,
+      "headers": {
+        "delivered-to": "praxis+gayiclub@vibeshiftai.com",
+        "received-spf": "pass (google.com: domain of 010001a21d4e51af-b4225fcb-6bae-474c-a45c-c9fcd0a65297-000000@send.gayiclub.com designates 54.240.48.63 as permitted sender) client-ip=54.240.48.63;",
+        "authentication-results": "mx.google.com; dkim=pass header.i=@gayiclub.com header.s=resend header.b=Wm5egvMg; dkim=pass header.i=@amazonses.com header.s=224i4yxa5dv7c2xz3womw6peuasteono header.b=LvXJ+5Ui; spf=pass (google.com: domain of 010001a21d4e51af-b4225fcb-6bae-474c-a45c-c9fcd0a65297-000000@send.gayiclub.com designates 54.240.48.63 as permitted sender) smtp.mailfrom=010001a21d4e51af-b4225fcb-6bae-474c-a45c-c9fcd0a65297-000000@send.gayiclub.com; dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=gayiclub.com",
+        "from": "VibeShift AI Support <noreply@gayiclub.com>",
+        "to": "praxis+gayiclub@vibeshiftai.com",
+        "reply-to": "praxis+gayiclub@vibeshiftai.com",
+        "subject": "Pick your January dates",
+        "message-id": "<010001a21d4e51af-b4225fcb-6bae-474c-a45c-c9fcd0a65297-000000@email.amazonses.com>",
+        "date": "Fri, 27 Nov 2026 14:00:01 +0000",
+        "receivedByMailbox": "by 2002:a2e:2e10:0:b0:3ae:6946:6593 with SMTP id u16csp6610603lju; Fri, 27 Nov 2026 06:00:03 -0800 (PST)",
+        "receivedHops": 2
+      }
+    }
+  ]
+}

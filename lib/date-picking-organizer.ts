@@ -341,17 +341,25 @@ async function nonVoters(db: Firestore, auth: Auth, pollId: string): Promise<Dat
   return recipients.filter(r => !r.user_id || !saved.has(r.user_id));
 }
 
+type CycleFailure = { pollId: string; error: string };
+async function perCycle(failures: CycleFailure[], pollId: string, fn: () => Promise<void>) {
+  try { await fn(); } catch (error) { failures.push({ pollId, error: error instanceof Error ? error.message : String(error) }); }
+}
+
 export async function runDatePickingReminders(db: Firestore, auth: Auth, now: Date) {
-  const out = { cycles: 0, queued: 0 };
+  const out = { cycles: 0, queued: 0, failures: [] as CycleFailure[] };
   for (const cycle of await listCycles(db)) {
     if (!cycle.invites_queued_at || cycle.reminder_queued_at || !cycle.opened_at || !isPollOpen(cycle, now.getTime())) continue;
     if (Date.parse(reminderDueAt(cycle.opened_at)) > now.getTime()) continue;
-    const recipients = await nonVoters(db, auth, cycle.id);
-    const mail = datePickingReminderEmail({ target_month: cycle.target_month!, closes_at: cycle.closes_at });
-    out.queued += await queueRows(db, cycle.id, DATE_PICKING_REMINDER_KIND, recipients, mail, now);
-    // Never a second one: once marked, this cycle is never reminded again.
-    await db.collection('meeting_polls').doc(cycle.id).update({ reminder_queued_at: now.toISOString(), reminder_count: recipients.length });
-    out.cycles += 1;
+    // One cycle's failure is reported and does not hold up the others.
+    await perCycle(out.failures, cycle.id, async () => {
+      const recipients = await nonVoters(db, auth, cycle.id);
+      const mail = datePickingReminderEmail({ target_month: cycle.target_month!, closes_at: cycle.closes_at });
+      out.queued += await queueRows(db, cycle.id, DATE_PICKING_REMINDER_KIND, recipients, mail, now);
+      // Never a second one: once marked, this cycle is never reminded again.
+      await db.collection('meeting_polls').doc(cycle.id).update({ reminder_queued_at: now.toISOString(), reminder_count: recipients.length });
+      out.cycles += 1;
+    });
   }
   return out;
 }
@@ -508,15 +516,18 @@ async function queueBookingEmails(db: Firestore, auth: Auth, pollId: string, now
 }
 
 export async function runDatePickingCloses(db: Firestore, auth: Auth, now: Date) {
-  const out = { closed: 0, booked: 0, bookingEmailsQueued: 0 };
+  const out = { closed: 0, booked: 0, bookingEmailsQueued: 0, failures: [] as CycleFailure[] };
   for (const cycle of await listCycles(db)) {
-    const due = !cycle.results_queued_at && !!cycle.closes_at && Date.parse(cycle.closes_at) <= now.getTime();
-    if (due) {
-      const result = await closeCycle(db, auth, cycle, now);
-      if (result) { out.closed += 1; out.booked += Number(result.booked); }
-    }
-    // Also finishes a booking email run that an earlier tick did not complete.
-    out.bookingEmailsQueued += await queueBookingEmails(db, auth, cycle.id, now);
+    // One cycle's failure (a missing organizer, a stray meeting) is reported and does not stop later months closing.
+    await perCycle(out.failures, cycle.id, async () => {
+      const due = !cycle.results_queued_at && !!cycle.closes_at && Date.parse(cycle.closes_at) <= now.getTime();
+      if (due) {
+        const result = await closeCycle(db, auth, cycle, now);
+        if (result) { out.closed += 1; out.booked += Number(result.booked); }
+      }
+      // Also finishes a booking email run that an earlier tick did not complete.
+      out.bookingEmailsQueued += await queueBookingEmails(db, auth, cycle.id, now);
+    });
   }
   return out;
 }
@@ -530,6 +541,9 @@ export async function runDatePicking(db: Firestore, auth: Auth, now = new Date()
   const starts = await step('start', () => runAutomaticStarts(db, auth, now));
   const reminders = await step('remind', () => runDatePickingReminders(db, auth, now));
   const closes = await step('close', () => runDatePickingCloses(db, auth, now));
+  for (const [name, result] of [['remind', reminders], ['close', closes]] as const) {
+    for (const failure of result?.failures ?? []) errors.push({ step: `${name} ${failure.pollId}`, error: failure.error });
+  }
   return {
     started: starts?.started.map(s => ({ month: s.month, created: s.created, invitesQueued: s.invitesQueued })) ?? [],
     skipped: starts?.skipped ?? [],
