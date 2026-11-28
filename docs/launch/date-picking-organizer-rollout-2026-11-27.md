@@ -168,7 +168,42 @@ It checks that each run answered 200 at every step and was served by `build-2026
 The capture was tested on November 27 before it was left running. Over the time since the release, from 16:00 UTC to the read at 17:33 UTC, it found no run of either job, which is the gap the review found, and every other check passed: all traffic on `build-2026-11-27-003`, no date picking data or mail, the questionnaires, polls and automation switch unchanged, and no mail row created since 16:00 UTC (`capture-test-since-release.json`, `job-logs-capture-test-since-release.log`). Over this morning, 12:55 to 14:30 UTC, it found the two runs above and passed every check about them except "served by `build-2026-11-27-003`", which failed, as it should, because older builds served them. It also flagged the nine test-inbox date picking rows queued at 13:57:50 UTC (`test-inbox-date-picking-2027-01-1`, to test addresses at `resend.dev` and `vibeshiftai.com`; see the mail rows in "Live data before and after the release"). Those rows were queued before the release, and the real run counts only mail created since 16:00 UTC, so they do not count against it (`capture-test-before-release.json`, `job-logs-capture-test-before-release.log`, `queue-since-capture-test-before-release.json`). The background child and the record step were also run end to end in a scratch repository, with a stand-in for the Praxis bridge: they wrote the result between the markers below, committed exactly the note and the capture's files, and filed a receipt carrying the capture's exit status.
 
 <!-- daily-jobs-first-runs:begin -->
-**Pending**: the first runs on build 2 are due at 13:00 and 14:00 UTC on November 28, 2026. The background capture replaces this paragraph with what they did.
+Captured at 14:16:08 UTC on 2026-11-28 by the background capture, from Cloud Logging and read-only data reads (`daily-jobs-first-runs.json`, `job-logs-daily-first-runs.log`, `hosting-after-daily-jobs.json`, `state-after-daily-jobs.json`, `queue-since-after-daily-jobs.json`).
+
+**Both daily jobs ran on build 2, answered without error and started nothing.** All 25 checks passed.
+
+| UTC | Job | Cloud Scheduler | Function | Site | Served by | Logged |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 13:00:02 | `newsTick` | HTTP 200, finished 13:00:14 | HTTP 200 | POST `/api/cron/news`, 200 in 7.1 s | `build-2026-11-27-003` | "Automation completed" at 13:00:11: answered ok, news items inserted 9, updated 218, skipped 0, 16 of 16 sources read |
+| 2026-11-28 14:00:02 | `meetingPollTick` | HTTP 200, finished 14:00:06 | HTTP 200 | POST `/api/cron/meeting-polls`, 200 in 0.1 s | `build-2026-11-27-003` | "Automation completed" at 14:00:05: `{"created": 0, "enabled": false}` |
+
+Checks:
+
+- passed: `newsTick.ran`: first scheduled attempt 2026-11-28T13:00:02.274417Z
+- passed: `newsTick.scheduler_http_200`: Cloud Scheduler: finished 2026-11-28T13:00:14.443645647Z, HTTP 200
+- passed: `newsTick.function_http_200`: function answered HTTP 200
+- passed: `newsTick.function_completed`: "Automation completed" lines for /api/cron/news: 1
+- passed: `newsTick.result_as_expected`: site answered ok: news items inserted 9, updated 218, skipped 0, partial false, sources ok 16 of 16
+- passed: `newsTick.site_http_200`: POST /api/cron/news -> 200 in 7.102662s
+- passed: `newsTick.served_by_expected_build`: served by gayiclub-web-build-2026-11-27-003; expected gayiclub-web-build-2026-11-27-003
+- passed: `newsTick.no_errors`: function ERROR or worse: 0, site ERROR or worse during the run: 0
+- passed: `meetingPollTick.ran`: first scheduled attempt 2026-11-28T14:00:02.305617Z
+- passed: `meetingPollTick.scheduler_http_200`: Cloud Scheduler: finished 2026-11-28T14:00:06.413505407Z, HTTP 200
+- passed: `meetingPollTick.function_http_200`: function answered HTTP 200
+- passed: `meetingPollTick.function_completed`: "Automation completed" lines for /api/cron/meeting-polls: 1
+- passed: `meetingPollTick.result_as_expected`: site answered {"created": 0, "enabled": false}
+- passed: `meetingPollTick.site_http_200`: POST /api/cron/meeting-polls -> 200 in 0.088005s
+- passed: `meetingPollTick.served_by_expected_build`: served by gayiclub-web-build-2026-11-27-003; expected gayiclub-web-build-2026-11-27-003
+- passed: `meetingPollTick.no_errors`: function ERROR or worse: 0, site ERROR or worse during the run: 0
+- passed: `hosting.all_traffic_on_expected_build`: traffic: 100% on build-2026-11-27-003 (read 2026-11-28T14:16:09.307718+00:00)
+- passed: `state.no_date_picking`: date picking cycles 0, options 0, ballots 0, holds 0, stored results 0, bookings 0
+- passed: `state.no_date_picking_mail`: date picking mail pending 0, for a real cycle 0, to a club account address 0
+- passed: `state.weekend_automation_off`: enabled false, last written 2026-11-26T14:47:16.804Z (before: 2026-11-26T14:47:16.804Z)
+- passed: `state.december_questionnaire_unchanged`: awaiting_owner, content hash f6b551cf30aa654327385f4d7008bcc686b09dd4107ad3e1a343204822ab7dfb, last written 2026-11-16T14:00:53.319Z
+- passed: `state.questionnaires_unchanged`: 3 questionnaires; IDs, states and last writes unchanged since the read at 2026-11-27T16:35:52.450Z
+- passed: `state.polls_unchanged`: 3 polls, 0 open; polls and tie decisions unchanged since the read at 2026-11-27T16:35:52.450Z
+- passed: `mail.none_relevant_since`: 0 mail rows created since 2026-11-27T16:00:00.000000Z; poll, poll result or date picking rows among them: 0
+- passed: `mail.none_during_runs`: mail rows created during the two runs: 0; RSVP confirmations from a member's own RSVP during them, not counted: 0; rows with no readable creation time: 0
 <!-- daily-jobs-first-runs:end -->
 
 ## Live data before and after the release
@@ -221,7 +256,7 @@ These are the organizer checks this task could not do itself (it may not sign in
 ## Not done or not proven
 
 <!-- daily-jobs-status:begin -->
-- **The two daily jobs' first runs on build 2 are not proven yet.** They are due at 13:00 and 14:00 UTC on November 28; the background capture records them in "Scheduled jobs after the release" and replaces this line.
+- **The two daily jobs' first runs on build 2 are recorded**: `newsTick` at 13:00:02 and `meetingPollTick` at 14:00:02 UTC on 2026-11-28, both answered 200 and started nothing ("Scheduled jobs after the release").
 <!-- daily-jobs-status:end -->
 - **The organizer's view was not seen on the live site.** Only an organizer can see `/dates/manage`, the results pages and the Events page's organizer buttons, and this task may not sign in as Robert or make any account an organizer. The steps above say what they should show. What was proven live is the other side: a signed-in member is refused by the pages and by both APIs, and a signed-out visitor is redirected or gets 401.
 - **Nothing has started on the live site yet.** The first automatic start is January's, at about 01:33 UTC on December 14. The start, reminder, ranking, booking and their four emails were proven by build 2's own checks, against test databases and with test inboxes (`docs/launch/date-picking-organizer-2026-11-27.md`), not with members.

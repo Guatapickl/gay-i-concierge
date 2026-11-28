@@ -1,0 +1,40 @@
+First scheduled runs of newsTick and meetingPollTick after 2026-11-27T16:00:00.000000Z (Cloud Logging, project gayiclub), captured 2026-11-28T14:16:08.960724Z
+== newsTick: attempts started in the window: 2026-11-28T13:00:02.274417Z
+2026-11-28T13:00:02.292354Z newstick newstick-00002-xev INFO HTTP POST https://us-east4-gayiclub.cloudfunctions.net/newsTick -> 200 in 8.619046369s
+2026-11-28T13:00:02.898013064Z scheduler INFO AttemptStarted scheduled 2026-11-28T13:00:02.274417Z
+2026-11-28T13:00:04.336938Z gayiclub-web gayiclub-web-build-2026-11-27-003 INFO HTTP POST https://gayiclub-web-692568338842.us-east4.run.app/api/cron/news -> 200 in 7.102662s
+2026-11-28T13:00:11.461556Z newstick newstick-00002-xev INFO Automation completed {"inserted": 9, "ok": true, "partial": false, "skipped": 0, "sources": [{"count": 15, "name": "OpenAI", "ok": true}, {"count": 15, "name": "Google AI", "ok": true}, {"count": 15, "name": "Google DeepMind", "ok": true}, {"count": 15, "name": "NVIDIA Blog", "ok": true}, {"count": 15, "name": "Hugging Face", "ok": true}, {"count": 15, "name": "MIT News", "ok": true}, {"count": 15, "name": "Nature Machine Learning", "ok": true}, {"count": 10, "name": "MIT Technology Review", "ok": true}, {"count": 15, "name": "Ars Technica", "ok": true}, {"count": 10, "name": "WIRED", "ok": true}, {"count": 15, "name": "The Guardian", "ok": true}, {"count": 15, "name": "TechCrunch", "ok": true}, {"count": 15, "name": "IEEE Spectrum", "ok": true}, {"count": 15, "name": "Import AI", "ok": true}, {"count": 15, "name": "AI as Normal Technology", "ok": true}, {"count": 12, "name": "Rest of World", "ok": true}], " [cut]
+2026-11-28T13:00:14.443645647Z scheduler INFO AttemptFinished HTTP 200 (URL_CRAWLED. Original HTTP response code number = 200)
+== meetingPollTick: attempts started in the window: 2026-11-28T14:00:02.305617Z
+2026-11-28T14:00:02.329367Z meetingpolltick meetingpolltick-00002-xav INFO HTTP POST https://us-east4-gayiclub.cloudfunctions.net/meetingPollTick -> 200 in 2.948218503s
+2026-11-28T14:00:02.688190425Z scheduler INFO AttemptStarted scheduled 2026-11-28T14:00:02.305617Z
+2026-11-28T14:00:05.527356Z gayiclub-web gayiclub-web-build-2026-11-27-003 INFO HTTP POST https://gayiclub-web-692568338842.us-east4.run.app/api/cron/meeting-polls -> 200 in 0.088005s
+2026-11-28T14:00:05.644518Z meetingpolltick meetingpolltick-00002-xav INFO Automation completed {"created": 0, "enabled": false}
+2026-11-28T14:00:06.413505407Z scheduler INFO AttemptFinished HTTP 200 (URL_CRAWLED. Original HTTP response code number = 200)
+== checks
+ok   newsTick.ran: first scheduled attempt 2026-11-28T13:00:02.274417Z
+ok   newsTick.scheduler_http_200: Cloud Scheduler: finished 2026-11-28T13:00:14.443645647Z, HTTP 200
+ok   newsTick.function_http_200: function answered HTTP 200
+ok   newsTick.function_completed: "Automation completed" lines for /api/cron/news: 1
+ok   newsTick.result_as_expected: site answered ok: news items inserted 9, updated 218, skipped 0, partial false, sources ok 16 of 16
+ok   newsTick.site_http_200: POST /api/cron/news -> 200 in 7.102662s
+ok   newsTick.served_by_expected_build: served by gayiclub-web-build-2026-11-27-003; expected gayiclub-web-build-2026-11-27-003
+ok   newsTick.no_errors: function ERROR or worse: 0, site ERROR or worse during the run: 0
+ok   meetingPollTick.ran: first scheduled attempt 2026-11-28T14:00:02.305617Z
+ok   meetingPollTick.scheduler_http_200: Cloud Scheduler: finished 2026-11-28T14:00:06.413505407Z, HTTP 200
+ok   meetingPollTick.function_http_200: function answered HTTP 200
+ok   meetingPollTick.function_completed: "Automation completed" lines for /api/cron/meeting-polls: 1
+ok   meetingPollTick.result_as_expected: site answered {"created": 0, "enabled": false}
+ok   meetingPollTick.site_http_200: POST /api/cron/meeting-polls -> 200 in 0.088005s
+ok   meetingPollTick.served_by_expected_build: served by gayiclub-web-build-2026-11-27-003; expected gayiclub-web-build-2026-11-27-003
+ok   meetingPollTick.no_errors: function ERROR or worse: 0, site ERROR or worse during the run: 0
+ok   hosting.all_traffic_on_expected_build: traffic: 100% on build-2026-11-27-003 (read 2026-11-28T14:16:09.307718+00:00)
+ok   state.no_date_picking: date picking cycles 0, options 0, ballots 0, holds 0, stored results 0, bookings 0
+ok   state.no_date_picking_mail: date picking mail pending 0, for a real cycle 0, to a club account address 0
+ok   state.weekend_automation_off: enabled false, last written 2026-11-26T14:47:16.804Z (before: 2026-11-26T14:47:16.804Z)
+ok   state.december_questionnaire_unchanged: awaiting_owner, content hash f6b551cf30aa654327385f4d7008bcc686b09dd4107ad3e1a343204822ab7dfb, last written 2026-11-16T14:00:53.319Z
+ok   state.questionnaires_unchanged: 3 questionnaires; IDs, states and last writes unchanged since the read at 2026-11-27T16:35:52.450Z
+ok   state.polls_unchanged: 3 polls, 0 open; polls and tie decisions unchanged since the read at 2026-11-27T16:35:52.450Z
+ok   mail.none_relevant_since: 0 mail rows created since 2026-11-27T16:00:00.000000Z; poll, poll result or date picking rows among them: 0
+ok   mail.none_during_runs: mail rows created during the two runs: 0; RSVP confirmations from a member's own RSVP during them, not counted: 0; rows with no readable creation time: 0
+== verdict: pass
