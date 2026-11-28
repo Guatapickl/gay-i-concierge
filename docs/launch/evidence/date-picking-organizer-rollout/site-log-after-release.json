@@ -1,0 +1,49 @@
+{
+  "since": "2026-11-27T15:55:00Z",
+  "service": "gayiclub-web",
+  "entries": 518,
+  "revisions_seen": [
+    "",
+    "gayiclub-web-build-2026-11-27-001",
+    "gayiclub-web-build-2026-11-27-003"
+  ],
+  "http_status_counts": {
+    "200": 490,
+    "307": 8,
+    "308": 1,
+    "401": 1,
+    "403": 4
+  },
+  "warnings_and_errors": [
+    {
+      "timestamp": "2026-11-27T16:00:23.113651Z",
+      "severity": "WARNING",
+      "revision": "gayiclub-web-build-2026-11-27-003",
+      "message": "GET https://gayiclub-web-692568338842.us-east4.run.app/api/dates/organizer 401"
+    },
+    {
+      "timestamp": "2026-11-27T16:10:13.229522Z",
+      "severity": "WARNING",
+      "revision": "gayiclub-web-build-2026-11-27-003",
+      "message": "GET https://gayiclub-web-692568338842.us-east4.run.app/api/dates/organizer 403"
+    },
+    {
+      "timestamp": "2026-11-27T16:10:13.538893Z",
+      "severity": "WARNING",
+      "revision": "gayiclub-web-build-2026-11-27-003",
+      "message": "GET https://gayiclub-web-692568338842.us-east4.run.app/api/dates/2026-12/results 403"
+    },
+    {
+      "timestamp": "2026-11-27T16:10:14.425791Z",
+      "severity": "WARNING",
+      "revision": "gayiclub-web-build-2026-11-27-003",
+      "message": "GET https://gayiclub-web-692568338842.us-east4.run.app/api/dates/organizer 403"
+    },
+    {
+      "timestamp": "2026-11-27T16:10:16.074478Z",
+      "severity": "WARNING",
+      "revision": "gayiclub-web-build-2026-11-27-003",
+      "message": "GET https://gayiclub-web-692568338842.us-east4.run.app/api/dates/2026-12/results 403"
+    }
+  ]
+}

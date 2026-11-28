@@ -1,0 +1,41 @@
+{
+  "build": "build-2026-11-27-001",
+  "archive_files": 254,
+  "release_commit": "c1aa03947d3219d20ba94b40eb57c33e0827a8d8",
+  "matching_commits": [
+    "96b61f39b7a8d29d0b7f6f28c196aa7115977f50 2026-11-27T09:34:54-05:00 Gay I Club: roll build 1 out to gayiclub.com",
+    "65119aa4faa723462599d45c092b8ae7d1fa7e36 2026-11-27T09:15:23-05:00 Record the build 1 rollout to gayiclub.com and its live checks",
+    "5ad61b16468804c08ca862d4db0e2718b274718f 2026-11-26T11:25:58-05:00 Merge praxis/run/2024e4b0-a560-416f-a840-aca59791359d into main: Gay I Club build 1: members pick dates on a month calendar",
+    "ecf23310ab3ed020cc92b6fb6d2c4893510d6196 2026-11-26T11:25:58-05:00 Gay I Club build 1: members pick dates on a month calendar",
+    "b289ab02e547d00719e8fcbcfbadc012fb6b50d1 2026-11-26T11:10:17-05:00 Record the date picking member build and its test-inbox mail proof",
+    "f62eda77494389ea6e5e6abc0621d2685b09611d 2026-11-26T11:04:39-05:00 Add a test-inbox-only sender for the date picking invitation"
+  ],
+  "release_vs_archive": {
+    "changed": [
+      "app/api/cron/poll-results/route.ts",
+      "app/events/page.tsx",
+      "firebase.json",
+      "lib/date-picking.ts",
+      "lib/emailTemplates.ts",
+      "lib/reminders.ts",
+      "package.json",
+      "types/supabase.ts"
+    ],
+    "added": [
+      "app/api/dates/[month]/results/route.ts",
+      "app/api/dates/organizer/route.ts",
+      "app/dates/[month]/results/layout.tsx",
+      "app/dates/[month]/results/page.tsx",
+      "app/dates/manage/layout.tsx",
+      "app/dates/manage/page.tsx",
+      "data/tasks/de7577c5-33b0-4fab-8b3c-20aecc395a2c/evidence/deadline-race.test.ts.txt",
+      "data/tasks/de7577c5-33b0-4fab-8b3c-20aecc395a2c/evidence/hold-race.test.ts.txt",
+      "data/tasks/de7577c5-33b0-4fab-8b3c-20aecc395a2c/evidence/reviewer-observations.txt",
+      "lib/date-picking-organizer-client.ts",
+      "lib/date-picking-organizer.ts",
+      "lib/date-picking-ranking.ts",
+      "scripts/date-picking-test-mail.ts"
+    ],
+    "removed": []
+  }
+}

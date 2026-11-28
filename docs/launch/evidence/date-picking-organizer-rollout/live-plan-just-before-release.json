@@ -1,0 +1,53 @@
+{
+  "mode": "live-plan (read-only)",
+  "project": "gayiclub",
+  "checkedAt": "2026-11-27T15:55:41.501Z",
+  "meetings": [
+    {
+      "id": "poll-0b5a2940d5c62a933b8559cadeecb7cc799527a6",
+      "start": "2026-09-13T22:30:00.000Z",
+      "scheduledEnd": "2026-09-14T00:30:00.000Z"
+    },
+    {
+      "id": "poll-ed363749bcccfa8a7ba4a3ec4420a69a169565b5",
+      "start": "2026-10-18T22:30:00.000Z",
+      "scheduledEnd": "2026-10-19T00:30:00.000Z"
+    },
+    {
+      "id": "poll-3201c11497c6dd907b3e8b9a46d7b66e1da17f91",
+      "start": "2026-11-15T23:30:00.000Z",
+      "scheduledEnd": "2026-11-16T01:30:00.000Z"
+    },
+    {
+      "id": "h54OozqepceXLj5V3wju",
+      "start": "2026-12-13T23:30:00.000Z",
+      "scheduledEnd": "2026-12-14T01:30:00.000Z"
+    }
+  ],
+  "dateCycles": [],
+  "holds": [],
+  "wouldStartNow": [],
+  "skipped": [
+    {
+      "month": "2026-10",
+      "eventId": "poll-0b5a2940d5c62a933b8559cadeecb7cc799527a6",
+      "reason": "past_month"
+    },
+    {
+      "month": "2026-12",
+      "eventId": "poll-3201c11497c6dd907b3e8b9a46d7b66e1da17f91",
+      "reason": "meeting_already_booked"
+    },
+    {
+      "month": "2026-11",
+      "eventId": "poll-ed363749bcccfa8a7ba4a3ec4420a69a169565b5",
+      "reason": "too_late"
+    }
+  ],
+  "configForBooking": {
+    "ownerUidSet": true,
+    "defaultMeetingTime": "18:30",
+    "defaultMeetingLocationSet": true,
+    "oldAutomationEnabled": false
+  }
+}

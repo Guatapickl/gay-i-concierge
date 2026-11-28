@@ -1,0 +1,8 @@
+scripts/date-picking-test-mail.ts(66,44): error TS2307: Cannot find module '../tests/_memoryFirestore' or its corresponding type declarations.
+scripts/date-picking-test-mail.ts(67,42): error TS2307: Cannot find module '../tests/_fakeAdminDb' or its corresponding type declarations.
+scripts/date-picking-test-mail.ts(97,53): error TS7006: Parameter 'path' implicitly has an 'any' type.
+scripts/date-picking-test-mail.ts(98,103): error TS7006: Parameter 'p' implicitly has an 'any' type.
+scripts/date-picking-test-mail.ts(98,141): error TS7006: Parameter 'p' implicitly has an 'any' type.
+scripts/date-picking-test-mail.ts(128,28): error TS7006: Parameter 'r' implicitly has an 'any' type.
+scripts/date-picking-test-mail.ts(131,54): error TS7006: Parameter 'r' implicitly has an 'any' type.
+scripts/date-picking-test-mail.ts(150,33): error TS7006: Parameter 'r' implicitly has an 'any' type.

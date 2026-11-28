@@ -1,0 +1,376 @@
+{
+  "captured_at": "2026-11-27T17:33:52.351245Z",
+  "since": "2026-11-27T12:55:00.000000Z",
+  "until": "2026-11-27T14:30:00.000000Z",
+  "expect_revision": "gayiclub-web-build-2026-11-27-003",
+  "baseline_state": "/Volumes/Projects/.praxis-worktrees/8cb5ae9a-a45f-4fc7-86db-2b19a59e5960/gay-i-concierge/docs/launch/evidence/date-picking-organizer-rollout/state-report-time.json",
+  "label": "daily-test-b",
+  "reads": 1,
+  "read_retries": [],
+  "jobs": {
+    "newsTick": {
+      "job": "newsTick",
+      "route": "/api/cron/news",
+      "lines": [
+        "2026-11-27T13:00:02.309970Z newstick newstick-00002-xev INFO HTTP POST https://us-east4-gayiclub.cloudfunctions.net/newsTick -> 200 in 8.367501640s",
+        "2026-11-27T13:00:03.977746Z gayiclub-web gayiclub-web-build-2026-11-14-001 INFO HTTP POST https://gayiclub-web-692568338842.us-east4.run.app/api/cron/news -> 200 in 6.945906s",
+        "2026-11-27T13:00:04.062455148Z scheduler INFO AttemptStarted scheduled 2026-11-27T13:00:02.289836Z",
+        "2026-11-27T13:00:10.955387Z newstick newstick-00002-xev INFO Automation completed {\"inserted\": 18, \"ok\": true, \"partial\": false, \"skipped\": 0, \"sources\": [{\"count\": 15, \"name\": \"OpenAI\", \"ok\": true}, {\"count\": 15, \"name\": \"Google AI\", \"ok\": true}, {\"count\": 15, \"name\": \"Google DeepMind\", \"ok\": true}, {\"count\": 15, \"name\": \"NVIDIA Blog\", \"ok\": true}, {\"count\": 15, \"name\": \"Hugging Face\", \"ok\": true}, {\"count\": 15, \"name\": \"MIT News\", \"ok\": true}, {\"count\": 15, \"name\": \"Nature Machine Learning\", \"ok\": true}, {\"count\": 10, \"name\": \"MIT Technology Review\", \"ok\": true}, {\"count\": 15, \"name\": \"Ars Technica\", \"ok\": true}, {\"count\": 10, \"name\": \"WIRED\", \"ok\": true}, {\"count\": 15, \"name\": \"The Guardian\", \"ok\": true}, {\"count\": 15, \"name\": \"TechCrunch\", \"ok\": true}, {\"count\": 15, \"name\": \"IEEE Spectrum\", \"ok\": true}, {\"count\": 15, \"name\": \"Import AI\", \"ok\": true}, {\"count\": 15, \"name\": \"AI as Normal Technology\", \"ok\": true}, {\"count\": 12, \"name\": \"Rest of World\", \"ok\": true}],  [cut]",
+        "2026-11-27T13:00:20.527286861Z scheduler INFO AttemptFinished HTTP 200 (URL_CRAWLED. Original HTTP response code number = 200)"
+      ],
+      "attempts_started_in_window": [
+        "2026-11-27T13:00:02.289836Z"
+      ],
+      "found": true,
+      "scheduled_time": "2026-11-27T13:00:02.289836Z",
+      "attempt_started": "2026-11-27T13:00:04.062455148Z",
+      "attempt_finished": "2026-11-27T13:00:20.527286861Z",
+      "scheduler_http_status": 200,
+      "scheduler_debug": "URL_CRAWLED. Original HTTP response code number = 200",
+      "run_window": [
+        "2026-11-27T12:59:57.289836Z",
+        "2026-11-27T13:01:20.527286Z"
+      ],
+      "function_requests": [
+        {
+          "timestamp": "2026-11-27T13:00:02.309970Z",
+          "status": 200,
+          "latency": "8.367501640s",
+          "user_agent": "Google-Cloud-Scheduler",
+          "revision": "newstick-00002-xev"
+        }
+      ],
+      "function_completed": [
+        {
+          "timestamp": "2026-11-27T13:00:10.955387Z",
+          "path": "/api/cron/news",
+          "result": {
+            "sources": [
+              {
+                "count": 15,
+                "name": "OpenAI",
+                "ok": true
+              },
+              {
+                "name": "Google AI",
+                "count": 15,
+                "ok": true
+              },
+              {
+                "count": 15,
+                "ok": true,
+                "name": "Google DeepMind"
+              },
+              {
+                "name": "NVIDIA Blog",
+                "ok": true,
+                "count": 15
+              },
+              {
+                "name": "Hugging Face",
+                "ok": true,
+                "count": 15
+              },
+              {
+                "ok": true,
+                "name": "MIT News",
+                "count": 15
+              },
+              {
+                "count": 15,
+                "ok": true,
+                "name": "Nature Machine Learning"
+              },
+              {
+                "ok": true,
+                "count": 10,
+                "name": "MIT Technology Review"
+              },
+              {
+                "ok": true,
+                "count": 15,
+                "name": "Ars Technica"
+              },
+              {
+                "name": "WIRED",
+                "count": 10,
+                "ok": true
+              },
+              {
+                "ok": true,
+                "name": "The Guardian",
+                "count": 15
+              },
+              {
+                "ok": true,
+                "count": 15,
+                "name": "TechCrunch"
+              },
+              {
+                "name": "IEEE Spectrum",
+                "count": 15,
+                "ok": true
+              },
+              {
+                "name": "Import AI",
+                "ok": true,
+                "count": 15
+              },
+              {
+                "name": "AI as Normal Technology",
+                "ok": true,
+                "count": 15
+              },
+              {
+                "count": 12,
+                "name": "Rest of World",
+                "ok": true
+              }
+            ],
+            "partial": false,
+            "skipped": 0,
+            "ok": true,
+            "inserted": 18,
+            "updated": 209
+          }
+        }
+      ],
+      "function_warnings_or_worse": [],
+      "site_requests": [
+        {
+          "timestamp": "2026-11-27T13:00:03.977746Z",
+          "revision": "gayiclub-web-build-2026-11-14-001",
+          "method": "POST",
+          "path": "/api/cron/news",
+          "status": 200,
+          "latency": "6.945906s"
+        }
+      ],
+      "site_errors": []
+    },
+    "meetingPollTick": {
+      "job": "meetingPollTick",
+      "route": "/api/cron/meeting-polls",
+      "lines": [
+        "2026-11-27T14:00:03.091818Z meetingpolltick meetingpolltick-00002-xav INFO HTTP POST https://us-east4-gayiclub.cloudfunctions.net/meetingPollTick -> 200 in 1.980809855s",
+        "2026-11-27T14:00:03.372209589Z scheduler INFO AttemptStarted scheduled 2026-11-27T14:00:03.069148Z",
+        "2026-11-27T14:00:05.288769Z gayiclub-web gayiclub-web-build-2026-11-27-001 INFO HTTP POST https://gayiclub-web-692568338842.us-east4.run.app/api/cron/meeting-polls -> 200 in 0.080628s",
+        "2026-11-27T14:00:05.394390Z meetingpolltick meetingpolltick-00002-xav INFO Automation completed {\"created\": 0, \"enabled\": false}",
+        "2026-11-27T14:00:05.708548078Z scheduler INFO AttemptFinished HTTP 200 (URL_CRAWLED. Original HTTP response code number = 200)"
+      ],
+      "attempts_started_in_window": [
+        "2026-11-27T14:00:03.069148Z"
+      ],
+      "found": true,
+      "scheduled_time": "2026-11-27T14:00:03.069148Z",
+      "attempt_started": "2026-11-27T14:00:03.372209589Z",
+      "attempt_finished": "2026-11-27T14:00:05.708548078Z",
+      "scheduler_http_status": 200,
+      "scheduler_debug": "URL_CRAWLED. Original HTTP response code number = 200",
+      "run_window": [
+        "2026-11-27T13:59:58.069148Z",
+        "2026-11-27T14:01:05.708548Z"
+      ],
+      "function_requests": [
+        {
+          "timestamp": "2026-11-27T14:00:03.091818Z",
+          "status": 200,
+          "latency": "1.980809855s",
+          "user_agent": "Google-Cloud-Scheduler",
+          "revision": "meetingpolltick-00002-xav"
+        }
+      ],
+      "function_completed": [
+        {
+          "timestamp": "2026-11-27T14:00:05.394390Z",
+          "path": "/api/cron/meeting-polls",
+          "result": {
+            "created": 0,
+            "enabled": false
+          }
+        }
+      ],
+      "function_warnings_or_worse": [],
+      "site_requests": [
+        {
+          "timestamp": "2026-11-27T14:00:05.288769Z",
+          "revision": "gayiclub-web-build-2026-11-27-001",
+          "method": "POST",
+          "path": "/api/cron/meeting-polls",
+          "status": 200,
+          "latency": "0.080628s"
+        }
+      ],
+      "site_errors": []
+    }
+  },
+  "checks": [
+    {
+      "id": "newsTick.ran",
+      "ok": true,
+      "detail": "first scheduled attempt 2026-11-27T13:00:02.289836Z"
+    },
+    {
+      "id": "newsTick.scheduler_http_200",
+      "ok": true,
+      "detail": "Cloud Scheduler: finished 2026-11-27T13:00:20.527286861Z, HTTP 200"
+    },
+    {
+      "id": "newsTick.function_http_200",
+      "ok": true,
+      "detail": "function answered HTTP 200"
+    },
+    {
+      "id": "newsTick.function_completed",
+      "ok": true,
+      "detail": "\"Automation completed\" lines for /api/cron/news: 1"
+    },
+    {
+      "id": "newsTick.result_as_expected",
+      "ok": true,
+      "detail": "site answered ok: news items inserted 18, updated 209, skipped 0, partial false, sources ok 16 of 16"
+    },
+    {
+      "id": "newsTick.site_http_200",
+      "ok": true,
+      "detail": "POST /api/cron/news -> 200 in 6.945906s"
+    },
+    {
+      "id": "newsTick.served_by_expected_build",
+      "ok": false,
+      "detail": "served by gayiclub-web-build-2026-11-14-001; expected gayiclub-web-build-2026-11-27-003"
+    },
+    {
+      "id": "newsTick.no_errors",
+      "ok": true,
+      "detail": "function ERROR or worse: 0, site ERROR or worse during the run: 0"
+    },
+    {
+      "id": "meetingPollTick.ran",
+      "ok": true,
+      "detail": "first scheduled attempt 2026-11-27T14:00:03.069148Z"
+    },
+    {
+      "id": "meetingPollTick.scheduler_http_200",
+      "ok": true,
+      "detail": "Cloud Scheduler: finished 2026-11-27T14:00:05.708548078Z, HTTP 200"
+    },
+    {
+      "id": "meetingPollTick.function_http_200",
+      "ok": true,
+      "detail": "function answered HTTP 200"
+    },
+    {
+      "id": "meetingPollTick.function_completed",
+      "ok": true,
+      "detail": "\"Automation completed\" lines for /api/cron/meeting-polls: 1"
+    },
+    {
+      "id": "meetingPollTick.result_as_expected",
+      "ok": true,
+      "detail": "site answered {\"created\": 0, \"enabled\": false}"
+    },
+    {
+      "id": "meetingPollTick.site_http_200",
+      "ok": true,
+      "detail": "POST /api/cron/meeting-polls -> 200 in 0.080628s"
+    },
+    {
+      "id": "meetingPollTick.served_by_expected_build",
+      "ok": false,
+      "detail": "served by gayiclub-web-build-2026-11-27-001; expected gayiclub-web-build-2026-11-27-003"
+    },
+    {
+      "id": "meetingPollTick.no_errors",
+      "ok": true,
+      "detail": "function ERROR or worse: 0, site ERROR or worse during the run: 0"
+    },
+    {
+      "id": "hosting.all_traffic_on_expected_build",
+      "ok": true,
+      "detail": "traffic: 100% on build-2026-11-27-003 (read 2026-11-27T17:33:52.695604+00:00)"
+    },
+    {
+      "id": "state.no_date_picking",
+      "ok": true,
+      "detail": "date picking cycles 0, options 0, ballots 0, holds 0, stored results 0, bookings 0"
+    },
+    {
+      "id": "state.no_date_picking_mail",
+      "ok": true,
+      "detail": "date picking mail pending 0, for a real cycle 0, to a club account address 0"
+    },
+    {
+      "id": "state.weekend_automation_off",
+      "ok": true,
+      "detail": "enabled false, last written 2026-11-26T14:47:16.804Z (before: 2026-11-26T14:47:16.804Z)"
+    },
+    {
+      "id": "state.december_questionnaire_unchanged",
+      "ok": true,
+      "detail": "awaiting_owner, content hash f6b551cf30aa654327385f4d7008bcc686b09dd4107ad3e1a343204822ab7dfb, last written 2026-11-16T14:00:53.319Z"
+    },
+    {
+      "id": "state.questionnaires_unchanged",
+      "ok": true,
+      "detail": "3 questionnaires; IDs, states and last writes unchanged since the read at 2026-11-27T16:35:52.450Z"
+    },
+    {
+      "id": "state.polls_unchanged",
+      "ok": true,
+      "detail": "3 polls, 0 open; polls and tie decisions unchanged since the read at 2026-11-27T16:35:52.450Z"
+    },
+    {
+      "id": "mail.none_relevant_since",
+      "ok": false,
+      "detail": "9 mail rows created since 2026-11-27T12:55:00.000000Z; poll, poll result or date picking rows among them: 9"
+    },
+    {
+      "id": "mail.none_during_runs",
+      "ok": true,
+      "detail": "mail rows created during the two runs: 0; RSVP confirmations from a member's own RSVP during them, not counted: 0; rows with no readable creation time: 0"
+    }
+  ],
+  "errors": [],
+  "deadline": null,
+  "hosting": {
+    "file": "hosting-daily-test-b.json",
+    "read_at": "2026-11-27T17:33:52.695604+00:00",
+    "splits": [
+      {
+        "build": "build-2026-11-27-003",
+        "percent": 100
+      }
+    ]
+  },
+  "state": {
+    "file": "state-daily-test-b.json",
+    "read_at": "2026-11-27T17:33:53.543Z",
+    "baseline_read_at": "2026-11-27T16:35:52.450Z",
+    "accounts": 12,
+    "queue_total": 62,
+    "queue_pending": 0,
+    "queue_newest_created_at": "2026-11-27T13:57:50.725Z",
+    "december_questionnaire_sha256": "f6b551cf30aa654327385f4d7008bcc686b09dd4107ad3e1a343204822ab7dfb",
+    "december_questionnaire_update_time": "2026-11-16T14:00:53.319Z",
+    "enabled": false
+  },
+  "queue_since": {
+    "file": "queue-since-daily-test-b.json",
+    "total_rows": 62,
+    "rows": 9,
+    "kinds": [
+      "date_picking_booked",
+      "date_picking_invite",
+      "date_picking_reminder",
+      "date_picking_results"
+    ],
+    "rows_without_created_at": 0
+  },
+  "verdict": "fail",
+  "failed_checks": [
+    "newsTick.served_by_expected_build",
+    "meetingPollTick.served_by_expected_build",
+    "mail.none_relevant_since"
+  ]
+}

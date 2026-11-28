@@ -1,0 +1,70 @@
+{
+  "since": "2026-11-27T15:50:00Z",
+  "service": "gayiclub-web",
+  "cron_requests": [
+    {
+      "timestamp": "2026-11-27T15:50:01.307346Z",
+      "revision": "gayiclub-web-build-2026-11-27-001",
+      "method": "POST",
+      "path": "/api/cron/reminders",
+      "status": 200,
+      "latency": "0.104440s"
+    },
+    {
+      "timestamp": "2026-11-27T15:53:04.314541Z",
+      "revision": "gayiclub-web-build-2026-11-27-001",
+      "method": "POST",
+      "path": "/api/cron/poll-results",
+      "status": 200,
+      "latency": "0.098770s"
+    },
+    {
+      "timestamp": "2026-11-27T15:58:04.422538Z",
+      "revision": "gayiclub-web-build-2026-11-27-001",
+      "method": "POST",
+      "path": "/api/cron/poll-results",
+      "status": 200,
+      "latency": "0.100685s"
+    },
+    {
+      "timestamp": "2026-11-27T16:00:01.349486Z",
+      "revision": "gayiclub-web-build-2026-11-27-003",
+      "method": "POST",
+      "path": "/api/cron/reminders",
+      "status": 200,
+      "latency": "2.921480s"
+    },
+    {
+      "timestamp": "2026-11-27T16:03:04.183349Z",
+      "revision": "gayiclub-web-build-2026-11-27-003",
+      "method": "POST",
+      "path": "/api/cron/poll-results",
+      "status": 200,
+      "latency": "0.715687s"
+    },
+    {
+      "timestamp": "2026-11-27T16:08:04.450362Z",
+      "revision": "gayiclub-web-build-2026-11-27-003",
+      "method": "POST",
+      "path": "/api/cron/poll-results",
+      "status": 200,
+      "latency": "0.637748s"
+    },
+    {
+      "timestamp": "2026-11-27T16:10:01.310890Z",
+      "revision": "gayiclub-web-build-2026-11-27-003",
+      "method": "POST",
+      "path": "/api/cron/reminders",
+      "status": 200,
+      "latency": "0.096406s"
+    },
+    {
+      "timestamp": "2026-11-27T16:13:04.371759Z",
+      "revision": "gayiclub-web-build-2026-11-27-003",
+      "method": "POST",
+      "path": "/api/cron/poll-results",
+      "status": 200,
+      "latency": "0.471235s"
+    }
+  ]
+}

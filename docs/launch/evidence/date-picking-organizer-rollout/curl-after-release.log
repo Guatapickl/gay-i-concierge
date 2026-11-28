@@ -1,0 +1,9 @@
+=== after the release, 2026-11-27T16:00:21Z
+$ curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://gayiclub.com/dates/manage
+307 https://gayiclub.com/auth/sign-in?next=%2Fdates%2Fmanage
+$ curl -s -o /dev/null -w '%{http_code}' https://gayiclub.com/
+200
+$ curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://gayiclub.com/dates/2026-12
+307 https://gayiclub.com/auth/sign-in?next=%2Fdates%2F2026-12
+$ curl -s -o /dev/null -w '%{http_code}' https://gayiclub.com/api/dates/organizer
+401

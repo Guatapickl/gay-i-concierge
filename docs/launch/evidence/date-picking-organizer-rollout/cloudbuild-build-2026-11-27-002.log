@@ -1,0 +1,604 @@
+2026-11-27T14:47:12.669452765Z starting build "bd717859-bf87-44dd-9216-b31a4f6d734f" using release legacy
+
+2026-11-27T14:47:12.670167015Z FETCHSOURCE
+2026-11-27T14:47:12.670218222Z Fetching storage object: gs://firebaseapphosting-sources-692568338842-us-east4/gayiclub-web--59560-DHOjXAKy5Tz4-.zip#1795790833540916
+2026-11-27T14:47:13.374238241Z Archive:  /tmp/source-archive.zip
+2026-11-27T14:47:13.374881838Z   inflating: /workspace/.antigravity-task.md  
+2026-11-27T14:47:13.374966254Z   inflating: /workspace/.claude/launch.json  
+2026-11-27T14:47:13.375020999Z   inflating: /workspace/.claude/settings.local.json  
+2026-11-27T14:47:13.375055478Z   inflating: /workspace/.claude/settings.json  
+2026-11-27T14:47:13.375100297Z   inflating: /workspace/.firebaserc  
+2026-11-27T14:47:13.375493089Z   inflating: /workspace/.gitignore   
+2026-11-27T14:47:13.375590644Z   inflating: /workspace/.superpowers/brainstorm/51249-1779375024/content/approaches-v2.html  
+2026-11-27T14:47:13.375672913Z   inflating: /workspace/.superpowers/brainstorm/51249-1779375024/content/approaches.html  
+2026-11-27T14:47:13.375724311Z   inflating: /workspace/.superpowers/brainstorm/51249-1779375024/state/server-stopped  
+2026-11-27T14:47:13.375792697Z   inflating: /workspace/.superpowers/brainstorm/51249-1779375024/state/server.pid  
+2026-11-27T14:47:13.376362245Z   inflating: /workspace/MIGRATION_FIREBASE.md  
+2026-11-27T14:47:13.376415702Z   inflating: /workspace/README.md    
+2026-11-27T14:47:13.376487903Z   inflating: /workspace/RELAUNCH.md  
+2026-11-27T14:47:13.376570401Z   inflating: /workspace/Supabase Requirements.txt  
+2026-11-27T14:47:13.376643018Z   inflating: /workspace/app/accessibility/page.tsx  
+2026-11-27T14:47:13.376994344Z   inflating: /workspace/app/agenda/layout.tsx  
+2026-11-27T14:47:13.377054252Z   inflating: /workspace/app/agenda/page.tsx  
+2026-11-27T14:47:13.377130096Z   inflating: /workspace/app/alerts/confirm/layout.tsx  
+2026-11-27T14:47:13.377579311Z   inflating: /workspace/app/alerts/confirm/page.tsx  
+2026-11-27T14:47:13.377627457Z   inflating: /workspace/app/alerts/layout.tsx  
+2026-11-27T14:47:13.377651269Z   inflating: /workspace/app/alerts/unsubscribe/confirm/layout.tsx  
+2026-11-27T14:47:13.377679826Z   inflating: /workspace/app/alerts/page.tsx  
+2026-11-27T14:47:13.378059769Z   inflating: /workspace/app/alerts/unsubscribe/confirm/page.tsx  
+2026-11-27T14:47:13.378152465Z   inflating: /workspace/app/alerts/unsubscribe/layout.tsx  
+2026-11-27T14:47:13.378229448Z   inflating: /workspace/app/alerts/unsubscribe/page.tsx  
+2026-11-27T14:47:13.378287602Z   inflating: /workspace/app/announcements/layout.tsx  
+2026-11-27T14:47:13.378355656Z   inflating: /workspace/app/announcements/page.tsx  
+2026-11-27T14:47:13.378822025Z   inflating: /workspace/app/api/_lib/caller.ts  
+2026-11-27T14:47:13.378877755Z   inflating: /workspace/app/api/agenda/draft/route.ts  
+2026-11-27T14:47:13.378912949Z   inflating: /workspace/app/api/alerts/_lib.ts  
+2026-11-27T14:47:13.378955226Z   inflating: /workspace/app/api/alerts/_request.ts  
+2026-11-27T14:47:13.379321643Z   inflating: /workspace/app/api/alerts/subscribe/route.ts  
+2026-11-27T14:47:13.379393487Z   inflating: /workspace/app/api/alerts/confirm/route.ts  
+2026-11-27T14:47:13.379440818Z   inflating: /workspace/app/api/alerts/unsubscribe/confirm/route.ts  
+2026-11-27T14:47:13.379507186Z   inflating: /workspace/app/api/alerts/unsubscribe/route.ts  
+2026-11-27T14:47:13.379553481Z   inflating: /workspace/app/api/auth/session/route.ts  
+2026-11-27T14:47:13.379849068Z   inflating: /workspace/app/api/automation/owner-questions/route.ts  
+2026-11-27T14:47:13.379927535Z   inflating: /workspace/app/api/automation/owner-questions/[id]/events/route.ts  
+2026-11-27T14:47:13.380011481Z   inflating: /workspace/app/api/chat/route.ts  
+2026-11-27T14:47:13.380254882Z   inflating: /workspace/app/api/cron/meeting-polls/route.ts  
+2026-11-27T14:47:13.380606859Z   inflating: /workspace/app/api/cron/poll-results/route.ts  
+2026-11-27T14:47:13.380709570Z   inflating: /workspace/app/api/cron/news/route.ts  
+2026-11-27T14:47:13.380717072Z   inflating: /workspace/app/api/cron/reminders/route.ts  
+2026-11-27T14:47:13.380719177Z   inflating: /workspace/app/api/dates/[month]/results/route.ts  
+2026-11-27T14:47:13.380982691Z   inflating: /workspace/app/api/dates/organizer/route.ts  
+2026-11-27T14:47:13.380993265Z   inflating: /workspace/app/api/directory/route.ts  
+2026-11-27T14:47:13.381284583Z   inflating: /workspace/app/api/events/attendees/route.ts  
+2026-11-27T14:47:13.381796583Z   inflating: /workspace/app/api/events/remind/route.ts  
+2026-11-27T14:47:13.382135183Z   inflating: /workspace/app/api/events/rsvp/route.ts  
+2026-11-27T14:47:13.382269866Z   inflating: /workspace/app/api/invite/route.ts  
+2026-11-27T14:47:13.382370266Z   inflating: /workspace/app/api/news/[id]/route.ts  
+2026-11-27T14:47:13.382685841Z   inflating: /workspace/app/api/news/discussion/route.ts  
+2026-11-27T14:47:13.382826818Z   inflating: /workspace/app/api/news/ingest/route.ts  
+2026-11-27T14:47:13.383215180Z   inflating: /workspace/app/api/news/refresh/route.ts  
+2026-11-27T14:47:13.383564858Z   inflating: /workspace/app/api/news/route.ts  
+2026-11-27T14:47:13.383848860Z   inflating: /workspace/app/api/polls/[id]/ballot/route.ts  
+2026-11-27T14:47:13.384172604Z   inflating: /workspace/app/api/polls/[id]/notify/route.ts  
+2026-11-27T14:47:13.384646475Z   inflating: /workspace/app/api/polls/[id]/book/route.ts  
+2026-11-27T14:47:13.384954253Z   inflating: /workspace/app/api/robot/generate/route.ts  
+2026-11-27T14:47:13.385237204Z   inflating: /workspace/app/api/robot/stats/route.ts  
+2026-11-27T14:47:13.385247709Z   inflating: /workspace/app/api/robot/votes/route.ts  
+2026-11-27T14:47:13.385451126Z   inflating: /workspace/app/api/rsvp/route.ts  
+2026-11-27T14:47:13.385461935Z   inflating: /workspace/app/auth/auth-code-error/layout.tsx  
+2026-11-27T14:47:13.385463892Z   inflating: /workspace/app/auth/auth-code-error/page.tsx  
+2026-11-27T14:47:13.385512314Z   inflating: /workspace/app/auth/callback/page.tsx  
+2026-11-27T14:47:13.385773741Z   inflating: /workspace/app/auth/callback/layout.tsx  
+2026-11-27T14:47:13.385950587Z   inflating: /workspace/app/auth/forgot/layout.tsx  
+2026-11-27T14:47:13.385961530Z   inflating: /workspace/app/auth/forgot/page.tsx  
+2026-11-27T14:47:13.385963872Z   inflating: /workspace/app/auth/layout.tsx  
+2026-11-27T14:47:13.386215968Z   inflating: /workspace/app/auth/reset/layout.tsx  
+2026-11-27T14:47:13.386223520Z   inflating: /workspace/app/auth/reset/page.tsx  
+2026-11-27T14:47:13.386225363Z   inflating: /workspace/app/auth/sign-in/layout.tsx  
+2026-11-27T14:47:13.386267177Z   inflating: /workspace/app/auth/sign-in/page.tsx  
+2026-11-27T14:47:13.386279871Z   inflating: /workspace/app/auth/sign-up/layout.tsx  
+2026-11-27T14:47:13.386281660Z   inflating: /workspace/app/auth/sign-up/page.tsx  
+2026-11-27T14:47:13.386585138Z   inflating: /workspace/app/calendar/layout.tsx  
+2026-11-27T14:47:13.386895028Z   inflating: /workspace/app/calendar/page.tsx  
+2026-11-27T14:47:13.387308910Z   inflating: /workspace/app/chat/layout.tsx  
+2026-11-27T14:47:13.387319608Z   inflating: /workspace/app/chat/page.tsx  
+2026-11-27T14:47:13.387575112Z   inflating: /workspace/app/community/[id]/page.tsx  
+2026-11-27T14:47:13.387704682Z   inflating: /workspace/app/community/layout.tsx  
+2026-11-27T14:47:13.388010547Z   inflating: /workspace/app/community/page.tsx  
+2026-11-27T14:47:13.388020662Z   inflating: /workspace/app/dates/[month]/layout.tsx  
+2026-11-27T14:47:13.388365126Z   inflating: /workspace/app/dates/[month]/page.tsx  
+2026-11-27T14:47:13.388375848Z   inflating: /workspace/app/dates/[month]/results/layout.tsx  
+2026-11-27T14:47:13.388778619Z   inflating: /workspace/app/dates/[month]/results/page.tsx  
+2026-11-27T14:47:13.388928406Z   inflating: /workspace/app/dates/manage/layout.tsx  
+2026-11-27T14:47:13.389183410Z   inflating: /workspace/app/dates/manage/page.tsx  
+2026-11-27T14:47:13.389414010Z   inflating: /workspace/app/events/[id]/agenda/page.tsx  
+2026-11-27T14:47:13.389613805Z   inflating: /workspace/app/events/[id]/edit/page.tsx  
+2026-11-27T14:47:13.390192066Z   inflating: /workspace/app/events/[id]/page.tsx  
+2026-11-27T14:47:13.390319468Z   inflating: /workspace/app/events/layout.tsx  
+2026-11-27T14:47:13.390623212Z   inflating: /workspace/app/events/new/layout.tsx  
+2026-11-27T14:47:13.390766260Z   inflating: /workspace/app/events/new/page.tsx  
+2026-11-27T14:47:13.390835628Z   inflating: /workspace/app/events/page.tsx  
+2026-11-27T14:47:13.391071056Z   inflating: /workspace/app/events/rsvps/page.tsx  
+2026-11-27T14:47:13.391127486Z   inflating: /workspace/app/feed/layout.tsx  
+2026-11-27T14:47:13.391183136Z   inflating: /workspace/app/feed/page.tsx  
+2026-11-27T14:47:13.391525540Z   inflating: /workspace/app/globals.css  
+2026-11-27T14:47:13.391772483Z   inflating: /workspace/app/hub/layout.tsx  
+2026-11-27T14:47:13.391854799Z   inflating: /workspace/app/hub/page.tsx  
+2026-11-27T14:47:13.392132164Z   inflating: /workspace/app/layout.tsx  
+2026-11-27T14:47:13.392197589Z   inflating: /workspace/app/icon.svg  
+2026-11-27T14:47:13.392344264Z   inflating: /workspace/app/news/layout.tsx  
+2026-11-27T14:47:13.392851432Z   inflating: /workspace/app/news/page.tsx  
+2026-11-27T14:47:13.393114515Z   inflating: /workspace/app/opengraph-image.tsx  
+2026-11-27T14:47:13.393189090Z   inflating: /workspace/app/page.tsx  
+2026-11-27T14:47:13.393276061Z   inflating: /workspace/app/privacy-policy/page.tsx  
+2026-11-27T14:47:13.393552568Z   inflating: /workspace/app/profile/page.tsx  
+2026-11-27T14:47:13.393636065Z   inflating: /workspace/app/profile/layout.tsx  
+2026-11-27T14:47:13.393949067Z   inflating: /workspace/app/resources/[id]/edit/page.tsx  
+2026-11-27T14:47:13.394438869Z   inflating: /workspace/app/resources/layout.tsx  
+2026-11-27T14:47:13.394518392Z   inflating: /workspace/app/resources/new/layout.tsx  
+2026-11-27T14:47:13.394621777Z   inflating: /workspace/app/resources/new/page.tsx  
+2026-11-27T14:47:13.394865345Z   inflating: /workspace/app/resources/page.tsx  
+2026-11-27T14:47:13.394932202Z   inflating: /workspace/app/robot/layout.tsx  
+2026-11-27T14:47:13.395151672Z   inflating: /workspace/app/robot/page.tsx  
+2026-11-27T14:47:13.395557114Z   inflating: /workspace/app/robot/registry.ts  
+2026-11-27T14:47:13.395631862Z   inflating: /workspace/app/robots.ts  
+2026-11-27T14:47:13.395903348Z   inflating: /workspace/app/sitemap.ts  
+2026-11-27T14:47:13.395948534Z   inflating: /workspace/app/terms-of-use/page.tsx  
+2026-11-27T14:47:13.396381624Z   inflating: /workspace/app/vote/[id]/page.tsx  
+2026-11-27T14:47:13.396611963Z   inflating: /workspace/app/vote/layout.tsx  
+2026-11-27T14:47:13.396697985Z   inflating: /workspace/app/vote/new/layout.tsx  
+2026-11-27T14:47:13.397167453Z   inflating: /workspace/app/vote/new/page.tsx  
+2026-11-27T14:47:13.397247640Z   inflating: /workspace/app/vote/page.tsx  
+2026-11-27T14:47:13.397323111Z   inflating: /workspace/apphosting.yaml  
+2026-11-27T14:47:13.397495318Z   inflating: /workspace/components/AgendaEditor.tsx  
+2026-11-27T14:47:13.397794061Z   inflating: /workspace/components/AgendaSuggestions.tsx  
+2026-11-27T14:47:13.398053763Z   inflating: /workspace/components/AppLayout.tsx  
+2026-11-27T14:47:13.398578985Z   inflating: /workspace/components/AuthNav.tsx  
+2026-11-27T14:47:13.398669178Z   inflating: /workspace/components/AvatarMenu.tsx  
+2026-11-27T14:47:13.398747754Z   inflating: /workspace/components/BackgroundParticles.tsx  
+2026-11-27T14:47:13.399102167Z   inflating: /workspace/components/CalendarExportButtons.tsx  
+2026-11-27T14:47:13.399184584Z   inflating: /workspace/components/BrandLogo.tsx  
+2026-11-27T14:47:13.399267500Z   inflating: /workspace/components/ChatModalProvider.tsx  
+2026-11-27T14:47:13.399552146Z   inflating: /workspace/components/ChatWindow.tsx  
+2026-11-27T14:47:13.400009881Z   inflating: /workspace/components/DashboardView.tsx  
+2026-11-27T14:47:13.400427464Z   inflating: /workspace/components/DatePickingCalendar.tsx  
+2026-11-27T14:47:13.400746710Z   inflating: /workspace/components/EventListItem.tsx  
+2026-11-27T14:47:13.400823104Z   inflating: /workspace/components/HeaderTitle.tsx  
+2026-11-27T14:47:13.401457433Z   inflating: /workspace/components/FeedbackWidget.tsx  
+2026-11-27T14:47:13.401837516Z   inflating: /workspace/components/InteractiveNavButton.tsx  
+2026-11-27T14:47:13.402146548Z   inflating: /workspace/components/InviteCard.tsx  
+2026-11-27T14:47:13.402723578Z   inflating: /workspace/components/LandingHero.tsx  
+2026-11-27T14:47:13.403012165Z   inflating: /workspace/components/MeetingReminderPanel.tsx  
+2026-11-27T14:47:13.403325286Z   inflating: /workspace/components/MobileNav.tsx  
+2026-11-27T14:47:13.403597203Z   inflating: /workspace/components/MyRsvps.tsx  
+2026-11-27T14:47:13.403683045Z   inflating: /workspace/components/NewsCard.tsx  
+2026-11-27T14:47:13.404262824Z   inflating: /workspace/components/NextMeetingRsvps.tsx  
+2026-11-27T14:47:13.404317741Z   inflating: /workspace/components/RecurrencePicker.tsx  
+2026-11-27T14:47:13.404426071Z   inflating: /workspace/components/ThemeToggle.tsx  
+2026-11-27T14:47:13.404670540Z   inflating: /workspace/components/VotedArticles.tsx  
+2026-11-27T14:47:13.404943802Z   inflating: /workspace/components/feed/PostCard.tsx  
+2026-11-27T14:47:13.405437035Z   inflating: /workspace/components/feed/PostComposer.tsx  
+2026-11-27T14:47:13.405726152Z   inflating: /workspace/components/robots/Fable51Robot.tsx  
+2026-11-27T14:47:13.405804196Z   inflating: /workspace/components/robots/Gemini3Robot.tsx  
+2026-11-27T14:47:13.405890272Z   inflating: /workspace/components/robots/Fable5Robot.tsx  
+2026-11-27T14:47:13.405964508Z   inflating: /workspace/components/robots/Gpt51CodexMaxRobot.tsx  
+2026-11-27T14:47:13.406168441Z   inflating: /workspace/components/robots/Gpt6Robot.tsx  
+2026-11-27T14:47:13.406250468Z   inflating: /workspace/components/robots/INSTRUCTIONS.md  
+2026-11-27T14:47:13.407304141Z   inflating: /workspace/components/robots/Opus45Robot.tsx  
+2026-11-27T14:47:13.407570694Z   inflating: /workspace/components/robots/PraxisCouncilRobot.tsx  
+2026-11-27T14:47:13.408659616Z   inflating: /workspace/components/ui/Alert.tsx  
+2026-11-27T14:47:13.409205638Z   inflating: /workspace/components/ui/Button.tsx  
+2026-11-27T14:47:13.409836525Z   inflating: /workspace/components/ui/FormField.tsx  
+2026-11-27T14:47:13.410374680Z   inflating: /workspace/components/ui/FormInput.tsx  
+2026-11-27T14:47:13.411057189Z   inflating: /workspace/components/ui/FormTextarea.tsx  
+2026-11-27T14:47:13.411176114Z   inflating: /workspace/components/ui/LoadingSpinner.tsx  
+2026-11-27T14:47:13.411316312Z   inflating: /workspace/components/ui/index.ts  
+2026-11-27T14:47:13.411610819Z   inflating: /workspace/data/tasks/de7577c5-33b0-4fab-8b3c-20aecc395a2c/evidence/deadline-race.test.ts.txt  
+2026-11-27T14:47:13.411712297Z   inflating: /workspace/data/tasks/de7577c5-33b0-4fab-8b3c-20aecc395a2c/evidence/hold-race.test.ts.txt  
+2026-11-27T14:47:13.411748536Z   inflating: /workspace/data/tasks/de7577c5-33b0-4fab-8b3c-20aecc395a2c/evidence/reviewer-observations.txt  
+2026-11-27T14:47:13.411814715Z   inflating: /workspace/eslint.config.mjs  
+2026-11-27T14:47:13.411900743Z   inflating: /workspace/firebase.json  
+2026-11-27T14:47:13.412015972Z   inflating: /workspace/firestore.indexes.json  
+2026-11-27T14:47:13.412312883Z   inflating: /workspace/firestore.rules  
+2026-11-27T14:47:13.412367406Z   inflating: /workspace/hooks/useCurrentUser.ts  
+2026-11-27T14:47:13.412439109Z   inflating: /workspace/launch codex.bat  
+2026-11-27T14:47:13.412500628Z   inflating: /workspace/lib/agendaArticles.ts  
+2026-11-27T14:47:13.412531412Z   inflating: /workspace/lib/agendaSuggestions.ts  
+2026-11-27T14:47:13.412600299Z   inflating: /workspace/lib/ai-model.ts  
+2026-11-27T14:47:13.412678648Z   inflating: /workspace/lib/announcements.ts  
+2026-11-27T14:47:13.412791907Z   inflating: /workspace/lib/calendar.ts  
+2026-11-27T14:47:13.412831849Z   inflating: /workspace/lib/date-picking-client.ts  
+2026-11-27T14:47:13.412937635Z   inflating: /workspace/lib/date-picking-days.ts  
+2026-11-27T14:47:13.413030215Z   inflating: /workspace/lib/date-picking-organizer-client.ts  
+2026-11-27T14:47:13.413167473Z   inflating: /workspace/lib/date-picking-organizer.ts  
+2026-11-27T14:47:13.413964629Z   inflating: /workspace/lib/date-picking-ranking.ts  
+2026-11-27T14:47:13.414128485Z   inflating: /workspace/lib/date-picking.ts  
+2026-11-27T14:47:13.414210775Z   inflating: /workspace/lib/directory.ts  
+2026-11-27T14:47:13.414344089Z   inflating: /workspace/lib/email.ts  
+2026-11-27T14:47:13.414442037Z   inflating: /workspace/lib/emailTemplates.ts  
+2026-11-27T14:47:13.414566610Z   inflating: /workspace/lib/events.ts  
+2026-11-27T14:47:13.414615691Z   inflating: /workspace/lib/feedback-config.ts  
+2026-11-27T14:47:13.414728025Z   inflating: /workspace/lib/feedback-identity.ts  
+2026-11-27T14:47:13.414781978Z   inflating: /workspace/lib/firebase/admin.ts  
+2026-11-27T14:47:13.414899981Z   inflating: /workspace/lib/firebase/adminDb.ts  
+2026-11-27T14:47:13.415476174Z   inflating: /workspace/lib/firebase/authClient.ts  
+2026-11-27T14:47:13.415527043Z   inflating: /workspace/lib/firebase/client.ts  
+2026-11-27T14:47:13.415582411Z   inflating: /workspace/lib/firebase/db.ts  
+2026-11-27T14:47:13.415687964Z   inflating: /workspace/lib/firebase/fields.ts  
+2026-11-27T14:47:13.415758398Z   inflating: /workspace/lib/firebase/session.ts  
+2026-11-27T14:47:13.416077681Z   inflating: /workspace/lib/firebase/userProfiles.ts  
+2026-11-27T14:47:13.416216965Z   inflating: /workspace/lib/interests.ts  
+2026-11-27T14:47:13.416613558Z   inflating: /workspace/lib/legal/privacy-policy.ts  
+2026-11-27T14:47:13.416791649Z   inflating: /workspace/lib/isAdmin.ts  
+2026-11-27T14:47:13.417181171Z   inflating: /workspace/lib/legal/terms-of-use.ts  
+2026-11-27T14:47:13.417388108Z   inflating: /workspace/lib/meeting-automation.ts  
+2026-11-27T14:47:13.417604195Z   inflating: /workspace/lib/meeting-workflow-dates.ts  
+2026-11-27T14:47:13.417948512Z   inflating: /workspace/lib/meetingReminderClient.ts  
+2026-11-27T14:47:13.418147649Z   inflating: /workspace/lib/meetingReminders.ts  
+2026-11-27T14:47:13.418318828Z   inflating: /workspace/lib/memberName.ts  
+2026-11-27T14:47:13.418461177Z   inflating: /workspace/lib/news-discussion-client.ts  
+2026-11-27T14:47:13.418639433Z   inflating: /workspace/lib/news-discussion-ledger.ts  
+2026-11-27T14:47:13.418738613Z   inflating: /workspace/lib/news-discussion-types.ts  
+2026-11-27T14:47:13.419260776Z   inflating: /workspace/lib/news-discussion.ts  
+2026-11-27T14:47:13.419391298Z   inflating: /workspace/lib/news-ingestion.ts  
+2026-11-27T14:47:13.419441057Z   inflating: /workspace/lib/news-refresh.ts  
+2026-11-27T14:47:13.419553527Z   inflating: /workspace/lib/news-sharing.ts  
+2026-11-27T14:47:13.419603983Z   inflating: /workspace/lib/news-store.ts  
+2026-11-27T14:47:13.419668856Z   inflating: /workspace/lib/news.ts  
+2026-11-27T14:47:13.419759088Z   inflating: /workspace/lib/openai.ts  
+2026-11-27T14:47:13.419861495Z   inflating: /workspace/lib/poll-ballots.ts  
+2026-11-27T14:47:13.419897126Z   inflating: /workspace/lib/poll-outcomes.ts  
+2026-11-27T14:47:13.420422191Z   inflating: /workspace/lib/poll-report.ts  
+2026-11-27T14:47:13.420679855Z   inflating: /workspace/lib/poll-scheduling.ts  
+2026-11-27T14:47:13.420802043Z   inflating: /workspace/lib/poll-tally.ts  
+2026-11-27T14:47:13.420899528Z   inflating: /workspace/lib/polls.ts  
+2026-11-27T14:47:13.421190235Z   inflating: /workspace/lib/posts.ts  
+2026-11-27T14:47:13.421271603Z   inflating: /workspace/lib/profile.ts  
+2026-11-27T14:47:13.421354861Z   inflating: /workspace/lib/profileSave.ts  
+2026-11-27T14:47:13.421435565Z   inflating: /workspace/lib/publicRequestUrl.ts  
+2026-11-27T14:47:13.421517522Z   inflating: /workspace/lib/rateLimit.ts  
+2026-11-27T14:47:13.421557805Z   inflating: /workspace/lib/recurrence.ts  
+2026-11-27T14:47:13.422120330Z   inflating: /workspace/lib/reminders.ts  
+2026-11-27T14:47:13.422246224Z   inflating: /workspace/lib/robot-showcase.ts  
+2026-11-27T14:47:13.422329912Z   inflating: /workspace/lib/resources.ts  
+2026-11-27T14:47:13.422571694Z   inflating: /workspace/lib/robot-votes.ts  
+2026-11-27T14:47:13.422685819Z   inflating: /workspace/lib/robotProviders.ts  
+2026-11-27T14:47:13.422737466Z   inflating: /workspace/lib/rsvpStatus.ts  
+2026-11-27T14:47:13.423180434Z   inflating: /workspace/lib/rsvp.ts  
+2026-11-27T14:47:13.423273220Z   inflating: /workspace/lib/safeNextPath.ts  
+2026-11-27T14:47:13.423466967Z   inflating: /workspace/lib/tokens.ts  
+2026-11-27T14:47:13.423671Z   inflating: /workspace/middleware.ts  
+2026-11-27T14:47:13.423715350Z   inflating: /workspace/next.config.ts  
+2026-11-27T14:47:13.427942006Z   inflating: /workspace/package-lock.json  
+2026-11-27T14:47:13.428141682Z   inflating: /workspace/package.json  
+2026-11-27T14:47:13.428218732Z   inflating: /workspace/postcss.config.mjs  
+2026-11-27T14:47:13.428516520Z   inflating: /workspace/project.json  
+2026-11-27T14:47:13.429528811Z   inflating: /workspace/public/.well-known/security.txt  
+2026-11-27T14:47:13.429942262Z   inflating: /workspace/public/logo.svg  
+2026-11-27T14:47:13.429983230Z   inflating: /workspace/scripts/afterimage-preview.tsx  
+2026-11-27T14:47:13.430045619Z   inflating: /workspace/scripts/backfill-user-profiles.ts  
+2026-11-27T14:47:13.430103132Z   inflating: /workspace/scripts/date-picking-test-invite.ts  
+2026-11-27T14:47:13.430147144Z   inflating: /workspace/scripts/date-picking-test-mail.ts  
+2026-11-27T14:47:13.430216821Z   inflating: /workspace/scripts/migrate-supabase-to-firestore.mjs  
+2026-11-27T14:47:13.430403641Z   inflating: /workspace/scripts/open-seat-preview.tsx  
+2026-11-27T14:47:13.431994657Z   inflating: /workspace/scripts/preview-afterimage.mjs  
+2026-11-27T14:47:13.432070531Z   inflating: /workspace/scripts/preview-open-seat.mjs  
+2026-11-27T14:47:13.433298167Z   inflating: /workspace/scripts/smoke-tests.mjs  
+2026-11-27T14:47:13.433378101Z   inflating: /workspace/scripts/supabase-users-to-firebase.mjs  
+2026-11-27T14:47:13.433388480Z   inflating: /workspace/start-dev.bat  
+2026-11-27T14:47:13.433391153Z   inflating: /workspace/tailwind.config.js  
+2026-11-27T14:47:13.433392563Z   inflating: /workspace/tsconfig.json  
+2026-11-27T14:47:13.433394288Z   inflating: /workspace/types/supabase.ts  
+2026-11-27T14:47:13.433396414Z   inflating: /workspace/vitest.config.ts  
+2026-11-27T14:47:13.744324752Z BUILD
+2026-11-27T14:47:14.269932Z null
+2026-11-27T14:47:14.338114330Z Starting Step #0 - "ubuntu"
+2026-11-27T14:47:14.348826836Z Step #0 - "ubuntu": Already have image (with digest): gcr.io/cloud-builders/gcloud
+2026-11-27T14:47:15.069386153Z Finished Step #0 - "ubuntu"
+2026-11-27T14:47:15.069746457Z Starting Step #1 - "preparer"
+2026-11-27T14:47:15.070634382Z Step #1 - "preparer": Pulling image: us-east4-docker.pkg.dev/serverless-runtimes/utilities/preparer:base_20261022_18_04_RC00
+2026-11-27T14:47:15.864091830Z Step #1 - "preparer": base_20261022_18_04_RC00: Pulling from serverless-runtimes/utilities/preparer
+2026-11-27T14:47:15.864107331Z Step #1 - "preparer": 135bebc91277: Pulling fs layer
+2026-11-27T14:47:17.181582182Z Step #1 - "preparer": 135bebc91277: Verifying Checksum
+2026-11-27T14:47:17.181594831Z Step #1 - "preparer": 135bebc91277: Download complete
+2026-11-27T14:47:21.586997218Z Step #1 - "preparer": 135bebc91277: Pull complete
+2026-11-27T14:47:21.597815966Z Step #1 - "preparer": Digest: sha256:aef9c8b3b793633789eae9e6d165e54216182cf70a2f355825154846ed57f7aa
+2026-11-27T14:47:21.604253690Z Step #1 - "preparer": Status: Downloaded newer image for us-east4-docker.pkg.dev/serverless-runtimes/utilities/preparer:base_20261022_18_04_RC00
+2026-11-27T14:47:21.608139235Z Step #1 - "preparer": us-east4-docker.pkg.dev/serverless-runtimes/utilities/preparer:base_20261022_18_04_RC00
+2026-11-27T14:47:23.292502466Z Step #1 - "preparer": 2026/11/27 14:47:23 WARNING: X_FIREBASE_SUPPORTED_HOSTS is a reserved key, removing it from the final environment variables
+2026-11-27T14:47:23.292515787Z Step #1 - "preparer": 2026/11/27 14:47:23 EMAIL_FROM has no availability specified, applying the default of 'BUILD' and 'RUNTIME'
+2026-11-27T14:47:23.292516973Z Step #1 - "preparer": 2026/11/27 14:47:23 RESEND_API_KEY has no availability specified, applying the default of 'BUILD' and 'RUNTIME'
+2026-11-27T14:47:23.292517643Z Step #1 - "preparer": 2026/11/27 14:47:23 CRON_SECRET has no availability specified, applying the default of 'BUILD' and 'RUNTIME'
+2026-11-27T14:47:23.292518627Z Step #1 - "preparer": 2026/11/27 14:47:23 NEWS_INGEST_SECRET has no availability specified, applying the default of 'BUILD' and 'RUNTIME'
+2026-11-27T14:47:23.292519558Z Step #1 - "preparer": 2026/11/27 14:47:23 OPENAI_API_KEY has no availability specified, applying the default of 'BUILD' and 'RUNTIME'
+2026-11-27T14:47:23.292520203Z Step #1 - "preparer": 2026/11/27 14:47:23 ANTHROPIC_API_KEY has no availability specified, applying the default of 'BUILD' and 'RUNTIME'
+2026-11-27T14:47:23.292520824Z Step #1 - "preparer": 2026/11/27 14:47:23 GOOGLE_API_KEY has no availability specified, applying the default of 'BUILD' and 'RUNTIME'
+2026-11-27T14:47:23.292521497Z Step #1 - "preparer": 2026/11/27 14:47:23 FIREBASE_CONFIG has no availability specified, applying the default of 'BUILD' and 'RUNTIME'
+2026-11-27T14:47:23.416708053Z Step #1 - "preparer": 2026/11/27 14:47:23 Pinned secret projects/gayiclub/secrets/RESEND_API_KEY/versions/latest to projects/692568338842/secrets/RESEND_API_KEY/versions/4 for the rest of the current build and run
+2026-11-27T14:47:23.493960991Z Step #1 - "preparer": 2026/11/27 14:47:23 Pinned secret projects/gayiclub/secrets/CRON_SECRET/versions/latest to projects/692568338842/secrets/CRON_SECRET/versions/1 for the rest of the current build and run
+2026-11-27T14:47:23.572997481Z Step #1 - "preparer": 2026/11/27 14:47:23 Pinned secret projects/gayiclub/secrets/NEWS_INGEST_SECRET/versions/latest to projects/692568338842/secrets/NEWS_INGEST_SECRET/versions/2 for the rest of the current build and run
+2026-11-27T14:47:23.642043232Z Step #1 - "preparer": 2026/11/27 14:47:23 Pinned secret projects/gayiclub/secrets/OPENAI_API_KEY/versions/latest to projects/692568338842/secrets/OPENAI_API_KEY/versions/1 for the rest of the current build and run
+2026-11-27T14:47:23.707051989Z Step #1 - "preparer": 2026/11/27 14:47:23 Pinned secret projects/gayiclub/secrets/ANTHROPIC_API_KEY/versions/latest to projects/692568338842/secrets/ANTHROPIC_API_KEY/versions/1 for the rest of the current build and run
+2026-11-27T14:47:23.791593173Z Step #1 - "preparer": 2026/11/27 14:47:23 Pinned secret projects/gayiclub/secrets/GOOGLE_API_KEY/versions/latest to projects/692568338842/secrets/GOOGLE_API_KEY/versions/1 for the rest of the current build and run
+2026-11-27T14:47:23.876876034Z Step #1 - "preparer": 2026/11/27 14:47:23 Accessed secret projects/692568338842/secrets/RESEND_API_KEY/versions/4 for the rest of the current build
+2026-11-27T14:47:23.993128832Z Step #1 - "preparer": 2026/11/27 14:47:23 Accessed secret projects/692568338842/secrets/CRON_SECRET/versions/1 for the rest of the current build
+2026-11-27T14:47:24.128318884Z Step #1 - "preparer": 2026/11/27 14:47:24 Accessed secret projects/692568338842/secrets/NEWS_INGEST_SECRET/versions/2 for the rest of the current build
+2026-11-27T14:47:24.214991340Z Step #1 - "preparer": 2026/11/27 14:47:24 Accessed secret projects/692568338842/secrets/OPENAI_API_KEY/versions/1 for the rest of the current build
+2026-11-27T14:47:24.319506797Z Step #1 - "preparer": 2026/11/27 14:47:24 Accessed secret projects/692568338842/secrets/ANTHROPIC_API_KEY/versions/1 for the rest of the current build
+2026-11-27T14:47:24.401456114Z Step #1 - "preparer": 2026/11/27 14:47:24 Accessed secret projects/692568338842/secrets/GOOGLE_API_KEY/versions/1 for the rest of the current build
+2026-11-27T14:47:24.402077805Z Step #1 - "preparer": 2026/11/27 14:47:24 Final app hosting schema:
+2026-11-27T14:47:24.402089253Z Step #1 - "preparer": runConfig:
+2026-11-27T14:47:24.402090408Z Step #1 - "preparer":   cpu: 1
+2026-11-27T14:47:24.402091309Z Step #1 - "preparer":   memoryMiB: 512
+2026-11-27T14:47:24.402092396Z Step #1 - "preparer":   concurrency: 80
+2026-11-27T14:47:24.402093009Z Step #1 - "preparer":   maxInstances: 4
+2026-11-27T14:47:24.402093473Z Step #1 - "preparer":   minInstances: 0
+2026-11-27T14:47:24.402094092Z Step #1 - "preparer":   vpcAccess: null
+2026-11-27T14:47:24.402095186Z Step #1 - "preparer":   cpuAlwaysAllocated: null
+2026-11-27T14:47:24.402095581Z Step #1 - "preparer": env:
+2026-11-27T14:47:24.402096457Z Step #1 - "preparer": - variable: NEXT_PUBLIC_SITE_URL
+2026-11-27T14:47:24.402097025Z Step #1 - "preparer":   value: https://gayiclub.com
+2026-11-27T14:47:24.402097622Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.402098161Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.402098617Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.402099249Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.402100017Z Step #1 - "preparer": - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+2026-11-27T14:47:24.402100917Z Step #1 - "preparer":   value: AIzaSyBHNWH7BsH3CkLidpkgoojOE-ArDfoOZIU
+2026-11-27T14:47:24.402101446Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.402101776Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.402102110Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.402102743Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.402103266Z Step #1 - "preparer": - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+2026-11-27T14:47:24.402103943Z Step #1 - "preparer":   value: gayiclub.firebaseapp.com
+2026-11-27T14:47:24.402104296Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.402104732Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.402105177Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.402105878Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.402106445Z Step #1 - "preparer": - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+2026-11-27T14:47:24.402106874Z Step #1 - "preparer":   value: gayiclub
+2026-11-27T14:47:24.402107197Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.402108353Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.402108842Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.402109412Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.402110046Z Step #1 - "preparer": - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+2026-11-27T14:47:24.402110762Z Step #1 - "preparer":   value: 1:692568338842:web:431417ac41fa188e2a0a23
+2026-11-27T14:47:24.402111138Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.402111501Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.402111835Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.402112328Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.402112790Z Step #1 - "preparer": - variable: EMAIL_FROM
+2026-11-27T14:47:24.402113346Z Step #1 - "preparer":   value: VibeShift AI Support <noreply@gayiclub.com>
+2026-11-27T14:47:24.402113946Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.402114286Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.402114620Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.402115049Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.402115419Z Step #1 - "preparer": - variable: RESEND_API_KEY
+2026-11-27T14:47:24.402116699Z Step #1 - "preparer":   secret: projects/692568338842/secrets/RESEND_API_KEY/versions/4
+2026-11-27T14:47:24.402117036Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.402117532Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.402121035Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.402121733Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.402122337Z Step #1 - "preparer": - variable: CRON_SECRET
+2026-11-27T14:47:24.402122996Z Step #1 - "preparer":   secret: projects/692568338842/secrets/CRON_SECRET/versions/1
+2026-11-27T14:47:24.402123421Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.402123939Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.402124567Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.402124901Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.402125493Z Step #1 - "preparer": - variable: NEWS_INGEST_SECRET
+2026-11-27T14:47:24.402126206Z Step #1 - "preparer":   secret: projects/692568338842/secrets/NEWS_INGEST_SECRET/versions/2
+2026-11-27T14:47:24.402126555Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.402126951Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.402127325Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.402127824Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.402128530Z Step #1 - "preparer": - variable: OPENAI_API_KEY
+2026-11-27T14:47:24.402129096Z Step #1 - "preparer":   secret: projects/692568338842/secrets/OPENAI_API_KEY/versions/1
+2026-11-27T14:47:24.402129772Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.402130126Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.402130459Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.402130831Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.402131377Z Step #1 - "preparer": - variable: ANTHROPIC_API_KEY
+2026-11-27T14:47:24.402132021Z Step #1 - "preparer":   secret: projects/692568338842/secrets/ANTHROPIC_API_KEY/versions/1
+2026-11-27T14:47:24.402132382Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.402132825Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.402133318Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.402133655Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.402134099Z Step #1 - "preparer": - variable: GOOGLE_API_KEY
+2026-11-27T14:47:24.402134585Z Step #1 - "preparer":   secret: projects/692568338842/secrets/GOOGLE_API_KEY/versions/1
+2026-11-27T14:47:24.402134966Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.402135443Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.402135892Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.402136257Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.402136869Z Step #1 - "preparer": - variable: FIREBASE_CONFIG
+2026-11-27T14:47:24.402137930Z Step #1 - "preparer":   value: '{"databaseURL":"","projectId":"gayiclub","storageBucket":"gayiclub.firebasestorage.app"}'
+2026-11-27T14:47:24.402138342Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.402138680Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.402138985Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.402139468Z Step #1 - "preparer":   source: Firebase System
+2026-11-27T14:47:24.402139820Z Step #1 - "preparer": - variable: FIREBASE_WEBAPP_CONFIG
+2026-11-27T14:47:24.402140839Z Step #1 - "preparer":   value: '{"apiKey":"AIzaSyBHNWH7BsH3CkLidpkgoojOE-ArDfoOZIU","appId":"1:692568338842:web:431417ac41fa188e2a0a23","authDomain":"gayiclub.firebaseapp.com","databaseURL":"","messagingSenderId":"692568338842","projectId":"gayiclub","storageBucket":"gayiclub.firebasestorage.app"}'
+2026-11-27T14:47:24.402141424Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.402141775Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.402142388Z Step #1 - "preparer":   source: Firebase System
+2026-11-27T14:47:24.402142874Z Step #1 - "preparer": 
+2026-11-27T14:47:24.404208787Z Step #1 - "preparer": 2026/11/27 14:47:24 Final app hosting schema:
+2026-11-27T14:47:24.404229483Z Step #1 - "preparer": runConfig:
+2026-11-27T14:47:24.404230455Z Step #1 - "preparer":   cpu: 1
+2026-11-27T14:47:24.404234690Z Step #1 - "preparer":   memoryMiB: 512
+2026-11-27T14:47:24.404235711Z Step #1 - "preparer":   concurrency: 80
+2026-11-27T14:47:24.404236300Z Step #1 - "preparer":   maxInstances: 4
+2026-11-27T14:47:24.404236825Z Step #1 - "preparer":   minInstances: 0
+2026-11-27T14:47:24.404237433Z Step #1 - "preparer":   vpcAccess: null
+2026-11-27T14:47:24.404238517Z Step #1 - "preparer":   cpuAlwaysAllocated: null
+2026-11-27T14:47:24.404239064Z Step #1 - "preparer": env:
+2026-11-27T14:47:24.404239758Z Step #1 - "preparer": - variable: NEXT_PUBLIC_SITE_URL
+2026-11-27T14:47:24.404240262Z Step #1 - "preparer":   value: https://gayiclub.com
+2026-11-27T14:47:24.404240812Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.404241401Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.404245348Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.404246077Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.404247057Z Step #1 - "preparer": - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+2026-11-27T14:47:24.404247680Z Step #1 - "preparer":   value: AIzaSyBHNWH7BsH3CkLidpkgoojOE-ArDfoOZIU
+2026-11-27T14:47:24.404248322Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.404248936Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.404249559Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.404250111Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.404250737Z Step #1 - "preparer": - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+2026-11-27T14:47:24.404251349Z Step #1 - "preparer":   value: gayiclub.firebaseapp.com
+2026-11-27T14:47:24.404251932Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.404252409Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.404252921Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.404253383Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.404253997Z Step #1 - "preparer": - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+2026-11-27T14:47:24.404254537Z Step #1 - "preparer":   value: gayiclub
+2026-11-27T14:47:24.404255003Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.404255554Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.404256037Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.404256538Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.404257301Z Step #1 - "preparer": - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+2026-11-27T14:47:24.404258167Z Step #1 - "preparer":   value: 1:692568338842:web:431417ac41fa188e2a0a23
+2026-11-27T14:47:24.404258651Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.404259223Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.404259740Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.404260324Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.404260935Z Step #1 - "preparer": - variable: EMAIL_FROM
+2026-11-27T14:47:24.404261927Z Step #1 - "preparer":   value: VibeShift AI Support <noreply@gayiclub.com>
+2026-11-27T14:47:24.404262468Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.404262933Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.404263408Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.404263962Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.404264558Z Step #1 - "preparer": - variable: RESEND_API_KEY
+2026-11-27T14:47:24.404265716Z Step #1 - "preparer":   secret: projects/692568338842/secrets/RESEND_API_KEY/versions/4
+2026-11-27T14:47:24.404266275Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.404266732Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.404267248Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.404267755Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.404268270Z Step #1 - "preparer": - variable: CRON_SECRET
+2026-11-27T14:47:24.404268973Z Step #1 - "preparer":   secret: projects/692568338842/secrets/CRON_SECRET/versions/1
+2026-11-27T14:47:24.404269465Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.404270014Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.404270585Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.404271207Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.404271873Z Step #1 - "preparer": - variable: NEWS_INGEST_SECRET
+2026-11-27T14:47:24.404272737Z Step #1 - "preparer":   secret: projects/692568338842/secrets/NEWS_INGEST_SECRET/versions/2
+2026-11-27T14:47:24.404273331Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.404273882Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.404274434Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.404274996Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.404275429Z Step #1 - "preparer": - variable: OPENAI_API_KEY
+2026-11-27T14:47:24.404278007Z Step #1 - "preparer":   secret: projects/692568338842/secrets/OPENAI_API_KEY/versions/1
+2026-11-27T14:47:24.404278539Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.404279032Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.404279523Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.404280172Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.404280650Z Step #1 - "preparer": - variable: ANTHROPIC_API_KEY
+2026-11-27T14:47:24.404281407Z Step #1 - "preparer":   secret: projects/692568338842/secrets/ANTHROPIC_API_KEY/versions/1
+2026-11-27T14:47:24.404282024Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.404282574Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.404283187Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.404283854Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.404284737Z Step #1 - "preparer": - variable: GOOGLE_API_KEY
+2026-11-27T14:47:24.404285568Z Step #1 - "preparer":   secret: projects/692568338842/secrets/GOOGLE_API_KEY/versions/1
+2026-11-27T14:47:24.404286089Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.404286634Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.404287105Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.404287658Z Step #1 - "preparer":   source: apphosting.yaml
+2026-11-27T14:47:24.404288172Z Step #1 - "preparer": - variable: FIREBASE_CONFIG
+2026-11-27T14:47:24.404289430Z Step #1 - "preparer":   value: '{"databaseURL":"","projectId":"gayiclub","storageBucket":"gayiclub.firebasestorage.app"}'
+2026-11-27T14:47:24.404289773Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.404290208Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.404290638Z Step #1 - "preparer":   - RUNTIME
+2026-11-27T14:47:24.404291095Z Step #1 - "preparer":   source: Firebase System
+2026-11-27T14:47:24.404291598Z Step #1 - "preparer": - variable: FIREBASE_WEBAPP_CONFIG
+2026-11-27T14:47:24.404293429Z Step #1 - "preparer":   value: '{"apiKey":"AIzaSyBHNWH7BsH3CkLidpkgoojOE-ArDfoOZIU","appId":"1:692568338842:web:431417ac41fa188e2a0a23","authDomain":"gayiclub.firebaseapp.com","databaseURL":"","messagingSenderId":"692568338842","projectId":"gayiclub","storageBucket":"gayiclub.firebasestorage.app"}'
+2026-11-27T14:47:24.404293891Z Step #1 - "preparer":   availability:
+2026-11-27T14:47:24.404294210Z Step #1 - "preparer":   - BUILD
+2026-11-27T14:47:24.404294530Z Step #1 - "preparer":   source: Firebase System
+2026-11-27T14:47:24.404294973Z Step #1 - "preparer": 
+2026-11-27T14:47:24.611850604Z Finished Step #1 - "preparer"
+2026-11-27T14:47:24.612420182Z Starting Step #2 - "pre-buildpack"
+2026-11-27T14:47:24.614543022Z Step #2 - "pre-buildpack": Already have image: us-east4-docker.pkg.dev/serverless-runtimes/google-22-full/builder/nodejs:nodejs_20261104_RC00
+2026-11-27T14:47:25.260808148Z Step #2 - "pre-buildpack": Preparing directory /layers
+2026-11-27T14:47:25.260822549Z Step #2 - "pre-buildpack": Preparing directory /workspace
+2026-11-27T14:47:25.267543326Z Step #2 - "pre-buildpack": Preparing directory /builder/home
+2026-11-27T14:47:25.267862199Z Step #2 - "pre-buildpack": Preparing directory /builder/outputs
+2026-11-27T14:47:25.267868750Z Step #2 - "pre-buildpack": Preparing directory /platform/env
+2026-11-27T14:47:25.267872598Z Step #2 - "pre-buildpack": Passing build environment variable X_GOOGLE_TARGET_PLATFORM to buildpacks
+2026-11-27T14:47:25.267873396Z Step #2 - "pre-buildpack": Passing build environment variable APPHOSTINGYAML_FILEPATH to buildpacks
+2026-11-27T14:47:25.267874432Z Step #2 - "pre-buildpack": Passing build environment variable FIREBASE_OUTPUT_BUNDLE_DIR to buildpacks
+2026-11-27T14:47:25.267875089Z Step #2 - "pre-buildpack": Passing build environment variable FIREBASE_APP_HOSTING to buildpacks
+2026-11-27T14:47:25.267875689Z Step #2 - "pre-buildpack": Passing build environment variable NEXTJS_ADAPTER_VERSION to buildpacks
+2026-11-27T14:47:25.268118794Z Step #2 - "pre-buildpack": Passing build environment variable ANGULAR_ADAPTER_VERSION to buildpacks
+2026-11-27T14:47:25.268125936Z Step #2 - "pre-buildpack": Passing build environment variable GOOGLE_BUILDABLE to buildpacks
+2026-11-27T14:47:25.268126996Z Step #2 - "pre-buildpack": Passing build environment variable BUILDER_OUTPUT to buildpacks
+2026-11-27T14:47:25.494588682Z Finished Step #2 - "pre-buildpack"
+2026-11-27T14:47:25.494934435Z Starting Step #3 - "build"
+2026-11-27T14:47:25.497222863Z Step #3 - "build": Already have image: us-east4-docker.pkg.dev/serverless-runtimes/google-22-full/builder/nodejs:nodejs_20261104_RC00
+2026-11-27T14:47:26.115494613Z Step #3 - "build": Warning: No cached data will be used, no cache specified.
+2026-11-27T14:47:26.120682554Z Step #3 - "build": ===> ANALYZING
+2026-11-27T14:47:27.051264460Z Step #3 - "build": Image with name "us-east4-docker.pkg.dev/gayiclub/firebaseapphosting-images/gayiclub-web:build-2026-11-27-002" not found
+2026-11-27T14:47:27.316816465Z Step #3 - "build": ===> DETECTING
+2026-11-27T14:47:27.335204295Z Step #3 - "build": target distro name/version labels not found, reading /etc/os-release file
+2026-11-27T14:47:27.484431414Z Step #3 - "build": 4 of 6 buildpacks participating
+2026-11-27T14:47:27.484441981Z Step #3 - "build": google.nodejs.runtime        1.0.0
+2026-11-27T14:47:27.484442999Z Step #3 - "build": google.nodejs.firebasenextjs 0.0.1
+2026-11-27T14:47:27.484443666Z Step #3 - "build": google.nodejs.npm            1.1.1
+2026-11-27T14:47:27.484444238Z Step #3 - "build": google.nodejs.firebasebundle 0.0.1
+2026-11-27T14:47:27.484880400Z Step #3 - "build": ===> RESTORING
+2026-11-27T14:47:27.485263328Z Step #3 - "build": ===> BUILDING
+2026-11-27T14:47:27.485431051Z Step #3 - "build": target distro name/version labels not found, reading /etc/os-release file
+2026-11-27T14:47:27.505115110Z Step #3 - "build": === Node.js - Runtime Using Runner (google.nodejs.runtime@1.0.0) ===
+2026-11-27T14:47:27.505420721Z Step #3 - "build": Nodejs version not specified, using the latest available Nodejs runtime for the stack "ubuntu2204"
+2026-11-27T14:47:27.505610704Z Step #3 - "build": 2026/11/27 14:47:27 [DEBUG] GET https://dl.google.com/runtimes/ubuntu2204/nodejs/version.json
+2026-11-27T14:47:27.645194615Z Step #3 - "build": Adding image label google.runtime-version: nodejs22
+2026-11-27T14:47:27.645485342Z Step #3 - "build": 2026/11/27 14:47:27 [DEBUG] GET https://dl.google.com/runtimes/ubuntu2204/nodejs/version.json
+2026-11-27T14:47:27.742927787Z Step #3 - "build": ***** CACHE MISS: "nodejs"
+2026-11-27T14:47:27.743199883Z Step #3 - "build": Installing Node.js v22.23.5.
+2026-11-27T14:47:27.743207495Z Step #3 - "build": 2026/11/27 14:47:27 [DEBUG] GET https://dl.google.com/runtimes/ubuntu2204/nodejs/nodejs-22.23.5.tar.gz
+2026-11-27T14:47:29.974594572Z Step #3 - "build": Installing the heapsize.sh exec.d script.
+2026-11-27T14:47:29.996373139Z Step #3 - "build": === Node.js - Firebasenextjs Using Runner (google.nodejs.firebasenextjs@0.0.1) ===
+2026-11-27T14:47:30.000905539Z Step #3 - "build": WARNING: *** You are using a custom build command (your build command is NOT 'next build'), we will accept it as is but will error if output structure is not as expected ***
+2026-11-27T14:47:30.001159927Z Step #3 - "build": Using NEXTJS_ADAPTER_VERSION: "14.0.21"
+2026-11-27T14:47:30.001172913Z Step #3 - "build": ***** CACHE MISS: "npm_modules"
+2026-11-27T14:47:30.001534019Z Step #3 - "build": Installing nextjs adaptor 14.0.21
+2026-11-27T14:47:33.837027995Z Step #3 - "build": === Node.js - Npm Using Runner (google.nodejs.npm@1.1.1) ===
+2026-11-27T14:47:33.849442393Z Step #3 - "build": ***** CACHE MISS: "npm_modules"
+2026-11-27T14:47:33.849541140Z Step #3 - "build": Installing application dependencies.
+2026-11-27T14:47:34.012301552Z Step #3 - "build": --------------------------------------------------------------------------------
+2026-11-27T14:47:34.012317465Z Step #3 - "build": Running "npm ci --quiet --no-fund --no-audit (NODE_ENV=development)"
+2026-11-27T14:47:42.878113934Z Step #3 - "build": npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+2026-11-27T14:47:44.600685473Z Step #3 - "build": npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+2026-11-27T14:48:00.057380855Z Step #3 - "build": 
+2026-11-27T14:48:00.057399289Z Step #3 - "build": added 639 packages in 26s
+2026-11-27T14:48:00.102103473Z Step #3 - "build": Done "npm ci --quiet --no-fund --no-audit (NODE_ENV=development)" (26.089676244s)
+2026-11-27T14:48:03.805932476Z Step #3 - "build": --------------------------------------------------------------------------------
+2026-11-27T14:48:03.805943868Z Step #3 - "build": Running "npm exec --prefix /layers/google.nodejs.firebasenextjs/npm_modules apphosting-adapter-nextjs-build"
+2026-11-27T14:48:04.863501695Z Step #3 - "build": [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+2026-11-27T14:48:05.051550396Z Step #3 - "build": Overriding Next Config to add configs optmized for Firebase App Hosting
+2026-11-27T14:48:05.052709113Z Step #3 - "build": Successfully created next.config.ts with Firebase App Hosting overrides
+2026-11-27T14:48:05.217248981Z Step #3 - "build": 
+2026-11-27T14:48:05.217263305Z Step #3 - "build": > gay-i-concierge@0.1.0 build
+2026-11-27T14:48:05.217265522Z Step #3 - "build": > next build --webpack
+2026-11-27T14:48:05.217265938Z Step #3 - "build": 
+2026-11-27T14:48:05.542482705Z Step #3 - "build": [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+2026-11-27T14:48:06.355932863Z Step #3 - "build":    ▲ Next.js 16.0.10 (webpack)
+2026-11-27T14:48:06.355947399Z Step #3 - "build": 
+2026-11-27T14:48:06.359863169Z Step #3 - "build":  ⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+2026-11-27T14:48:06.420982784Z Step #3 - "build":    Creating an optimized production build ...
+2026-11-27T14:48:06.714111717Z Step #3 - "build": [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+2026-11-27T14:48:30.803613342Z Step #3 - "build": [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+2026-11-27T14:48:37.270500508Z Step #3 - "build": [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+2026-11-27T14:48:51.169171891Z Step #3 - "build":  ✓ Compiled successfully in 41s
+2026-11-27T14:48:51.171880424Z Step #3 - "build":    Running TypeScript ...
+2026-11-27T14:49:08.602350844Z Step #3 - "build": Failed to compile.
+2026-11-27T14:49:08.602362494Z Step #3 - "build": 
+2026-11-27T14:49:08.603602125Z Step #3 - "build": ./scripts/date-picking-test-mail.ts:66:44
+2026-11-27T14:49:08.603611876Z Step #3 - "build": Type error: Cannot find module '../tests/_memoryFirestore' or its corresponding type declarations.
+2026-11-27T14:49:08.603612531Z Step #3 - "build": 
+2026-11-27T14:49:08.603613640Z Step #3 - "build":   64 |
+2026-11-27T14:49:08.603614679Z Step #3 - "build":   65 | async function simulate() {
+2026-11-27T14:49:08.603615791Z Step #3 - "build": > 66 |   const { MemoryFirestore } = await import('../tests/_memoryFirestore');
+2026-11-27T14:49:08.603616945Z Step #3 - "build":      |                                            ^
+2026-11-27T14:49:08.603618114Z Step #3 - "build":   67 |   const { FakeAdminAuth } = await import('../tests/_fakeAdminDb');
+2026-11-27T14:49:08.603618802Z Step #3 - "build":   68 |   const { runDatePicking } = await import('@/lib/date-picking-organizer');
+2026-11-27T14:49:08.603619773Z Step #3 - "build":   69 |   const { ballotDocId } = await import('@/lib/poll-ballots');
+2026-11-27T14:49:08.648550383Z Step #3 - "build": Next.js build worker exited with code: 1 and signal: null
+2026-11-27T14:49:08.669912854Z Step #3 - "build": Restoring original next config in project root
+2026-11-27T14:49:08.672477334Z Step #3 - "build": /layers/google.nodejs.firebasenextjs/npm_modules/node_modules/@apphosting/common/dist/index.js:64
+2026-11-27T14:49:08.672484860Z Step #3 - "build":                 reject(new Error(`Build process exited with error code ${code}.`));
+2026-11-27T14:49:08.672485835Z Step #3 - "build":                        ^
+2026-11-27T14:49:08.672486300Z Step #3 - "build": 
+2026-11-27T14:49:08.672487256Z Step #3 - "build": Error: Build process exited with error code 1.
+2026-11-27T14:49:08.672488115Z Step #3 - "build":     at ChildProcess.<anonymous> (/layers/google.nodejs.firebasenextjs/npm_modules/node_modules/@apphosting/common/dist/index.js:64:24)
+2026-11-27T14:49:08.672488646Z Step #3 - "build":     at ChildProcess.emit (node:events:519:28)
+2026-11-27T14:49:08.672489518Z Step #3 - "build":     at ChildProcess._handle.onexit (node:internal/child_process:293:12)
+2026-11-27T14:49:08.672489919Z Step #3 - "build": 
+2026-11-27T14:49:08.672490980Z Step #3 - "build": Node.js v22.23.5
+2026-11-27T14:49:08.695338451Z Step #3 - "build": Done "npm exec --prefix /layers/google.nodejs.firebasenextjs/npm_m..." (1m4.889424462s)
+2026-11-27T14:49:08.707048641Z Step #3 - "build": --------------------------------------------------------------------------------
+2026-11-27T14:49:08.707059483Z Step #3 - "build": failed to build: (error ID: 944e4b80):
+2026-11-27T14:49:08.707063871Z Step #3 - "build": {"reason":"Failed Framework Build","code":"fah/failed-framework-build","userFacingMessage":"Your application failed to run the framework build command 'npm exec --prefix /layers/google.nodejs.firebasenextjs/npm_modules apphosting-adapter-nextjs-build' successfully. Please check the raw log to address the error and confirm that your application builds locally before redeploying.","rawLog":"(error ID: d0a693a9):\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`\nOverriding Next Config to add configs optmized for Firebase App Hosting\nSuccessfully created next.config.ts with Firebase App Hosting overrides\n\n\u003e gay-i-concierge@0.1.0 build\n\u003e next build --webpack\n\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`\n   ▲ Next.js 16.0.10 (webpack)\n\n ⚠ The \"middleware\" file convention is deprecated. Please use \"proxy\" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy\n   Creating an optimized production build ...\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`\n ✓ Compiled successfully in 41s\n   Running TypeScript ...\nFailed to compile.\n\n./scripts/date-picking-test-mail.ts:66:44\nType error: Cannot find module '../tests/_memoryFirestore' or its corresponding type declarations.\n\n\u001b[0m \u001b[90m 64 |\u001b[39m\n \u001b[90m 65 |\u001b[39m \u001b[36masync\u001b[39m \u001b[36mfunction\u001b[39m simulate() {\n\u001b[31m\u001b[1m\u003e\u001b[22m\u001b[39m\u001b[90m 66 |\u001b[39m   \u001b[36mconst\u001b[39m { \u001b[33mMemoryFirestore\u001b[39m } \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m \u001b[36mimport\u001b[39m(\u001b[32m'../tests/_memoryFirestore'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 67 |\u001b[39m   \u001b[36mconst\u001b[39m { \u001b[33mFakeAdminAuth\u001b[39m } \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m \u001b[36mimport\u001b[39m(\u001b[32m'../tests/_fakeAdminDb'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 68 |\u001b[39m   \u001b[36mconst\u001b[39m { runDatePicking } \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m \u001b[36mimport\u001b[39m(\u001b[32m'@/lib/date-picking-organizer'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 69 |\u001b[39m   \u001b[36mconst\u001b[39m { ballotDocId } \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m \u001b[36mimport\u001b[39m(\u001b[32m'@/lib/poll-ballots'\u001b[39m)\u001b[33m;\u001b[39m\u001b[0m\nNext.js build worker exited with code: 1 and signal: null\nRestoring original next config in project root\n/layers/google.nodejs.firebasenextjs/npm_modules/node_modules/@apphosting/common/dist/index.js:64\n                reject(new Error(`Build process exited with error code ${code}.`));\n                       ^\n\nError: Build process exited with error code 1.\n    at ChildProcess.\u003canonymous\u003e (/layers/google.nodejs.firebasenextjs/npm_modules/node_modules/@apphosting/common/dist/index.js:64:24)\n    at ChildProcess.emit (node:events:519:28)\n    at ChildProcess._handle.onexit (node:internal/child_process:293:12)\n\nNode.js v22.23.5","isUserAttributed":true}
+2026-11-27T14:49:08.708670482Z Step #3 - "build": ERROR: failed to build: exit status 1
+2026-11-27T14:49:09.437195784Z Finished Step #3 - "build"
+2026-11-27T14:49:09.437567778Z ERROR
+2026-11-27T14:49:09.437594492Z ERROR: build step 3 "us-east4-docker.pkg.dev/serverless-runtimes/google-22-full/builder/nodejs:nodejs_20261104_RC00" failed: step exited with non-zero status: 51
+2026-11-27T14:49:20.057295Z null

@@ -1,0 +1,34 @@
+{
+  "clean_copy_files": 735,
+  "archive_files": 267,
+  "expected_after_ignore": 267,
+  "in_archive_not_expected": [],
+  "expected_not_in_archive": [],
+  "content_differs": [],
+  "dropped_by_pattern": {
+    "*.log": 1,
+    "*.sql": 9,
+    ".env*": 1,
+    "Gayiclub.com redesign review": 17,
+    "Internal Communications": 5,
+    "docs": 361,
+    "functions": 4,
+    "tests": 70
+  },
+  "tests_dir_in_archive": false,
+  "scripts_in_archive": [
+    "scripts/afterimage-preview.tsx",
+    "scripts/backfill-user-profiles.ts",
+    "scripts/date-picking-test-invite.ts",
+    "scripts/date-picking-test-mail.ts",
+    "scripts/migrate-supabase-to-firestore.mjs",
+    "scripts/open-seat-preview.tsx",
+    "scripts/preview-afterimage.mjs",
+    "scripts/preview-open-seat.mjs",
+    "scripts/smoke-tests.mjs",
+    "scripts/supabase-users-to-firebase.mjs"
+  ],
+  "files_importing_tests_dir": [
+    "scripts/date-picking-test-mail.ts"
+  ]
+}

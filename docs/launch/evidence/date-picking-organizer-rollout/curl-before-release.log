@@ -1,0 +1,5 @@
+=== before the release, 2026-11-27T15:53:22Z, serving build-2026-11-27-001
+$ curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://gayiclub.com/dates/manage
+307 https://gayiclub.com/auth/sign-in?next=%2Fdates%2Fmanage
+$ curl -s -o /dev/null -w '%{http_code}' https://gayiclub.com/
+200

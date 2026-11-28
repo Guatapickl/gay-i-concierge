@@ -1,0 +1,3 @@
+# tsc --noEmit -p tsconfig.json --incremental false in /Volumes/Projects/BuildArtifacts/gayiclub-build-2-rollout-2026-11-27/repro/upload-c1aa039
+# started 2026-11-27T15:54:47Z; node v23.7.0; scripts/ present: no; tests/ present: no; docs/ present: no
+# finished 2026-11-27T15:54:50Z; exit code 0

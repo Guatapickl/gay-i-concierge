@@ -1,0 +1,5 @@
+=== report time, 2026-11-27T16:35:33Z
+$ curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://gayiclub.com/dates/manage
+307 https://gayiclub.com/auth/sign-in?next=%2Fdates%2Fmanage
+$ curl -s -o /dev/null -w '%{http_code}' https://gayiclub.com/
+200

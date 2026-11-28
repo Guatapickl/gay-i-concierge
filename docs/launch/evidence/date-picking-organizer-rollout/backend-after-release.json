@@ -1,0 +1,196 @@
+{
+  "read_at": "2026-11-27T16:11:00.810162+00:00",
+  "commit": "c1aa03947d3219d20ba94b40eb57c33e0827a8d8",
+  "rules": {
+    "release": "projects/gayiclub/releases/cloud.firestore",
+    "ruleset": "9efd060c-7509-4cdc-9f87-ae5a38c1802e",
+    "release_update_time": "2026-10-17T15:37:14.223634Z",
+    "ruleset_create_time": "2026-10-17T15:37:13.036783Z",
+    "files": [
+      "firestore.rules"
+    ],
+    "deployed_sha256": "ddc35ed9320f14e94c2c3b4279584ffab346f05bbff67434d4f771244d3a3474",
+    "repo_sha256": "ddc35ed9320f14e94c2c3b4279584ffab346f05bbff67434d4f771244d3a3474",
+    "byte_for_byte_equal": true
+  },
+  "indexes": {
+    "deployed_count": 16,
+    "repo_count": 16,
+    "states": [
+      "READY"
+    ],
+    "only_deployed": [],
+    "only_repo": [],
+    "equal": true
+  },
+  "field_overrides": {
+    "deployed": [],
+    "repo": []
+  },
+  "functions": [
+    {
+      "name": "meetingPollTick",
+      "state": "ACTIVE",
+      "update_time": "2026-09-06T14:50:23.475541521Z",
+      "runtime": "nodejs20",
+      "labels": {
+        "deployment-tool": "cli-firebase",
+        "deployment-scheduled": "true",
+        "firebase-functions-codebase": "reminders",
+        "firebase-functions-hash": "02aedf30025ff9759a8b789bb43a1919d96a5765"
+      },
+      "source": {
+        "bucket": "gcf-v2-sources-692568338842-us-east4",
+        "object": "meetingPollTick/function-source.zip",
+        "generation": "1788706215264758"
+      },
+      "archive_files": [
+        ".env.gayiclub",
+        "lib/index.js",
+        "package-lock.json",
+        "package.json",
+        "src/index.ts",
+        "tsconfig.json"
+      ],
+      "matches_repo": {
+        "src/index.ts": true,
+        "package.json": true,
+        "package-lock.json": true,
+        "tsconfig.json": true
+      }
+    },
+    {
+      "name": "newsTick",
+      "state": "ACTIVE",
+      "update_time": "2026-09-06T14:50:22.294028362Z",
+      "runtime": "nodejs20",
+      "labels": {
+        "deployment-scheduled": "true",
+        "firebase-functions-codebase": "reminders",
+        "firebase-functions-hash": "02aedf30025ff9759a8b789bb43a1919d96a5765",
+        "deployment-tool": "cli-firebase"
+      },
+      "source": {
+        "bucket": "gcf-v2-sources-692568338842-us-east4",
+        "object": "newsTick/function-source.zip",
+        "generation": "1788706215269579"
+      },
+      "archive_files": [
+        ".env.gayiclub",
+        "lib/index.js",
+        "package-lock.json",
+        "package.json",
+        "src/index.ts",
+        "tsconfig.json"
+      ],
+      "matches_repo": {
+        "src/index.ts": true,
+        "package.json": true,
+        "package-lock.json": true,
+        "tsconfig.json": true
+      }
+    },
+    {
+      "name": "pollResultsTick",
+      "state": "ACTIVE",
+      "update_time": "2026-09-06T14:50:20.021790413Z",
+      "runtime": "nodejs20",
+      "labels": {
+        "firebase-functions-codebase": "reminders",
+        "firebase-functions-hash": "02aedf30025ff9759a8b789bb43a1919d96a5765",
+        "deployment-tool": "cli-firebase",
+        "deployment-scheduled": "true"
+      },
+      "source": {
+        "bucket": "gcf-v2-sources-692568338842-us-east4",
+        "object": "pollResultsTick/function-source.zip",
+        "generation": "1788706166572889"
+      },
+      "archive_files": [
+        ".env.gayiclub",
+        "lib/index.js",
+        "package-lock.json",
+        "package.json",
+        "src/index.ts",
+        "tsconfig.json"
+      ],
+      "matches_repo": {
+        "src/index.ts": true,
+        "package.json": true,
+        "package-lock.json": true,
+        "tsconfig.json": true
+      }
+    },
+    {
+      "name": "remindersTick",
+      "state": "ACTIVE",
+      "update_time": "2026-09-06T14:50:22.910301291Z",
+      "runtime": "nodejs20",
+      "labels": {
+        "deployment-tool": "cli-firebase",
+        "deployment-scheduled": "true",
+        "firebase-functions-codebase": "reminders",
+        "firebase-functions-hash": "02aedf30025ff9759a8b789bb43a1919d96a5765"
+      },
+      "source": {
+        "bucket": "gcf-v2-sources-692568338842-us-east4",
+        "object": "remindersTick/function-source.zip",
+        "generation": "1788706215270976"
+      },
+      "archive_files": [
+        ".env.gayiclub",
+        "lib/index.js",
+        "package-lock.json",
+        "package.json",
+        "src/index.ts",
+        "tsconfig.json"
+      ],
+      "matches_repo": {
+        "src/index.ts": true,
+        "package.json": true,
+        "package-lock.json": true,
+        "tsconfig.json": true
+      }
+    }
+  ],
+  "scheduler_errors": [
+    "service-account: HTTP 403"
+  ],
+  "scheduler": {
+    "read_with": "application-default",
+    "jobs": [
+      {
+        "name": "firebase-schedule-newsTick-us-east4",
+        "schedule": "0 8 * * *",
+        "timeZone": "America/New_York",
+        "state": "ENABLED",
+        "lastAttemptTime": "2026-11-27T13:00:02.289836Z",
+        "target": "https://us-east4-gayiclub.cloudfunctions.net/newsTick"
+      },
+      {
+        "name": "firebase-schedule-remindersTick-us-east4",
+        "schedule": "every 10 minutes",
+        "timeZone": "America/New_York",
+        "state": "ENABLED",
+        "lastAttemptTime": "2026-11-27T16:10:01.214724Z",
+        "target": "https://reminderstick-hddnvmzulq-uk.a.run.app/"
+      },
+      {
+        "name": "firebase-schedule-meetingPollTick-us-east4",
+        "schedule": "0 9 * * *",
+        "timeZone": "America/New_York",
+        "state": "ENABLED",
+        "lastAttemptTime": "2026-11-27T14:00:03.069148Z",
+        "target": "https://us-east4-gayiclub.cloudfunctions.net/meetingPollTick"
+      },
+      {
+        "name": "firebase-schedule-pollResultsTick-us-east4",
+        "schedule": "every 5 minutes",
+        "timeZone": "America/New_York",
+        "state": "ENABLED",
+        "lastAttemptTime": "2026-11-27T16:08:04.355914Z",
+        "target": "https://us-east4-gayiclub.cloudfunctions.net/pollResultsTick"
+      }
+    ]
+  }
+}

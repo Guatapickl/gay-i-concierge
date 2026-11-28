@@ -1,0 +1,11 @@
+$ python3 -I -B verify_new_capture.py scripts/capture-daily-first-runs.py <scratch> docs/launch/evidence/date-picking-organizer-rollout
+== long-text-with-error: exit 1, verdict fail, failed ['newsTick.no_errors']
+   no_errors detail 4193 characters, complete; run window ['2026-11-28T13:00:02.274417Z', '2026-11-28T13:00:14.443645647Z']; mail rows created during the two runs: 0; RSVP confirmations from a member's own RSVP during them, not counted: 1; rows with no readable creation time: 0
+== all-pass: exit 0, verdict pass, checks 25
+== unfinished-with-until: exit 1, verdict fail, failed ['newsTick.scheduler_http_200', 'meetingPollTick.scheduler_http_200'], window ['2026-11-28T13:00:02.274417Z', '2026-11-28T14:16:08.960724Z']
+== unfinished-no-until: exit 1, window ['2026-11-28T13:00:02.274417Z', None]
+== helper-fails: exit 2, verdict capture_error, error entries 2, first 8344 characters, second 9084 characters and starts with the traceback header line: True; both complete under errors in /Volumes/Projects/BuildArtifacts/gayiclub-build-2-rollout-2026-11-27/tmp/complete-output-checks/run-capture/helper-fails/out/daily-jobs-first-runs.json
+== token-fails: exit 2, verdict capture_error, first error entry 3048 characters, the raised error in full: True; complete under errors in /Volumes/Projects/BuildArtifacts/gayiclub-build-2-rollout-2026-11-27/tmp/complete-output-checks/run-capture/token-fails/out/daily-jobs-first-runs.json
+== unfinished-then-next-run: exit 1, finished None, window ['2026-11-28T13:00:02.274417Z', None], ends before 2026-11-29T13:00:02.301234Z
+ALL CASES PASSED
+exit 0

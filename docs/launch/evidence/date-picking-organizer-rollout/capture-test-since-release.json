@@ -1,0 +1,119 @@
+{
+  "captured_at": "2026-11-27T17:33:43.367024Z",
+  "since": "2026-11-27T16:00:00.000000Z",
+  "until": null,
+  "expect_revision": "gayiclub-web-build-2026-11-27-003",
+  "baseline_state": "/Volumes/Projects/.praxis-worktrees/8cb5ae9a-a45f-4fc7-86db-2b19a59e5960/gay-i-concierge/docs/launch/evidence/date-picking-organizer-rollout/state-report-time.json",
+  "label": "daily-test-a",
+  "reads": 1,
+  "read_retries": [],
+  "jobs": {
+    "newsTick": {
+      "job": "newsTick",
+      "route": "/api/cron/news",
+      "lines": [],
+      "attempts_started_in_window": [],
+      "found": false
+    },
+    "meetingPollTick": {
+      "job": "meetingPollTick",
+      "route": "/api/cron/meeting-polls",
+      "lines": [],
+      "attempts_started_in_window": [],
+      "found": false
+    }
+  },
+  "checks": [
+    {
+      "id": "newsTick.ran",
+      "ok": false,
+      "detail": "no scheduled attempt logged in the window"
+    },
+    {
+      "id": "meetingPollTick.ran",
+      "ok": false,
+      "detail": "no scheduled attempt logged in the window"
+    },
+    {
+      "id": "hosting.all_traffic_on_expected_build",
+      "ok": true,
+      "detail": "traffic: 100% on build-2026-11-27-003 (read 2026-11-27T17:33:44.156802+00:00)"
+    },
+    {
+      "id": "state.no_date_picking",
+      "ok": true,
+      "detail": "date picking cycles 0, options 0, ballots 0, holds 0, stored results 0, bookings 0"
+    },
+    {
+      "id": "state.no_date_picking_mail",
+      "ok": true,
+      "detail": "date picking mail pending 0, for a real cycle 0, to a club account address 0"
+    },
+    {
+      "id": "state.weekend_automation_off",
+      "ok": true,
+      "detail": "enabled false, last written 2026-11-26T14:47:16.804Z (before: 2026-11-26T14:47:16.804Z)"
+    },
+    {
+      "id": "state.december_questionnaire_unchanged",
+      "ok": true,
+      "detail": "awaiting_owner, content hash f6b551cf30aa654327385f4d7008bcc686b09dd4107ad3e1a343204822ab7dfb, last written 2026-11-16T14:00:53.319Z"
+    },
+    {
+      "id": "state.questionnaires_unchanged",
+      "ok": true,
+      "detail": "3 questionnaires; IDs, states and last writes unchanged since the read at 2026-11-27T16:35:52.450Z"
+    },
+    {
+      "id": "state.polls_unchanged",
+      "ok": true,
+      "detail": "3 polls, 0 open; polls and tie decisions unchanged since the read at 2026-11-27T16:35:52.450Z"
+    },
+    {
+      "id": "mail.none_relevant_since",
+      "ok": true,
+      "detail": "0 mail rows created since 2026-11-27T16:00:00.000000Z; poll, poll result or date picking rows among them: 0"
+    },
+    {
+      "id": "mail.none_during_runs",
+      "ok": true,
+      "detail": "mail rows created during the two runs: 0; RSVP confirmations from a member's own RSVP during them, not counted: 0; rows with no readable creation time: 0"
+    }
+  ],
+  "errors": [],
+  "deadline": null,
+  "hosting": {
+    "file": "hosting-daily-test-a.json",
+    "read_at": "2026-11-27T17:33:44.156802+00:00",
+    "splits": [
+      {
+        "build": "build-2026-11-27-003",
+        "percent": 100
+      }
+    ]
+  },
+  "state": {
+    "file": "state-daily-test-a.json",
+    "read_at": "2026-11-27T17:33:45.250Z",
+    "baseline_read_at": "2026-11-27T16:35:52.450Z",
+    "accounts": 12,
+    "queue_total": 62,
+    "queue_pending": 0,
+    "queue_newest_created_at": "2026-11-27T13:57:50.725Z",
+    "december_questionnaire_sha256": "f6b551cf30aa654327385f4d7008bcc686b09dd4107ad3e1a343204822ab7dfb",
+    "december_questionnaire_update_time": "2026-11-16T14:00:53.319Z",
+    "enabled": false
+  },
+  "queue_since": {
+    "file": "queue-since-daily-test-a.json",
+    "total_rows": 62,
+    "rows": 0,
+    "kinds": [],
+    "rows_without_created_at": 0
+  },
+  "verdict": "fail",
+  "failed_checks": [
+    "newsTick.ran",
+    "meetingPollTick.ran"
+  ]
+}

@@ -1,0 +1,123 @@
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+   ▲ Next.js 16.0.10 (webpack)
+
+ ⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+   Creating an optimized production build ...
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+ ✓ Compiled successfully in 7.5s
+   Running TypeScript ...
+   Collecting page data using 15 workers ...
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+ ⚠ Using edge runtime on a page currently disables static generation for that page
+   Generating static pages using 15 workers (0/51) ...
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+   Generating static pages using 15 workers (12/51) 
+   Generating static pages using 15 workers (25/51) 
+   Generating static pages using 15 workers (38/51) 
+ ✓ Generating static pages using 15 workers (51/51) in 639.8ms
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ○ /accessibility
+├ ○ /agenda
+├ ○ /alerts
+├ ○ /alerts/confirm
+├ ○ /alerts/unsubscribe
+├ ○ /alerts/unsubscribe/confirm
+├ ○ /announcements
+├ ƒ /api/agenda/draft
+├ ƒ /api/alerts/confirm
+├ ƒ /api/alerts/subscribe
+├ ƒ /api/alerts/unsubscribe
+├ ƒ /api/alerts/unsubscribe/confirm
+├ ƒ /api/auth/session
+├ ƒ /api/automation/owner-questions
+├ ƒ /api/automation/owner-questions/[id]/events
+├ ƒ /api/chat
+├ ƒ /api/cron/meeting-polls
+├ ƒ /api/cron/news
+├ ƒ /api/cron/poll-results
+├ ƒ /api/cron/reminders
+├ ƒ /api/dates/[month]/results
+├ ƒ /api/dates/organizer
+├ ƒ /api/directory
+├ ƒ /api/events/attendees
+├ ƒ /api/events/remind
+├ ƒ /api/events/rsvp
+├ ƒ /api/invite
+├ ƒ /api/news
+├ ƒ /api/news/[id]
+├ ƒ /api/news/discussion
+├ ƒ /api/news/ingest
+├ ƒ /api/news/refresh
+├ ƒ /api/polls/[id]/ballot
+├ ƒ /api/polls/[id]/book
+├ ƒ /api/polls/[id]/notify
+├ ƒ /api/robot/generate
+├ ƒ /api/robot/stats
+├ ƒ /api/robot/votes
+├ ƒ /api/rsvp
+├ ○ /auth/auth-code-error
+├ ○ /auth/callback
+├ ○ /auth/forgot
+├ ○ /auth/reset
+├ ○ /auth/sign-in
+├ ○ /auth/sign-up
+├ ○ /calendar
+├ ○ /chat
+├ ƒ /community
+├ ƒ /community/[id]
+├ ƒ /dates/[month]
+├ ƒ /dates/[month]/results
+├ ○ /dates/manage
+├ ○ /events
+├ ƒ /events/[id]
+├ ƒ /events/[id]/agenda
+├ ƒ /events/[id]/edit
+├ ○ /events/new
+├ ○ /events/rsvps
+├ ○ /feed
+├ ○ /hub
+├ ○ /icon.svg
+├ ○ /news
+├ ○ /opengraph-image
+├ ○ /privacy-policy
+├ ○ /profile
+├ ○ /resources
+├ ƒ /resources/[id]/edit
+├ ○ /resources/new
+├ ○ /robot
+├ ○ /robots.txt
+├ ○ /sitemap.xml
+├ ○ /terms-of-use
+├ ○ /vote
+├ ƒ /vote/[id]
+└ ○ /vote/new
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
