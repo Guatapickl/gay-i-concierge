@@ -5,69 +5,71 @@ it is: passed, failed or unable to read.
 It replaces the text between the note's two marker pairs,
   <!-- daily-jobs-first-runs:begin --> ... <!-- daily-jobs-first-runs:end -->   (the results)
   <!-- daily-jobs-status:begin --> ... <!-- daily-jobs-status:end -->           (one line in "Not done or not proven")
-copies the capture's files with copy-evidence.py (strict UTF-8, no email address, never overwrites),
-checks the note (strict UTF-8, no em or en dash, no mojibake, no email address) and stages and commits
-only the note and the copied files. With --commit it first refuses, changing nothing, if anything is
-staged or the note has uncommitted changes. Exit 0 on success; 1 on any failure, with nothing committed.
+with the verdict and a table of the two runs; every check and its detail stay in the copied evidence
+files, which the note names. It copies the capture's files with copy-evidence.py (strict UTF-8, no email
+address, never overwrites), checks the note (strict UTF-8, no em or en dash, no mojibake, no email
+address) and stages and commits only the note and the copied files. With --commit it first refuses,
+changing nothing, if another git command holds the worktree's index lock, if anything is staged or if the
+note has uncommitted changes. Text from the capture is written in full. Exit 0 on success; 1 on any
+failure, with nothing committed and the complete error printed.
+
+The run on November 28, 2026 used the version of this file in commit e093a36.
 
 Usage: python3 -I record-daily-first-runs.py --capture-dir <dir> --work <work-folder> --worktree <repo>
          --note <path-in-repo> --evidence <dir-in-repo> --copy-tool <copy-evidence.py> --task-id <id> [--commit]
 """
-import argparse, json, os, re, subprocess, sys, time
-from datetime import datetime, timezone
+import argparse, json, os, re, subprocess, sys
 from pathlib import Path
 
 BEGIN, END = "<!-- daily-jobs-first-runs:begin -->", "<!-- daily-jobs-first-runs:end -->"
 STATUS_BEGIN, STATUS_END = "<!-- daily-jobs-status:begin -->", "<!-- daily-jobs-status:end -->"
-EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")  # a top-level domain has two letters or more
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 MOJIBAKE = ("\u00c3", "\u00e2\u20ac", "\u00c2\u00a0", "\ufffd")  # typical double-encoding marks
 
 
-def clean(text, limit=300, code_span=False):
-    """External text (log messages, errors) made safe for the note: no address, no dash, no colour code, no
-    table pipe or backtick, and, outside a code span, "<" escaped so Markdown cannot read an error such as
-    <urlopen error ...> as a tag (inside a code span Markdown shows text as it is, so it is left alone)."""
+def clean(text, code_span=False):
+    """External text (log messages, errors) made safe for the note, in full: no address, no dash, no colour
+    code, no table pipe or backtick, and, outside a code span, "<" escaped so Markdown cannot read an error
+    such as <urlopen error ...> as a tag (inside a code span Markdown shows text as it is)."""
     text = ANSI.sub("", str(text)).replace("\u2014", "-").replace("\u2013", "-").replace("|", "/").replace("\n", " ")
-    text = EMAIL.sub(lambda m: f"<address at {m.group(1)}>", text)
-    text = (text if len(text) <= limit else text[:limit] + " [cut]").replace("`", "'")
+    text = EMAIL.sub(lambda m: f"<address at {m.group(1)}>", text).replace("`", "'")
     return text if code_span else text.replace("<", "\\<")
 
 
 def hms(value):
-    """'2026-11-28T13:00:02.289836Z' -> '13:00:02'."""
+    """The time of day of an RFC 3339 timestamp, whose fixed layout puts it at characters 11 to 18:
+    '2026-11-28T13:00:02.289836Z' -> '13:00:02'."""
     return str(value)[11:19] if value else "not logged"
 
 
-def seconds(latency):
-    try:
-        return f"{float(str(latency).rstrip('s')):.1f} s"
-    except ValueError:
-        return clean(latency)
+def day(value):
+    """The date of an RFC 3339 timestamp, its first ten characters (YYYY-MM-DD)."""
+    return str(value)[:10]
 
 
 def job_row(j):
     if not j.get("found"):
         return f"| not logged | `{j['job']}` | no scheduled attempt in the window | | | | |"
     fn = ", ".join(f"HTTP {r['status']}" for r in j.get("function_requests", [])) or "not logged"
-    site = "; ".join(f"{r['method']} `{r['path']}`, {r['status']} in {seconds(r['latency'])}" for r in j.get("site_requests", [])) or "not logged"
+    site = "; ".join(f"{r['method']} `{r['path']}`, {r['status']} in {clean(r['latency'])}" for r in j.get("site_requests", [])) or "not logged"
     served = ", ".join(f"`{str(r['revision']).removeprefix('gayiclub-web-')}`" for r in j.get("site_requests", [])) or "not logged"
     done = [c for c in j.get("function_completed", []) if c.get("path") == j["route"]]
     result = done[0]["result"] if done else None
     if j["job"] == "newsTick" and isinstance(result, dict):
         sources = result.get("sources", [])
-        answer = "answered ok" if result.get("ok") is True else f"ok was {clean(json.dumps(result.get('ok')), 40)}"
+        answer = "answered ok" if result.get("ok") is True else f"ok was {clean(json.dumps(result.get('ok')))}"
         logged = (f"\"Automation completed\" at {hms(done[0]['timestamp'])}: {answer}, news items inserted "
                   f"{result.get('inserted')}, updated {result.get('updated')}, skipped {result.get('skipped')}, "
                   f"{sum(1 for s in sources if s.get('ok'))} of {len(sources)} sources read")
     elif isinstance(result, dict):
-        logged = f"\"Automation completed\" at {hms(done[0]['timestamp'])}: `{clean(json.dumps(result, sort_keys=True), 120, code_span=True)}`"
+        logged = f"\"Automation completed\" at {hms(done[0]['timestamp'])}: `{clean(json.dumps(result, sort_keys=True), code_span=True)}`"
     else:
         logged = "no \"Automation completed\" line"
     problems = len(j.get("function_warnings_or_worse", [])) + len(j.get("site_errors", []))
     if problems:
         logged += f"; {problems} warning or error entries (see `job-logs-daily-first-runs.log`)"
-    return (f"| {str(j.get('scheduled_time'))[:10]} {hms(j.get('scheduled_time'))} | `{j['job']}` | HTTP {j.get('scheduler_http_status')}, "
+    return (f"| {day(j.get('scheduled_time'))} {hms(j.get('scheduled_time'))} | `{j['job']}` | HTTP {j.get('scheduler_http_status')}, "
             f"finished {hms(j.get('attempt_finished'))} | {fn} | {site} | {served} | {logged} |")
 
 
@@ -82,30 +84,31 @@ def render(cap):
         files.append(cap["state"]["file"])
     if cap.get("queue_since"):
         files.append(cap["queue_since"]["file"])
-    head = f"Captured at {hms(cap.get('captured_at'))} UTC on {str(cap.get('captured_at'))[:10]} by the background capture, from Cloud Logging and read-only data reads ({', '.join(f'`{f}`' for f in files)})."
+    head = (f"Captured at {hms(cap.get('captured_at'))} UTC on {day(cap.get('captured_at'))} by the background capture, from Cloud Logging "
+            f"and read-only data reads ({', '.join(f'`{f}`' for f in files)}).")
+    where = ("Each check and its result are listed in `daily-jobs-first-runs.json` (under `checks`) and at the end of "
+             "`job-logs-daily-first-runs.log`, after the log lines they were read from.")
     if cap["verdict"] == "pass":
-        verdict = (f"**Both daily jobs ran on build 2, answered without error and started nothing.** All {len(checks)} checks passed.")
+        verdict = f"**Both daily jobs ran on build 2, answered without error and started nothing.** All {len(checks)} checks passed. {where}"
         status = (f"**The two daily jobs' first runs on build 2 are recorded**: `newsTick` at {hms(jobs.get('newsTick', {}).get('scheduled_time'))} and "
                   f"`meetingPollTick` at {hms(jobs.get('meetingPollTick', {}).get('scheduled_time'))} UTC on "
-                  f"{str(jobs.get('newsTick', {}).get('scheduled_time'))[:10]}, both answered 200 and started nothing (\"Scheduled jobs after the release\").")
+                  f"{day(jobs.get('newsTick', {}).get('scheduled_time'))}, both answered 200 and started nothing (\"Scheduled jobs after the release\").")
     elif cap["verdict"] == "fail":
         verdict = (f"**Not every check passed: {passed} of {len(checks)}.** Failed: {', '.join(f'`{c}`' for c in cap.get('failed_checks', []))}. "
-                   "This needs a look; the capture itself changed nothing on the live project.")
+                   f"This needs a look; the capture itself changed nothing on the live project. {where}")
         status = (f"**The two daily jobs' first runs on build 2 did not pass every check** ({', '.join(f'`{c}`' for c in cap.get('failed_checks', []))}); "
                   "see \"Scheduled jobs after the release\".")
     else:
-        verdict = (f"**The capture could not finish reading**: {clean('; '.join(cap.get('errors', [])[:1]))}. Nothing about the daily jobs' first runs "
-                   "on build 2 is proven by it; repeat it by hand with the command in \"Evidence and how to repeat the checks\".")
+        errors = cap.get("errors", [])
+        verdict = (f"**The capture could not finish reading**: {clean(errors[0]) if errors else 'no error text was recorded'}. "
+                   f"(This is the first of {len(errors)} error entries; all of them, with the complete traceback, are under `errors` in "
+                   "`daily-jobs-first-runs.json`.) Nothing about the daily jobs' first runs on build 2 is proven by it; repeat it by hand "
+                   "with the command in \"Evidence and how to repeat the checks\".")
         status = "**The two daily jobs' first runs on build 2 are not proven**: the background capture could not finish reading (\"Scheduled jobs after the release\")."
-    lines = [head, "", verdict, ""]
+    lines = [head, "", verdict]
     if jobs:
-        lines += ["| UTC | Job | Cloud Scheduler | Function | Site | Served by | Logged |", "| --- | --- | --- | --- | --- | --- | --- |"]
+        lines += ["", "| UTC | Job | Cloud Scheduler | Function | Site | Served by | Logged |", "| --- | --- | --- | --- | --- | --- | --- |"]
         lines += [job_row(j) for j in jobs.values()]
-        lines.append("")
-    if checks:
-        lines.append("Checks:")
-        lines.append("")
-        lines += [f"- {'passed' if c['ok'] else '**FAILED**'}: `{c['id']}`: {clean(c['detail'], 400)}" for c in checks]
     return "\n".join(lines), status
 
 
@@ -117,9 +120,9 @@ def replace_between(text, begin, end, body):
 
 
 def git(worktree, *args, check=True):
-    p = subprocess.run(["git", "-C", str(worktree), *args], capture_output=True, text=True, timeout=120)
+    p = subprocess.run(["git", "-C", str(worktree), *args], capture_output=True, text=True)
     if check and p.returncode != 0:
-        raise RuntimeError(f"git {' '.join(args)} exited {p.returncode}: {clean(p.stderr or p.stdout, 600)}")
+        raise RuntimeError(f"git {' '.join(args)} exited {p.returncode}; stderr: {clean(p.stderr)}; stdout: {clean(p.stdout)}")
     return p.stdout
 
 
@@ -132,9 +135,8 @@ def main():
     capture_dir, work, worktree = Path(a.capture_dir), Path(a.work), Path(a.worktree)
     note, evidence = worktree / a.note, worktree / a.evidence
     cap = json.loads((capture_dir / "daily-jobs-first-runs.json").read_text(encoding="utf-8"))
-    label = cap.get("label", "after-daily-jobs")
 
-    # 1. The files to copy: (source relative to the work folder, name in the evidence folder).
+    # 1. The files to copy: (source, name in the evidence folder).
     copies = [(capture_dir / "daily-jobs-first-runs.json", "daily-jobs-first-runs.json"),
               (capture_dir / "job-logs-daily-first-runs.log", "job-logs-daily-first-runs.log")]
     if cap.get("hosting"):
@@ -151,10 +153,8 @@ def main():
     if a.commit:  # refuse now, before anything is copied or written, if the commit could not be exactly ours
         lock = Path(git(worktree, "rev-parse", "--git-path", "index.lock").strip())
         lock = lock if lock.is_absolute() else worktree / lock
-        for _ in range(60):  # wait up to two minutes for another git command in this worktree to finish
-            if not lock.exists():
-                break
-            time.sleep(2)
+        if lock.exists():
+            raise RuntimeError(f"another git command holds {lock}; nothing was changed")
         if git(worktree, "diff", "--cached", "--name-only").strip():
             raise RuntimeError("something else is already staged in the worktree; nothing was changed")
         if git(worktree, "status", "--porcelain", "--", a.note).strip():
@@ -176,10 +176,10 @@ def main():
 
     # 3. Copy the evidence (strict UTF-8, no address, no overwrite), then write the note.
     specs = [f"{os.path.relpath(src, work)}={dest}" for src, dest in copies]
-    p = subprocess.run([sys.executable, "-I", a.copy_tool, str(work), str(evidence), *specs], capture_output=True, text=True, timeout=120)
+    p = subprocess.run([sys.executable, "-I", a.copy_tool, str(work), str(evidence), *specs], capture_output=True, text=True)
     print(p.stdout.strip())
     if p.returncode != 0:
-        raise RuntimeError(f"copy-evidence.py exited {p.returncode}: {clean(p.stdout + p.stderr, 600)}")
+        raise RuntimeError(f"copy-evidence.py exited {p.returncode}; stdout: {clean(p.stdout)}; stderr: {clean(p.stderr)}")
     for _, dest in copies:
         (evidence / dest).read_bytes().decode("utf-8")  # strict
     note.write_bytes(new.encode("utf-8"))
@@ -211,5 +211,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        print(f"record failed: {type(exc).__name__}: {clean(exc, 800)}")
+        print(f"record failed: {type(exc).__name__}: {clean(exc)}")
         sys.exit(1)

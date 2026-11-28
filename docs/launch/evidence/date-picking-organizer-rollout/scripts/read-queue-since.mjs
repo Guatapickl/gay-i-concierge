@@ -1,6 +1,8 @@
 // Read-only: list the mail queue rows (email_reminders) created at or after a time, for the build 2
 // rollout's check of the daily jobs (Nexus task 8cb5ae9a). Recipients are recorded by domain only.
-// Rows whose created_at cannot be read are counted by ID prefix, because their creation time is unknown.
+// Rows whose created_at cannot be read are listed by their full document ID, because their creation time
+// is unknown. Document IDs are recorded in full: the queue's IDs are hashes, generated IDs or test-batch
+// labels and hold no address, and copy-evidence.py refuses any file that contains one.
 // Writes nothing to the database.
 // Usage: node read-queue-since.mjs <since-iso> <out.json>
 import { createRequire } from 'node:module';
@@ -26,9 +28,9 @@ const rows = [], undated = [];
 for (const d of snap.docs) {
   const x = d.data();
   const created = toIso(x.created_at);
-  if (!created) { undated.push(d.id.slice(0, 12)); continue; }
+  if (!created) { undated.push(d.id); continue; }
   if (Date.parse(created) < sinceMs) continue;
-  rows.push({ id: d.id.slice(0, 12), kind: x.kind ?? null, status: x.status ?? null, created_at: created,
+  rows.push({ id: d.id, kind: x.kind ?? null, status: x.status ?? null, created_at: created,
     send_at: toIso(x.send_at), sent_at: toIso(x.sent_at), poll_id: x.poll_id ?? null, recipient: domain(x.recipient_email) });
 }
 rows.sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));

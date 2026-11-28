@@ -1,0 +1,11 @@
+Read-only recheck of the corrected capture over the same window as the November 28 background capture.
+Run at 2026-11-28T15:22Z from /Volumes/Projects/BuildArtifacts/gayiclub-build-2-rollout-2026-11-27/tmp/recheck-final,
+which held copies of scripts/read-hosting.py and scripts/inspect.mjs, with PATH set to the registered config's path_env:
+
+/opt/homebrew/bin/python3 -I -B docs/launch/evidence/date-picking-organizer-rollout/scripts/capture-daily-first-runs.py \
+  --since 2026-11-27T16:00:00Z --until 2026-11-28T14:16:08.960724Z \
+  --out-dir <recheck>/out --work <recheck> \
+  --baseline-state docs/launch/evidence/date-picking-organizer-rollout/state-report-time.json \
+  --expect-revision gayiclub-web-build-2026-11-27-003 --label recheck-revised-scripts
+
+Exit status 0; nothing on stderr. --until is the November 28 capture's own captured_at.

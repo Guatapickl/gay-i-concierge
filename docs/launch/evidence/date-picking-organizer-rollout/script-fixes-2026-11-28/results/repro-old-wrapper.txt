@@ -1,0 +1,48 @@
+$ python3 -I -B repro_old_wrapper.py <old-wrapper.py from e093a36> <scratch>
+== long-output-ok-answer: exit 3, bridge calls 1
+   'CAPTURE-FIRST-LINE' in child.log: False
+   'capture line 001' in child.log: False
+   'CAPTURE-LAST-LINE' in child.log: True
+   'RECORD-START-MARKER' in child.log: False
+   'RECORD-END-OF-STDOUT' in child.log: False
+   'RECORD-ERROR-START' in child.log: False
+   'RECORD-ERROR-END' in child.log: True
+   'Traceback (most recent call last)' in child.log: False
+   summary: 1800 characters, sent to the bridge: 1800 characters, keeps its 'Details:' pointer: False
+   stdout: bridge body start shown True, bridge body end shown False, the shortening announced: False
+== long-output-refused: exit 3, bridge calls 1
+   'CAPTURE-FIRST-LINE' in child.log: False
+   'capture line 001' in child.log: False
+   'CAPTURE-LAST-LINE' in child.log: True
+   'RECORD-START-MARKER' in child.log: False
+   'RECORD-END-OF-STDOUT' in child.log: False
+   'RECORD-ERROR-START' in child.log: False
+   'RECORD-ERROR-END' in child.log: True
+   'Traceback (most recent call last)' in child.log: False
+   summary: 1800 characters, sent to the bridge: 1800 characters, keeps its 'Details:' pointer: False
+   stdout: bridge body start shown True, bridge body end shown False, the shortening announced: False
+== wrapper-error: exit 4, bridge calls 1
+   'CAPTURE-FIRST-LINE' in child.log: False
+   'capture line 001' in child.log: False
+   'CAPTURE-LAST-LINE' in child.log: False
+   'RECORD-START-MARKER' in child.log: False
+   'RECORD-END-OF-STDOUT' in child.log: False
+   'RECORD-ERROR-START' in child.log: False
+   'RECORD-ERROR-END' in child.log: False
+   'Traceback (most recent call last)' in child.log: False
+   result['wrapper_error']: 2000 characters, starts with the Traceback header: False; the value as this wrapper stored it is in /Volumes/Projects/BuildArtifacts/gayiclub-build-2-rollout-2026-11-27/tmp/complete-output-checks/run-repro/wrapper-error/result.json
+   summary: 325 characters, sent to the bridge: 325 characters, keeps its 'Details:' pointer: True
+   stdout: bridge body start shown True, bridge body end shown False, the shortening announced: False
+== bookkeeping-error: exit 3, bridge calls 1
+   'CAPTURE-FIRST-LINE' in child.log: False
+   'capture line 001' in child.log: False
+   'CAPTURE-LAST-LINE' in child.log: True
+   'RECORD-START-MARKER' in child.log: False
+   'RECORD-END-OF-STDOUT' in child.log: False
+   'RECORD-ERROR-START' in child.log: False
+   'RECORD-ERROR-END' in child.log: True
+   'Traceback (most recent call last)' in child.log: False
+   result['bookkeeping_error']: 1500 characters, starts with the Traceback header: False; the value as this wrapper stored it is in /Volumes/Projects/BuildArtifacts/gayiclub-build-2-rollout-2026-11-27/tmp/complete-output-checks/run-repro/bookkeeping-error/result.json
+   summary: 1800 characters, sent to the bridge: 1800 characters, keeps its 'Details:' pointer: False
+   stdout: bridge body start shown True, bridge body end shown False, the shortening announced: False
+exit 0
