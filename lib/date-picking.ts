@@ -14,12 +14,13 @@ import type { Auth } from 'firebase-admin/auth';
 import type { Firestore } from 'firebase-admin/firestore';
 import { adminPayloadOf, adminRowOf } from './firebase/adminDb';
 import { datePickingInviteEmail, datePickingReminderEmail } from './emailTemplates';
+import { currentCalendarOptions } from './date-picking-deadline';
 import { listAccountEmails } from './meetingReminders';
 import { PollActionError } from './poll-ballots';
 import { isPollOpen, newYorkDate } from './poll-scheduling';
-import { dateLabel, followingMonth, pollDateTimestamp } from './meeting-workflow-dates';
+import { dateLabel, pollDateTimestamp } from './meeting-workflow-dates';
 import {
-  DATE_PICKING_KIND, ROOM_BOOKING_LEAD_DAYS, closesAtFor, datePickingOptionId, datePickingPollId,
+  DATE_PICKING_KIND, ROOM_BOOKING_LEAD_DAYS, isScheduledMeeting, resolveDatePickingDeadline, scheduledMeetings, type ScheduledMeeting, datePickingOptionId, datePickingPollId,
   isMonth, monthLabel, offeredDays, reminderDueAt,
 } from './date-picking-days';
 import type { MeetingPoll, MeetingPollBallot, MeetingPollOption } from '@/types/supabase';
@@ -52,28 +53,12 @@ export type OpenDatePickingArgs = {
   respectHold?: boolean;
   /** Prepare real, unsendable queue rows when opening on a site still running the preceding sender. */
   stagedAudience?: DatePickingInviteRecipient[];
-  expectedCutoff?: string;
 };
 
-export type ScheduledMeeting = { id: string; event_datetime: string };
-
-/** One monthly vote. If several meetings share a month, use its latest meeting day. */
-export function scheduledMeetings(events: ScheduledMeeting[]): Map<string, ScheduledMeeting> {
-  const meetings = new Map<string, ScheduledMeeting>();
-  for (const event of events) {
-    if (!Number.isFinite(Date.parse(event.event_datetime))) continue;
-    const month = followingMonth(newYorkDate(event.event_datetime));
-    const previous = meetings.get(month);
-    if (!previous || Date.parse(event.event_datetime) > Date.parse(previous.event_datetime)
-      || (Date.parse(event.event_datetime) === Date.parse(previous.event_datetime) && event.id < previous.id)) {
-      meetings.set(month, event);
-    }
-  }
-  return meetings;
-}
+export { scheduledMeetings, type ScheduledMeeting } from './date-picking-days';
 
 /** Create or reconcile the calendar atomically with the source meeting and organizer hold. */
-export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs): Promise<{ pollId: string; created: boolean; held: boolean; days: string[]; closesAt: string }> {
+export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs): Promise<{ pollId: string; created: boolean; held: boolean; days: string[]; closesAt: string | null }> {
   if (!isMonth(args.month)) throw new PollActionError('Choose a month as YYYY-MM.');
   if (!Number.isFinite(args.openedAt.getTime())) throw new PollActionError('Invalid opening time.');
   const pollId = datePickingPollId(args.month);
@@ -85,31 +70,46 @@ export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs):
     const [existing, events, hold] = await Promise.all([
       tx.get(pollRef), tx.get(db.collection('events')), args.respectHold ? tx.get(holdRef) : null,
     ]);
-    const poll = existing.exists ? adminRowOf<MeetingPoll & { source_event_id?: string }>(existing) : null;
-    if (poll && (poll.kind !== DATE_PICKING_KIND || !poll.closes_at)) throw new PollActionError('This cycle has an unexpected format.', 409);
-    const meetings = events.docs.map(d => adminRowOf<ScheduledMeeting>(d));
-    const source = scheduledMeetings(meetings).get(args.month);
-    if (poll?.closes_at && (!isPollOpen(poll, args.openedAt.getTime()) || !source)) {
+    const poll = existing.exists ? adminRowOf<MeetingPoll>(existing) : null;
+    if (poll && poll.kind !== DATE_PICKING_KIND) throw new PollActionError('This cycle has an unexpected format.', 409);
+    if (poll && (poll.status !== 'open' || existing.data()?.results_queued_at)) {
       return { pollId, created: false, held: false, days: offeredDays(args.month, poll.closes_at), closesAt: poll.closes_at };
     }
-    if (!source) throw new PollActionError('Schedule the preceding meeting first.', 409);
-    if (args.sourceEventId && source.id !== args.sourceEventId) throw new PollActionError('The meeting changed. Refresh the schedule.', 409);
-    const closesAt = closesAtFor(source.event_datetime);
-    if (args.expectedCutoff && args.expectedCutoff !== closesAt) throw new PollActionError('The meeting date has changed.', 409);
+    const meetings = events.docs.map(d => adminRowOf<ScheduledMeeting>(d));
+    const selected = scheduledMeetings(meetings).get(args.month);
+    if (!poll && args.sourceEventId && selected?.id !== args.sourceEventId) throw new PollActionError('The meeting changed. Refresh the schedule.', 409);
+    // An opening meeting stays distinct from the deadline meeting, even after
+    // a reschedule or removal. Older records may lack an explicit anchor.
+    const sourceId = poll && 'source_event_id' in poll ? poll.source_event_id ?? null : selected?.id ?? null;
+    const { closesAt, eventId } = resolveDatePickingDeadline(meetings, args.month, sourceId, poll ? poll.opened_at : opened);
     const days = offeredDays(args.month, closesAt);
     const result = { pollId, days, closesAt, created: !poll, held: false };
     if (poll) {
-      if (poll.closes_at === closesAt && poll.source_event_id === source.id) return result;
+      if (poll.closes_at === closesAt && poll.source_event_id === sourceId && poll.deadline_event_id === eventId) return result;
       // A reschedule or an open Build 2 cycle. Keep every saved ballot, invitation
       // marker and result identity. Only the eligible options and deadline change.
-      const oldOptions = await tx.get(options.where('poll_id', '==', pollId));
+      const [oldOptions, mail] = await Promise.all([
+        tx.get(options.where('poll_id', '==', pollId)),
+        tx.get(db.collection('email_reminders').where('poll_id', '==', pollId)),
+      ]);
+      for (const row of mail.docs) {
+        const { status, kind } = row.data();
+        if (status !== 'pending' && status !== 'awaiting_club_sender') continue;
+        const cycle = { id: pollId, target_month: args.month, closes_at: closesAt };
+        const message = kind === DATE_PICKING_INVITE_KIND ? datePickingInviteEmail(cycle)
+          : kind === DATE_PICKING_REMINDER_KIND ? datePickingReminderEmail(cycle) : null;
+        if (message) tx.update(row.ref, { subject: message.subject, body_html: message.html, body_text: message.text });
+      }
       const wanted = new Set(days.map(date => datePickingOptionId(pollId, date)));
       for (const option of oldOptions.docs) if (!wanted.has(option.id)) tx.delete(option.ref);
-      tx.update(pollRef, adminPayloadOf({ closes_at: closesAt, source_event_id: source.id, updated_at: opened,
+      tx.update(pollRef, adminPayloadOf({ closes_at: closesAt, source_event_id: sourceId, deadline_event_id: eventId, updated_at: opened,
         ballot_revision: Number(existing.data()?.ballot_revision || 0) + 1 }));
     } else {
-      if (Date.parse(closesAt) <= args.openedAt.getTime()) throw new PollActionError('Voting has closed for this meeting.', 409);
-      if (meetings.some(m => Number.isFinite(Date.parse(m.event_datetime)) && newYorkDate(m.event_datetime).startsWith(args.month))) {
+      // A newly opened month needs at least one day that could still satisfy D4,
+      // even if voting were to end today. This never sets or expires a deadline.
+      if (!offeredDays(args.month, opened).length) throw new PollActionError('This month has no remaining days with enough room notice.', 409);
+      if (closesAt && Date.parse(closesAt) <= args.openedAt.getTime()) throw new PollActionError('Voting has closed for this meeting.', 409);
+      if (meetings.some(m => isScheduledMeeting(m) && newYorkDate(m.event_datetime).startsWith(args.month))) {
         throw new PollActionError('A meeting is already booked for this month.', 409);
       }
       if (hold?.data()?.held === true) return { ...result, created: false, held: true };
@@ -117,7 +117,7 @@ export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs):
       // markers and cannot send a second invitation or an early reminder.
       const batch = args.stagedAudience;
       const reminderAt = reminderDueAt(opened);
-      const stageReminder = Date.parse(reminderAt) < Date.parse(closesAt);
+      const stageReminder = !closesAt || Date.parse(reminderAt) < Date.parse(closesAt);
       if (batch) {
         const cycle = { id: pollId, target_month: args.month, closes_at: closesAt };
         const messages = [{ kind: DATE_PICKING_INVITE_KIND, sendAt: opened, mail: datePickingInviteEmail(cycle) }];
@@ -140,7 +140,7 @@ export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs):
         description: 'Every day starts as available. Mark the days you prefer and the days you cannot make, then save.',
         status: 'open', event_id: null, date_only: true, target_month: args.month, auto_schedule: false,
         lead_days: ROOM_BOOKING_LEAD_DAYS, ballot_revision: 0, opened_at: opened, closes_at: closesAt,
-        created_by: args.createdBy, started_by: args.startedBy ?? null, source_event_id: source.id,
+        created_by: args.createdBy, started_by: args.startedBy ?? null, source_event_id: sourceId, deadline_event_id: eventId,
         created_at: opened, updated_at: opened,
       }));
     }
@@ -194,16 +194,20 @@ export type DatePickingAnswers = {
  * can still vote, so they stay on the roster. No email address is returned.
  */
 export async function readDatePickingAnswers(db: Firestore, auth: Auth, pollId: string, now = new Date()): Promise<DatePickingAnswers> {
-  const [pollSnap, optionsSnap, ballotsSnap, accounts] = await Promise.all([
+  const [pollSnap, optionsSnap, ballotsSnap, accounts, events] = await Promise.all([
     db.collection('meeting_polls').doc(pollId).get(),
     db.collection('meeting_poll_options').where('poll_id', '==', pollId).get(),
     db.collection('meeting_poll_ballots').where('poll_id', '==', pollId).get(),
-    listAccountEmails(auth),
+    listAccountEmails(auth), db.collection('events').get(),
   ]);
   if (!pollSnap.exists) throw new PollActionError('Date picking not found.', 404);
   const poll = adminRowOf<MeetingPoll>(pollSnap);
   if (poll.kind !== DATE_PICKING_KIND || !poll.target_month) throw new PollActionError('This poll is not a date picking calendar.', 409);
-  const options = optionsSnap.docs.map(d => adminRowOf<MeetingPollOption>(d)).sort((a, b) => a.sort_order - b.sort_order);
+  const closesAt = poll.status === 'open'
+    ? resolveDatePickingDeadline(events.docs.map(d => adminRowOf<ScheduledMeeting>(d)), poll.target_month, poll.source_event_id, poll.opened_at).closesAt
+    : poll.closes_at;
+  const options = currentCalendarOptions(poll, closesAt, optionsSnap.docs.map(d => adminRowOf<MeetingPollOption>(d)))
+    .sort((a, b) => a.sort_order - b.sort_order);
   const dateOf = new Map(options.map(o => [o.id, newYorkDate(o.option_datetime)]));
   const dates = (ids: unknown) => (Array.isArray(ids) ? ids : []).map(id => dateOf.get(id)).filter((d): d is string => !!d).sort();
 
@@ -226,7 +230,7 @@ export async function readDatePickingAnswers(db: Firestore, auth: Auth, pollId: 
     const unavailable = saved.filter(m => m.unavailableDates.includes(date)).length;
     return { date, optionId: option.id, preferred: saved.filter(m => m.preferredDates.includes(date)).length, unavailable, available: saved.length - unavailable };
   });
-  return { pollId, month: poll.target_month, closesAt: poll.closes_at, open: isPollOpen(poll, now.getTime()), answered: saved.length, noAnswer: members.length - saved.length, members, days };
+  return { pollId, month: poll.target_month, closesAt, open: isPollOpen({ ...poll, closes_at: closesAt }, now.getTime()), answered: saved.length, noAnswer: members.length - saved.length, members, days };
 }
 
 export type DatePickingInviteRecipient = { email: string; user_id: string | null };

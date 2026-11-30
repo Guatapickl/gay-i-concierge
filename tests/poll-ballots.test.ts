@@ -14,14 +14,15 @@ function memoryDb(initial: Record<string, Row>) {
   const snapshot = (path: string) => ({ id: path.split('/').at(-1), exists: rows.has(path), data: () => rows.get(path) });
   const db = {
     collection: (name: string) => ({
+      path: name,
       doc: (id: string) => ({ path: `${name}/${id}` }),
       where: (field: string, _operator: string, value: unknown) => ({ path: name, filter: [field, value] }),
     }),
     runTransaction: async (callback: (transaction: unknown) => Promise<unknown>) => {
       const writes: Array<{ target: Target; row: Row; merge: boolean }> = [];
       const tx = {
-        get: async (target: Target) => target.filter ? {
-          docs: [...rows.entries()].filter(([path, row]) => path.startsWith(`${target.path}/`) && row[target.filter![0]] === target.filter![1]).map(([path]) => snapshot(path)),
+        get: async (target: Target) => !target.path.includes('/') ? {
+          docs: [...rows.entries()].filter(([path, row]) => path.startsWith(`${target.path}/`) && (!target.filter || row[target.filter[0]] === target.filter[1])).map(([path]) => snapshot(path)),
         } : snapshot(target.path),
         set: (target: Target, row: Row) => writes.push({ target, row, merge: false }),
         update: (target: Target, row: Row) => writes.push({ target, row, merge: true }),
@@ -45,7 +46,9 @@ const prior = {
 let store: ReturnType<typeof memoryDb>;
 beforeEach(() => {
   store = memoryDb({
-    'meeting_polls/p': { kind: 'date_picking', status: 'open', closes_at: Timestamp.fromDate(new Date('2026-09-11T22:00:00Z')), ballot_revision: 4 },
+    'events/opening': { event_datetime: '2026-09-01T18:00:00Z' },
+    'events/next': { event_datetime: '2026-09-11T18:00:00Z' },
+    'meeting_polls/p': { target_month: '2026-10', source_event_id: 'opening', kind: 'date_picking', status: 'open', closes_at: Timestamp.fromDate(new Date('2026-09-12T04:00:00.000Z')), ballot_revision: 4 },
     'meeting_poll_options/a': { poll_id: 'p' }, 'meeting_poll_options/b': { poll_id: 'p' },
     'meeting_poll_options/other': { poll_id: 'other-poll' },
     [ballotPath]: prior,
@@ -87,7 +90,7 @@ describe('atomic ballot replacement', () => {
     expect(store.committedWrites()).toBe(0);
   });
   it('rejects the exact deadline and preserves the prior response', async () => {
-    await expect(savePollBallot('p', 'member', { preferredOptionIds: [], unavailableOptionIds: ['a', 'b'] }, new Date('2026-09-11T22:00:00Z'))).rejects.toMatchObject({ status: 409 });
+    await expect(savePollBallot('p', 'member', { preferredOptionIds: [], unavailableOptionIds: ['a', 'b'] }, new Date('2026-09-12T04:00:00.000Z'))).rejects.toMatchObject({ status: 409 });
     expect(store.rows.get(ballotPath)).toEqual(prior);
     expect(store.rows.get('meeting_polls/p')?.ballot_revision).toBe(4);
     expect(store.committedWrites()).toBe(0);

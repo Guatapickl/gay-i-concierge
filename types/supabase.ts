@@ -204,6 +204,8 @@ export type MeetingPoll = {
   kind?: 'date_picking';
   /** `YYYY-MM`, the month a date picking cycle or an automated poll is choosing a day in. */
   target_month?: string;
+  source_event_id?: string | null;
+  deadline_event_id?: string | null;
   auto_schedule?: boolean;
   result_status?: string;
   tie_option_ids?: string[];

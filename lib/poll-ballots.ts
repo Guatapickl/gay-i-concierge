@@ -2,8 +2,9 @@ import { createHash } from 'node:crypto';
 import { adminDb } from './firebase/admin';
 import { adminPayloadOf, adminRowOf } from './firebase/adminDb';
 import { isPollOpen } from './poll-scheduling';
+import { currentCalendarOptions, readDatePickingDeadline } from './date-picking-deadline';
 import { DATE_PICKING_KIND } from './date-picking-days';
-import type { MeetingPoll } from '@/types/supabase';
+import type { MeetingPoll, MeetingPollOption } from '@/types/supabase';
 
 export class PollActionError extends Error {
   constructor(message: string, public status = 400) { super(message); }
@@ -43,8 +44,11 @@ export async function savePollBallot(pollId: string, userId: string, input: unkn
     if (!pollSnap.exists) throw new PollActionError('Poll not found.', 404);
     const poll = adminRowOf<MeetingPoll>(pollSnap);
     if (poll.kind !== DATE_PICKING_KIND) throw new PollActionError('Ranked date polls are archived.', 410);
-    if (!isPollOpen(poll, now.getTime())) throw new PollActionError('Voting has closed. Your previous response has been kept.', 409);
-    const optionIds = options.docs.map(d => d.id);
+    if (!poll.target_month) throw new PollActionError('Missing calendar month.', 409);
+    const deadline = await readDatePickingDeadline(tx, db, poll.target_month, poll.source_event_id, poll.opened_at);
+    if (!isPollOpen({ ...poll, closes_at: deadline.closesAt }, now.getTime())) throw new PollActionError('Voting has closed. Your previous response has been kept.', 409);
+    const stored = options.docs.map(doc => adminRowOf<MeetingPollOption>(doc));
+    const optionIds = currentCalendarOptions(poll, deadline.closesAt, stored).map(option => option.id);
     const ballot = validateDateBallot(optionIds, input);
     tx.set(ballotRef, adminPayloadOf({
       poll_id: pollId,

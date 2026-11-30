@@ -18,11 +18,10 @@ import { pollEventId } from '@/lib/poll-outcomes';
 import { adminToIso } from '@/lib/firebase/adminDb';
 
 /*
- * A test meeting on Sunday 13 December 2026 at 6:30 pm New York (23:30 UTC).
- * The January vote opens when this meeting is scheduled. Midnight ending
- * its New York meeting day is 05:00 UTC on December 14.
+ * Two separate fixture meetings: scheduling the first opens the vote; the
+ * second meeting on December 13 supplies the exclusive New York cutoff.
  */
-const MEETING = { id: 'test-meeting', event_datetime: '2026-12-13T23:30:00.000Z', title: 'Gay I Club Meeting', location: 'Test room' };
+const MEETING = { id: 'test-meeting', event_datetime: '2026-12-01T23:30:00.000Z', title: 'Gay I Club Meeting', location: 'Test room' };
 const MONTH = '2027-01';
 const POLL = 'date-picking-2027-01';
 const beforeFirstTick = new Date('2026-11-30T13:55:00Z');
@@ -55,6 +54,7 @@ async function save(uid: string, preferred: number[], unavailable: number[], at 
 beforeEach(() => {
   memory = new MemoryFirestore({
     [`events/${MEETING.id}`]: { ...MEETING },
+    'events/next-meeting': { event_datetime: '2026-12-13T23:30:00Z' },
     'meeting_automation_config/default': { enabled: false, ownerUid: ORGANIZER, defaultMeetingTime: '18:30', defaultMeetingLocation: 'Test room' },
     // Dee unsubscribed from club email.
     'alerts_subscribers/dee': { email: 'dee@example.test', email_opt_in: false },
@@ -79,8 +79,8 @@ describe('the automatic start (D1)', () => {
     expect(memory.paths('email_reminders')).toEqual([]);
   });
 
-  it('refuses manual starts without a preceding meeting or at and after its cutoff', async () => {
-    await expect(sendDatePickingNow(db, auth, '2027-02', ORGANIZER, firstTick)).rejects.toMatchObject({ status: 409 });
+  it('refuses to create a cycle at or after the actual next meeting cutoff', async () => {
+
     for (const at of ['2026-12-14T05:00:00Z', '2026-12-14T05:00:00.001Z']) {
       await expect(sendDatePickingNow(db, auth, MONTH, ORGANIZER, new Date(at))).rejects.toMatchObject({ status: 409 });
     }
@@ -93,7 +93,8 @@ describe('the automatic start (D1)', () => {
     ['2027-03-14T22:30:00Z', '2027-04', '2027-03-15T04:00:00.000Z'],
     ['2027-11-07T23:30:00Z', '2027-12', '2027-11-08T05:00:00.000Z'],
   ])('accepts a ballot until the meeting-day midnight after %s', async (meetingTime, month, cutoff) => {
-    memory.put(`events/${MEETING.id}`, { ...MEETING, event_datetime: meetingTime });
+    memory.put(`events/${MEETING.id}`, { ...MEETING, event_datetime: meetingTime.slice(0, 7) + '-01T17:00:00Z' });
+    memory.put('events/next-meeting', { event_datetime: meetingTime });
     const result = await runDatePicking(db, auth, firstTick);
     expect(result.errors).toEqual([]);
     expect(result.started).toEqual([{ month, created: true, invitesQueued: 4 }]);
@@ -175,14 +176,15 @@ describe('the automatic start (D1)', () => {
     expect(plan.skipped).toEqual([{ month: MONTH, eventId: MEETING.id, reason: 'meeting_already_booked' }]);
   });
 
-  it('does not start past months or catch up on a meeting day whose cutoff passed', () => {
+  it('does not replay starts for historical meetings, including an unstarted current month', () => {
     const plan = planAutomaticStarts({ events: [{ id: 'sep', event_datetime: '2026-09-13T22:30:00.000Z' }, { id: 'oct', event_datetime: '2026-10-18T22:30:00.000Z' }], cycleMonths: new Set(), heldMonths: new Set(), now: new Date('2026-11-27T12:00:00Z') });
-    expect(plan.start).toEqual([]);
-    // September points at a past month. The October meeting-day deadline passed before this scheduler run.
-    expect(plan.skipped.map(s => s.reason)).toEqual(['past_month', 'too_late']);
+    expect(plan).toEqual({ start: [], skipped: [
+      { month: '2026-10', eventId: 'sep', reason: 'past_month' },
+      { month: '2026-11', eventId: 'oct', reason: 'too_late' },
+    ] });
   });
 
-  it('with the live meetings as of November 27, only January opens while its meeting-day deadline lies ahead', () => {
+  it('with the live meetings as of November 27, January opens ahead of the upcoming meeting and a missed historical start is not replayed', () => {
     const live = [
       { id: 'sep', event_datetime: '2026-09-13T22:30:00.000Z' }, { id: 'oct', event_datetime: '2026-10-18T22:30:00.000Z' },
       { id: 'nov', event_datetime: '2026-11-15T23:30:00.000Z' }, { id: 'dec', event_datetime: '2026-12-13T23:30:00.000Z' },
@@ -193,12 +195,12 @@ describe('the automatic start (D1)', () => {
     }
     for (const time of ['2026-12-14T05:00:00Z', '2026-12-14T05:00:00.001Z']) {
       const plan = planAutomaticStarts({ events: live, cycleMonths: new Set(), heldMonths: new Set(), now: new Date(time) });
-      expect(plan.start).toEqual([]);
-      expect(plan.skipped).toContainEqual({ month: MONTH, eventId: 'dec', reason: 'too_late' });
+      expect(plan.start).toHaveLength(0);
+      expect(plan.skipped.find(item => item.month === MONTH)?.reason).toBe('too_late');
     }
   });
 
-  it('reconciles an open cycle to the latest meeting in its source month and preserves ballots and mail', async () => {
+  it('reconciles an open cycle to its rescheduled next meeting and preserves ballots and mail', async () => {
     await runDatePicking(db, auth, firstTick);
     await save('ana', [20], []);
     const pollPath = `meeting_polls/${POLL}`;
@@ -207,13 +209,14 @@ describe('the automatic start (D1)', () => {
     const queue = memory.paths('email_reminders');
     const original = memory.get(pollPath)!;
     memory.put(pollPath, { ...original, closes_at: '2026-12-08T14:00:00.000Z' });
-    memory.put('events/later', { title: MEETING.title, event_datetime: '2026-12-19T02:30:00Z' }); // Friday the 18th in New York.
+    memory.put('events/next-meeting', { title: MEETING.title, event_datetime: '2026-12-19T02:30:00Z' }); // Friday the 18th in New York.
     const at = new Date('2026-12-02T14:00:00Z');
     const retry = await runDatePicking(db, auth, at);
     expect(retry.errors).toEqual([]);
     expect(retry.started).toEqual([]);
     const corrected = memory.get(pollPath)!;
-    expect(corrected.source_event_id).toBe('later');
+    expect(corrected.source_event_id).toBe(MEETING.id);
+    expect(corrected.deadline_event_id).toBe('next-meeting');
     expect(corrected.opened_at).toEqual(original.opened_at);
     expect(adminToIso(corrected.closes_at)).toBe('2026-12-19T05:00:00.000Z');
     expect(corrected.invites_queued_at).toEqual(original.invites_queued_at);
@@ -225,20 +228,22 @@ describe('the automatic start (D1)', () => {
     expect(memory.paths('email_reminders')).toEqual(queue);
   });
 
-  it('keeps an expired deadline after a reschedule and never restarts a terminal cycle', async () => {
+  it('follows a reschedule at the former deadline and never restarts the terminal cycle', async () => {
     await runDatePicking(db, auth, firstTick);
     const pollPath = `meeting_polls/${POLL}`;
     const cutoff = '2026-12-14T05:00:00.000Z';
-    memory.put(`events/${MEETING.id}`, { ...MEETING, event_datetime: '2026-12-23T23:30:00Z' });
-    const result = await runDatePicking(db, auth, new Date(cutoff));
+    memory.put('events/next-meeting', { event_datetime: '2026-12-23T23:30:00Z' });
+    expect((await runDatePicking(db, auth, new Date(cutoff))).closes?.closed).toBe(0);
+    const result = await runDatePicking(db, auth, new Date('2026-12-24T05:00:00Z'));
     expect(result.errors).toEqual([]);
     expect(result.closes).toMatchObject({ closed: 1, booked: 0 });
     expect(result.started).toEqual([]);
     const terminal = memory.get(pollPath)!;
     expect(terminal.status).toBe('closed');
-    expect(adminToIso(terminal.closes_at)).toBe(cutoff);
+    expect(adminToIso(terminal.closes_at)).toBe('2026-12-24T05:00:00.000Z');
     const queue = memory.paths('email_reminders');
-    const oldTrigger = new Date('2026-12-24T01:35:00Z');
+    memory.put('events/next-meeting', { event_datetime: null });
+    const oldTrigger = new Date('2026-12-24T05:05:00Z');
     expect((await runDatePicking(db, auth, oldTrigger)).started).toEqual([]);
     expect(await sendDatePickingNow(db, auth, MONTH, ORGANIZER, oldTrigger)).toMatchObject({ created: false, invitesQueued: 0 });
     expect(memory.get(pollPath)).toEqual(terminal);
@@ -247,8 +252,8 @@ describe('the automatic start (D1)', () => {
 
   it('uses the meeting start’s New York date even when its stored end falls the next day', () => {
     const long = { ...MEETING, end_datetime: '2026-12-14T07:00:00.000Z' };
-    expect(planAutomaticStarts({ events: [long], cycleMonths: new Set(), heldMonths: new Set(), now: firstTick }).start).toEqual([{ month: MONTH, sourceEventId: MEETING.id }]);
-    expect(planAutomaticStarts({ events: [long], cycleMonths: new Set(), heldMonths: new Set(), now: new Date('2026-12-14T05:00:00Z') }).start).toEqual([]);
+    expect(planAutomaticStarts({ events: [MEETING, { ...long, id: 'overnight', event_datetime: '2026-12-13T23:30:00Z' }], cycleMonths: new Set(), heldMonths: new Set(), now: firstTick }).start).toEqual([{ month: MONTH, sourceEventId: MEETING.id }]);
+    expect(planAutomaticStarts({ events: [MEETING, { ...long, id: 'overnight', event_datetime: '2026-12-13T23:30:00Z' }], cycleMonths: new Set(), heldMonths: new Set(), now: new Date('2026-12-14T05:00:00Z') }).start).toEqual([]);
   });
 });
 
@@ -315,8 +320,10 @@ describe('Send it now and Hold this month (D1)', () => {
     expect(await setDatePickingHold(db, MONTH, true, ORGANIZER, firstTick)).toEqual({ month: MONTH, held: true, alreadyStarted: true });
   });
 
-  it('Send it now refuses a month that has passed or is not a month', async () => {
+  it('Send it now refuses a past month, a month with no possible room notice, or an invalid month', async () => {
+    // On November 30 no November day can give the Center the seven days required by D4.
     await expect(sendDatePickingNow(db, auth, '2026-11', ORGANIZER, firstTick)).rejects.toMatchObject({ status: 409 });
+    await expect(sendDatePickingNow(db, auth, '2026-10', ORGANIZER, firstTick)).rejects.toMatchObject({ status: 409 });
     await expect(sendDatePickingNow(db, auth, 'January', ORGANIZER, firstTick)).rejects.toMatchObject({ status: 400 });
     expect(memory.paths('meeting_polls')).toEqual([]);
   });
@@ -408,7 +415,7 @@ describe('closing, results and the automatic booking (D2, D3, D6)', () => {
     expect(result.started).toContainEqual({ month: '2027-02', created: true, invitesQueued: 4 });
     const february = memory.get(`meeting_polls/${nextMonth}`)!;
     expect(february).toMatchObject({ status: 'open', source_event_id: eventId });
-    expect(adminToIso(february.closes_at)).toBe('2027-01-21T05:00:00.000Z');
+    expect(february.closes_at).toBeNull();
     expect(rows(DATE_PICKING_INVITE_KIND).filter(row => row.poll_id === nextMonth)).toHaveLength(4);
     const queue = memory.paths('email_reminders');
     for (const at of ['2026-12-14T05:05:00Z', '2026-12-15T05:05:00Z']) {
@@ -417,7 +424,7 @@ describe('closing, results and the automatic booking (D2, D3, D6)', () => {
       expect(again.closes).toEqual({ closed: 0, booked: 0, bookingEmailsQueued: 0, failures: [] });
     }
     expect(memory.paths('email_reminders')).toEqual(queue);
-    expect(memory.paths('events')).toEqual([`events/${eventId}`, `events/${MEETING.id}`].sort());
+    expect(memory.paths('events')).toEqual([`events/${eventId}`, `events/${MEETING.id}`, 'events/next-meeting'].sort());
   });
 
   it('lists a day someone cannot make after the days everyone can make, naming who', async () => {
@@ -438,7 +445,7 @@ describe('closing, results and the automatic booking (D2, D3, D6)', () => {
     const result = await runDatePicking(db, auth, closed);
     expect(result.closes).toMatchObject({ closed: 1, booked: 0, bookingEmailsQueued: 0 });
     expect(memory.get(`meeting_polls/${POLL}`)).toMatchObject({ status: 'closed', result_status: 'no_answers', event_id: null });
-    expect(memory.paths('events')).toEqual([`events/${MEETING.id}`]);
+    expect(memory.paths('events')).toEqual(['events/next-meeting', `events/${MEETING.id}`].sort());
     const report = rows(DATE_PICKING_RESULTS_KIND);
     expect(report).toHaveLength(1);
     expect(String(report[0].body_text)).toContain('Nothing was booked. No member saved an answer');
@@ -473,8 +480,9 @@ describe('closing, results and the automatic booking (D2, D3, D6)', () => {
 
   it('one month that cannot close does not stop a later month closing', async () => {
     await runDatePicking(db, auth, firstTick);
-    // A real January meeting supplies February’s cutoff and also conflicts with January’s booking ID.
-    memory.put(`events/${pollEventId(POLL)}`, { title: 'Stray', event_datetime: '2027-01-03T23:30:00.000Z' });
+    // January has an orphan booking at the first meeting and a separate next meeting for the February deadline.
+    memory.put(`events/${pollEventId(POLL)}`, { title: 'Stray', event_datetime: '2027-01-01T23:30:00.000Z' });
+    memory.put('events/second-january', { event_datetime: '2027-01-03T23:30:00Z' });
     await sendDatePickingNow(db, auth, '2027-02', ORGANIZER, firstTick);
     await save('ana', [20], []);
     await savePollBallot('date-picking-2027-02', 'ana', { preferredOptionIds: [datePickingOptionId('date-picking-2027-02', '2027-02-10')], unavailableOptionIds: [] }, new Date('2026-12-01T12:00:00Z'));

@@ -39,6 +39,7 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore: d
     app = initializeApp({ projectId: 'demo-gayiclub' }, `date-picking-organizer-${run}`);
     db = getFirestore(app, `organizer-${run.slice(0, 8)}`);
     state.db = db;
+    await db.collection('events').doc('opening-meeting').set({ event_datetime: new Date('2026-12-01T23:30:00Z') });
     await db.collection('events').doc('test-meeting').set({ title: 'Gay I Club Meeting', event_datetime: new Date('2026-12-13T23:30:00.000Z'), location: 'Test room' });
     await db.collection('meeting_automation_config').doc('default').set({ enabled: false, ownerUid: 'robert', defaultMeetingTime: '18:30', defaultMeetingLocation: 'Test room' });
   });
@@ -90,10 +91,10 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore: d
     expect(event.data()).toMatchObject({ title: 'Gay I Club Meeting', location: 'Test room', source_poll_id: POLL });
     // The 8th is dropped (Robert cannot make it); the 20th has nobody unavailable and two preferring it.
     expect(event.data()!.event_datetime.toDate().toISOString()).toBe('2027-01-20T23:30:00.000Z');
-    expect((await db.collection('events').get()).size).toBe(2);
+    expect((await db.collection('events').get()).size).toBe(3);
     const february = await db.collection('meeting_polls').doc('date-picking-2027-02').get();
     expect(february.data()).toMatchObject({ status: 'open', source_event_id: event.id });
-    expect(february.get('closes_at').toDate().toISOString()).toBe('2027-01-21T05:00:00.000Z');
+    expect(february.get('closes_at')).toBeNull();
     const februaryRows = await db.collection('email_reminders').where('poll_id', '==', february.id).get();
     expect(februaryRows.docs.map(row => row.get('kind'))).toEqual(Array(4).fill('date_picking_invite'));
     const results = await db.collection('email_reminders').where('kind', '==', 'date_picking_results').get();

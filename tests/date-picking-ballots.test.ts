@@ -20,7 +20,7 @@ const ballotPath = (userId: string) => `meeting_poll_ballots/${ballotDocId(POLL,
 let db: MemoryFirestore;
 let allDays: string[];
 beforeEach(async () => {
-  db = new MemoryFirestore({ 'events/meeting': { event_datetime: '2026-12-21T23:30:00Z' } });
+  db = new MemoryFirestore({ 'events/opener': { event_datetime: '2026-12-01T23:30:00Z' }, 'events/meeting': { event_datetime: '2026-12-21T23:30:00Z' } });
   mocks.db = db;
   const cycle = await openDatePicking(db as unknown as Firestore, { month: MONTH, openedAt: opened, createdBy: 'organizer' });
   allDays = cycle.days.map(date => datePickingOptionId(POLL, date));

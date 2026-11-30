@@ -24,7 +24,7 @@ const day = (n: number) => datePickingOptionId(POLL, `${MONTH}-${String(n).padSt
 let memory: MemoryFirestore;
 let db: Firestore;
 beforeEach(() => {
-  memory = new MemoryFirestore({ 'events/meeting': { event_datetime: '2026-12-21T23:30:00Z' } });
+  memory = new MemoryFirestore({ 'events/opener': { event_datetime: '2026-12-01T23:30:00Z' }, 'events/meeting': { event_datetime: '2026-12-21T23:30:00Z' } });
   db = memory as unknown as Firestore;
   mocks.db = memory;
 });

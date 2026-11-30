@@ -62,11 +62,13 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore da
   async function nextMonth() {
     const month = `${baseYear}-${String(++monthIndex).padStart(2, '0')}`;
     pollIds.push(datePickingPollId(month));
-    // Each preceding meeting supplies its following month's exclusive cutoff.
+    // Distinct meetings establish the cycle and its closing date.
     const meeting = new Date(Date.UTC(baseYear, monthIndex - 2, 15, 23));
     const openedAt = new Date(Date.UTC(baseYear, monthIndex - 2, 10, 15));
     const id = `${run}-${month}`;
-    meetingIds.push(id);
+    const openerId = id + '-opener';
+    meetingIds.push(id, openerId);
+    await db.collection('events').doc(openerId).set({ event_datetime: openedAt });
     await db.collection('events').doc(id).set({ event_datetime: meeting });
     return { month, pollId: datePickingPollId(month), openedAt, during: new Date(Date.UTC(baseYear, monthIndex - 2, 12)), after: new Date(Date.UTC(baseYear, monthIndex - 2, 17)) };
   }

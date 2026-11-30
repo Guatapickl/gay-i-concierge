@@ -6,6 +6,7 @@
  * One cycle is one `meeting_polls` document of kind `date_picking` with one
  * `meeting_poll_options` document per offered day.
  */
+import { followingMonth } from './meeting-workflow-dates';
 import { newYorkDate, newYorkMeetingTime } from './poll-scheduling';
 
 /**
@@ -71,9 +72,56 @@ export function monthDays(month: string): string[] {
   return Array.from({ length: count }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
 }
 
-/** Robert's November 30 decision: midnight ending the preceding meeting's New York date. */
+/** Robert's November 30 decision: midnight ending the next scheduled meeting's New York date. */
 export function closesAtFor(meetingAt: string | Date): string {
   return newYorkMeetingTime(addDays(newYorkDate(meetingAt instanceof Date ? meetingAt.toISOString() : meetingAt), 1), '00:00');
+}
+
+export type CalendarMeeting = { id: string; event_datetime?: string | null; status?: string | null; source_poll_id?: string | null };
+export type VoteDeadline = { eventId: string | null; closesAt: string | null };
+
+/** Only scheduled events can open a vote or set its deadline. Undated drafts and cancelled meetings cannot. */
+export function isScheduledMeeting(event: CalendarMeeting): event is CalendarMeeting & { event_datetime: string } {
+  return !!event.event_datetime && Number.isFinite(Date.parse(event.event_datetime))
+    && !['cancelled', 'canceled', 'unscheduled', 'draft'].includes(event.status ?? '');
+}
+
+export type ScheduledMeeting = CalendarMeeting & { event_datetime: string };
+
+/** One monthly vote. If several meetings share a month, the first can open the vote and a later one can set its cutoff. */
+export function scheduledMeetings(events: CalendarMeeting[]): Map<string, ScheduledMeeting> {
+  const meetings = new Map<string, ScheduledMeeting>();
+  for (const event of events) {
+    if (!isScheduledMeeting(event)) continue;
+    const month = followingMonth(newYorkDate(event.event_datetime));
+    const previous = meetings.get(month);
+    if (!previous || Date.parse(event.event_datetime) < Date.parse(previous.event_datetime)
+      || (Date.parse(event.event_datetime) === Date.parse(previous.event_datetime) && event.id < previous.id)) {
+      meetings.set(month, event);
+    }
+  }
+  return meetings;
+}
+
+/** The meeting that opened the vote is its anchor. The first distinct meeting
+ * after it supplies the cutoff. Without an opening meeting, look forward from
+ * the opening instant (legacy cycles without it use their calendar month). */
+export function resolveDatePickingDeadline(events: CalendarMeeting[], month: string, sourceEventId?: string | null, openedAt?: string | null): VoteDeadline {
+  const scheduled = events.filter(isScheduledMeeting);
+  // An absent field is a pre-migration cycle. An explicit null records a
+  // manual opening with no opening meeting, which must stay distinct.
+  const source = sourceEventId === undefined ? scheduledMeetings(scheduled).get(month)
+    : scheduled.find(event => event.id === sourceEventId);
+  const pollId = datePickingPollId(month);
+  const openingTime = openedAt ? Date.parse(openedAt) : NaN;
+  const next = scheduled.filter(event => {
+    if (event.id === source?.id || event.source_poll_id === pollId) return false;
+    const when = Date.parse(event.event_datetime);
+    if (source) return when > Date.parse(source.event_datetime);
+    if (Number.isFinite(openingTime)) return when >= openingTime;
+    return newYorkDate(event.event_datetime).slice(0, 7) >= month;
+  }).sort((a, b) => Date.parse(a.event_datetime) - Date.parse(b.event_datetime) || a.id.localeCompare(b.id))[0];
+  return next ? { eventId: next.id, closesAt: closesAtFor(next.event_datetime) } : { eventId: null, closesAt: null };
 }
 
 /** The first day that leaves the room lead time after voting closes (New York calendar days). */
@@ -83,7 +131,8 @@ export function firstOfferedDate(closesAt: string, leadDays = ROOM_BOOKING_LEAD_
 }
 
 /** Every day of the month except days inside the lead time after closing. */
-export function offeredDays(month: string, closesAt: string, leadDays = ROOM_BOOKING_LEAD_DAYS): string[] {
+export function offeredDays(month: string, closesAt: string | null, leadDays = ROOM_BOOKING_LEAD_DAYS): string[] {
+  if (closesAt === null) return monthDays(month);
   const first = firstOfferedDate(closesAt, leadDays);
   return monthDays(month).filter(date => date >= first);
 }
