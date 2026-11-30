@@ -85,3 +85,34 @@ it('keeps staged launch mail away from the old sender and releases it once with 
   await runDatePicking(db, auth, now);
   expect(rows()).toEqual(before);
 });
+
+it('preserves an existing ballot while a new meeting date changes the room-notice days', async () => {
+  const memory = new MemoryFirestore({ 'events/dec': { event_datetime: '2026-12-13T23:30:00Z' } });
+  const db = memory as unknown as Firestore;
+  state.db = memory;
+  const month = '2027-01';
+  const pollId = 'date-picking-' + month;
+  const preferred = pollId + '-2027-01-01';
+  const savedAt = new Date('2026-12-01T12:00:00Z');
+  await runDatePicking(db, auth, savedAt);
+  await savePollBallot(pollId, 'member', { preferredOptionIds: [preferred], unavailableOptionIds: [] }, savedAt);
+  const path = 'meeting_poll_ballots/' + ballotDocId(pollId, 'member');
+  const saved = memory.get(path);
+  const invites = memory.paths('email_reminders');
+  // A New Year's Eve meeting closes January 1, so Robert's seven-day notice permits January 8 onward.
+  memory.put('events/dec', { event_datetime: '2026-12-31T23:30:00Z' });
+  expect((await runDatePicking(db, auth, savedAt)).errors).toEqual([]);
+  expect(memory.paths('meeting_poll_options')).toHaveLength(24);
+  const standings = await computeDatePickingResults(db, auth, month, savedAt);
+  expect(standings.closesAt).toBe('2027-01-01T05:00:00.000Z');
+  expect(standings.ranked[0].date).toBe('2027-01-08');
+  expect(standings.answered).toBe(1);
+  await expect(savePollBallot(pollId, 'member', { preferredOptionIds: [preferred], unavailableOptionIds: [] }, savedAt)).rejects.toMatchObject({ status: 400 });
+  expect(memory.get(path)).toEqual(saved);
+  // Reschedule back before either deadline. The prior preference is readable again without a resubmission.
+  memory.put('events/dec', { event_datetime: '2026-12-13T23:30:00Z' });
+  expect((await runDatePicking(db, auth, savedAt)).errors).toEqual([]);
+  expect((await computeDatePickingResults(db, auth, month, savedAt)).ranked[0]).toMatchObject({ date: '2027-01-01', preferred: 1 });
+  expect(memory.get(path)).toEqual(saved);
+  expect(memory.paths('email_reminders')).toEqual(invites);
+});
