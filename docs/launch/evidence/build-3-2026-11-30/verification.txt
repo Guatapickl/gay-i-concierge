@@ -1,0 +1,58 @@
+$ npm run lint
+✖ 37 problems (0 errors, 37 warnings)
+exit 0
+
+$ npm test
+✖ 37 problems (0 errors, 37 warnings)
+Smoke tests passed (0 failure(s)).
+✓ Compiled successfully in 2.9s
+test:type, smoke tests and Next production build exited 0
+
+$ firebase emulators:exec --project demo-gayiclub --only firestore,auth "RUN_FIREBASE_RULES_TESTS=1 npm run test:unit -- --maxWorkers=1"
+✓ tests/date-picking.emulator.test.ts (5 tests) 14854ms
+✓ tests/date-picking-organizer.emulator.test.ts (3 tests) 10530ms
+✓ tests/date-picking-mail.emulator.test.ts (6 tests) 363ms
+✓ tests/meeting.rules.test.ts (1 test) 319ms
+✓ tests/poll-outcomes.emulator.test.ts (3 tests) 218ms
+✓ tests/date-picking-organizer.test.ts (33 tests) 88ms
+✓ tests/date-picking-monthly.test.ts (5 tests) 42ms
+✓ tests/date-picking-calendar.test.tsx (5 tests) 33ms
+✓ tests/date-picking-ballots.test.ts (21 tests) 32ms
+✓ tests/date-picking.test.ts (18 tests) 23ms
+✓ tests/date-picking-organizer.routes.test.ts (6 tests) 15ms
+✓ tests/alerts.routes.test.ts (13 tests) 10ms
+✓ tests/date-picking-ranking.test.ts (10 tests) 8ms
+✓ tests/date-picking-days.test.ts (13 tests) 4ms
+Test Files  70 passed (70)
+Tests  503 passed (503)
+✔  Script exited successfully (code 0)
+No skipped suites.
+
+$ node --import tsx --test tests/automation_questions.test.ts tests/feedback.test.ts  (declared Praxis checkout)
+✔ the relay polls only explicitly configured projects, even with the former club secret available (12.834875ms)
+ℹ tests 61
+ℹ pass 61
+ℹ fail 0
+ℹ skipped 0
+exit 0
+
+$ npm --prefix functions run build && node -e "console.log(Object.keys(require('./functions/lib/index.js')).sort())"
+[ 'newsTick', 'pollResultsTick', 'remindersTick' ]
+exit 0
+
+$ TypeScript and Next build on the clean App Hosting upload, with firebase.json apphosting.ignore applied
+✓ Compiled successfully in 2.4s
+Hosting upload passed byte comparison, TypeScript, and production build at 237409d.
+
+$ Baseline date-picking monthly tests before implementation
+→ expected [] to have a length of 1 but got +0
+→ expected [] to have a length of 1 but got +0
+→ expected [] to have a length of 1 but got +0
+AssertionError: expected [] to have a length of 1 but got +0
+Tests  3 failed (3)
+All three monthly opening tests failed on the old implementation; the updated monthly file passed with all five scenarios in the full suite above.
+
+$ Live readback at 14:10 UTC on November 30
+GET https://gayiclub.com/vote HTTP 200
+meetingPollTick PAUSED, source target /meetingPollTick
+January cycle open with 31 options, cutoff 2026-12-14T05:00:00.000Z, 22 queued for the club sender, 0 ballots.

@@ -1,0 +1,11 @@
+GET /vote 404 
+GET /vote/new 404 
+GET /vote/september-2026 404 
+GET /vote/date-picking-2027-01 308 /dates/2027-01
+GET /dates/2027-01 307 http://localhost:57780/auth/sign-in?next=%2Fdates%2F2027-01
+GET /alerts/unsubscribe 200 
+POST /api/automation/owner-questions/month-2026-12/events 410 
+GET /api/automation/owner-questions 410 
+POST /api/cron/meeting-polls 410 
+POST /api/polls/september-2026/notify 410 
+POST /api/polls/september-2026/book 410 

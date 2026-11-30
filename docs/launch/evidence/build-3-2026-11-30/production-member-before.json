@@ -1,0 +1,204 @@
+{
+  "startedAt": "2026-11-30T13:45:15.258Z",
+  "finishedAt": "2026-11-30T13:45:25.868Z",
+  "origin": "https://gayiclub.com",
+  "phase": "before",
+  "pass": true,
+  "steps": [
+    {
+      "step": "Temporary email-less member authenticated to https://gayiclub.com",
+      "at": "2026-11-30T13:45:20.124Z",
+      "pass": true,
+      "sessionStatus": 200,
+      "hasEmail": false,
+      "cookieSecure": true,
+      "cookieHttpOnly": true
+    },
+    {
+      "step": "signed-in-home",
+      "at": "2026-11-30T13:45:21.638Z",
+      "pass": true,
+      "welcome": true,
+      "dateVoteCard": false,
+      "january": false,
+      "voteMenu": true
+    },
+    {
+      "step": "january-unavailable-on-home",
+      "at": "2026-11-30T13:45:21.638Z",
+      "pass": true
+    },
+    {
+      "step": "member-menu-opens-vote-list",
+      "at": "2026-11-30T13:45:21.947Z",
+      "pass": true,
+      "path": "/vote",
+      "noOpen": true,
+      "closed": 3,
+      "january": false
+    },
+    {
+      "step": "baseline-vote-list-shows-three-closed-polls",
+      "at": "2026-11-30T13:45:21.947Z",
+      "pass": true
+    },
+    {
+      "step": "january-calendar-direct-before-opening",
+      "at": "2026-11-30T13:45:23.427Z",
+      "pass": true,
+      "path": "/dates/2027-01",
+      "unopened": true,
+      "allDays": 0,
+      "offered": 0,
+      "allAvailable": 0,
+      "saveEnabled": false
+    },
+    {
+      "step": "no-client-firestore-writes",
+      "at": "2026-11-30T13:45:23.427Z",
+      "pass": true,
+      "firestoreChannels": {
+        "Listen": 35
+      }
+    },
+    {
+      "step": "only-write-request-was-the-session-sign-in",
+      "at": "2026-11-30T13:45:23.427Z",
+      "pass": true,
+      "nonGetApiRequests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/session",
+          "page": "/",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "step": "temp-account-and-profile-removed-counts-unchanged",
+      "at": "2026-11-30T13:45:25.868Z",
+      "pass": true,
+      "before": {
+        "accounts": 12,
+        "qaAccounts": [],
+        "profiles": 12
+      },
+      "after": {
+        "accounts": 12,
+        "qaAccounts": [],
+        "profiles": 12
+      },
+      "accountGone": true,
+      "profileGone": true,
+      "chromeProfileDeleted": true
+    }
+  ],
+  "firestore": {
+    "readAt": "2026-11-30T13:44:21.438Z",
+    "historical": [
+      {
+        "id": "automation-month-2026-10",
+        "status": "closed",
+        "options": 7,
+        "ballots": 0,
+        "votes": 0,
+        "fingerprint": "fa11fb01306b8c9a1a8522a750996149c69d2d545b525b12085152c47c80f4cf"
+      },
+      {
+        "id": "k5J7IsmeXjkr9UWsWvbo",
+        "status": "closed",
+        "options": 6,
+        "ballots": 4,
+        "votes": 0,
+        "fingerprint": "3c1744c5f9352562f31dfd6c7ef390818ac382ae6c0aef41240ac22b186157d3"
+      },
+      {
+        "id": "september-2026",
+        "status": "closed",
+        "options": 4,
+        "ballots": 6,
+        "votes": 0,
+        "fingerprint": "0d09ea2454c5378f0f5bac5fa8522a8a4554b78f436ccba1441ad3574a35a23f"
+      }
+    ],
+    "january": {
+      "exists": false,
+      "kind": null,
+      "status": null,
+      "opensAt": null,
+      "createdAt": null,
+      "closesAt": null,
+      "reminderAt": null,
+      "offered": 0,
+      "ballots": 0,
+      "ballotRevision": null,
+      "hold": false,
+      "results": 0,
+      "queueRows": 0
+    },
+    "weekendEnabled": false,
+    "mail": {
+      "total": 62,
+      "pending": 0,
+      "datePicking": 11,
+      "fingerprint": "39534ff7b855334956dcb0b7e160781f9181174341dfb0f12d5b584d1964ca0c"
+    }
+  },
+  "hosting": {
+    "serving": "build-2026-11-27-003",
+    "trafficPercent": 100,
+    "lastRollout": {
+      "build": "build-2026-11-27-003",
+      "state": "SUCCEEDED",
+      "at": "2026-11-27T15:59:30.406554Z"
+    }
+  },
+  "functions": [
+    {
+      "name": "newsTick",
+      "state": "ACTIVE"
+    },
+    {
+      "name": "meetingPollTick",
+      "state": "ACTIVE"
+    },
+    {
+      "name": "pollResultsTick",
+      "state": "ACTIVE"
+    },
+    {
+      "name": "remindersTick",
+      "state": "ACTIVE"
+    }
+  ],
+  "scheduler": [
+    {
+      "name": "firebase-schedule-newsTick-us-east4",
+      "state": "ENABLED",
+      "schedule": "0 8 * * *",
+      "timeZone": "America/New_York",
+      "lastAttempt": "2026-11-30T13:00:02.214089Z"
+    },
+    {
+      "name": "firebase-schedule-remindersTick-us-east4",
+      "state": "ENABLED",
+      "schedule": "every 10 minutes",
+      "timeZone": "America/New_York",
+      "lastAttempt": "2026-11-30T13:40:01.351592Z"
+    },
+    {
+      "name": "firebase-schedule-meetingPollTick-us-east4",
+      "state": "ENABLED",
+      "schedule": "0 9 * * *",
+      "timeZone": "America/New_York",
+      "lastAttempt": "2026-11-29T14:00:02.765794Z"
+    },
+    {
+      "name": "firebase-schedule-pollResultsTick-us-east4",
+      "state": "ENABLED",
+      "schedule": "every 5 minutes",
+      "timeZone": "America/New_York",
+      "lastAttempt": "2026-11-30T13:43:04.210462Z"
+    }
+  ]
+}

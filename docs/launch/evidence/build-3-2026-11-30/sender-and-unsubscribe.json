@@ -1,0 +1,46 @@
+{
+  "description": "Sanitized record reconstructed from the original test send and read-only inbox checks.",
+  "candidate_send": {
+    "configuration": "apphosting.yaml, EMAIL_FROM",
+    "transport": "lib/email.ts, sendEmail",
+    "recipient_source": "docs/launch/evidence/date-picking-organizer/inbox-receipt-invite.json, searchedFor.to",
+    "test_subject": "Gay I Club sender verification 2026-11-30 c56e589c",
+    "club_auth_lookup": "getUserByEmail returned auth/user-not-found for the designated test alias.",
+    "submission": "Loaded the candidate EMAIL_FROM and the project's configured Resend secret into the local sendEmail process. Called sendEmail once with the test subject, a test body and one test recipient. Required ok=true, provider=resend and a nonempty provider ID.",
+    "submitted_to_resend_and_accepted_at_utc": "2026-11-30T13:45:02.807Z",
+    "recipient_count": 1,
+    "deployment": false
+  },
+  "received_message": {
+    "mailbox_check": "Python imaplib over TLS. Selected INBOX read-only and issued UID SEARCH TO <owned test alias> SUBJECT <test_subject>. Required exactly one UID. Issued UID FETCH for INTERNALDATE and BODY.PEEK[HEADER.FIELDS (FROM TO SUBJECT AUTHENTICATION-RESULTS)].",
+    "comparison": "Parsed the received From with email.utils.parseaddr and matched its display name and address against the candidate EMAIL_FROM. Parsed To with getaddresses and matched the sole recipient against the owned alias. Matched the exact subject.",
+    "checked_at_utc": "2026-11-30T13:45:20Z",
+    "received_at_utc": "2026-11-30T13:45:03Z",
+    "folder": "INBOX",
+    "exact_matches": 1,
+    "received_from_display_name": "Gay I Club",
+    "from_address_matches_candidate_and_original_address": true,
+    "sole_recipient_matches_test_alias": true,
+    "authentication_results": {
+      "spf": "pass",
+      "dkim": "pass",
+      "dmarc": "pass"
+    }
+  },
+  "existing_invitation_unsubscribe": {
+    "previous_receipt": "docs/launch/evidence/date-picking-organizer/inbox-receipt-invite.json",
+    "existing_message_received_at_utc": "2026-11-27T14:00:03Z",
+    "mailbox_check": "Selected the prior receipt's INBOX entry whose subject equals searchedFor.subject and addressedToTestInbox is true. Used read-only IMAP UID SEARCH HEADER Message-ID with that entry's exact ID and required one match. Used UID FETCH BODY.PEEK[] for that message and matched its subject and To address.",
+    "link_check": "Decoded the HTML MIME part and extracted its existing anchor href using html.parser.HTMLParser. Required HTTPS, the club production host, the exact unsubscribe path, and empty query and fragment. Performed one urllib.request GET and matched the final URL to the extracted href.",
+    "checked_at_utc": "2026-11-30T13:44:02Z",
+    "result": {
+      "method": "GET",
+      "path": "/alerts/unsubscribe",
+      "status": 200,
+      "visible_heading": "Unsubscribe",
+      "input_type": "email",
+      "button_text": "Send confirmation link",
+      "form_submitted": false
+    }
+  }
+}
