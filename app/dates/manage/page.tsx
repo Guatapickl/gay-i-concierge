@@ -65,9 +65,9 @@ export default function DatePickingManagePage() {
     setBusy(true); setMessage(null);
     try {
       const result = await sendDatePickingNow(data.nextMonth);
-      setMessage(result.created
-        ? { text: `${data.nextMonthLabel} is open. ${result.invitesQueued} invitation${result.invitesQueued === 1 ? '' : 's'} queued.`, variant: 'success' }
-        : { text: `${data.nextMonthLabel} was already open. Nothing new was sent.`, variant: 'info' });
+      const status = result.created ? 'is open' : 'already has a calendar';
+      const count = result.invitesQueued;
+      setMessage({ text: `${data.nextMonthLabel} ${status}. ${count} new invitation${count === 1 ? '' : 's'} queued.`, variant: result.created ? 'success' : 'info' });
       await load();
     } catch (error) {
       setMessage({ text: error instanceof Error ? error.message : 'Could not start date picking.', variant: 'error' });
