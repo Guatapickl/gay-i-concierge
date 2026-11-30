@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { OrganizerRequestError, getDatePickingResults } from '@/lib/date-picking-organizer-client';
-import type { DatePickingResults, ResultsDay } from '@/lib/date-picking-organizer';
+import { useDatePickingOrganizerData } from '@/hooks/useDatePickingOrganizerData';
+import { PENDING_DEADLINE } from '@/lib/date-picking-client';
+import { getDatePickingResults } from '@/lib/date-picking-organizer-client';
+import type { ResultsDay } from '@/lib/date-picking-organizer';
 import { isMonth } from '@/lib/date-picking-days';
 import { formatPollDeadline } from '@/lib/poll-scheduling';
 import { Alert, LoadingSpinner } from '@/components/ui';
@@ -17,13 +18,6 @@ import { Alert, LoadingSpinner } from '@/components/ui';
  * top day is booked automatically when voting closes (D6). Organizers only:
  * the API answers 401/403 for anyone else.
  */
-type View =
-  | { kind: 'loading' }
-  | { kind: 'signed-out' }
-  | { kind: 'forbidden' }
-  | { kind: 'error'; text: string }
-  | { kind: 'ready'; data: DatePickingResults };
-
 function DayRow({ day, rank }: { day: ResultsDay; rank?: number }) {
   return (
     <li className="py-3">
@@ -38,27 +32,13 @@ export default function DatePickingResultsPage() {
   const params = useParams();
   const raw = Array.isArray(params?.month) ? params?.month[0] : (params?.month as string | undefined);
   const month = isMonth(raw) ? raw : null;
-  const { userId, loading: authLoading } = useCurrentUser();
-  const [view, setView] = useState<View>({ kind: 'loading' });
-
-  useEffect(() => {
-    if (authLoading || !month || !userId) return undefined;
-    let cancelled = false;
-    getDatePickingResults(month).then(
-      data => { if (!cancelled) setView({ kind: 'ready', data }); },
-      error => {
-        if (cancelled) return;
-        const status = error instanceof OrganizerRequestError ? error.status : null;
-        if (status === 401) setView({ kind: 'signed-out' });
-        else if (status === 403) setView({ kind: 'forbidden' });
-        else setView({ kind: 'error', text: error instanceof Error ? error.message : String(error) });
-      },
-    );
-    return () => { cancelled = true; };
-  }, [authLoading, userId, month]);
-
   if (!month) return <Alert variant="error">That results link is not valid.</Alert>;
-  if (!authLoading && !userId) return <Alert variant="info">Sign in as an organizer to see the results.</Alert>;
+  return <Results month={month} />;
+}
+
+function Results({ month }: { month: string }) {
+  const load = useCallback(() => getDatePickingResults(month), [month]);
+  const { view } = useDatePickingOrganizerData(load);
   if (view.kind === 'loading') return <LoadingSpinner text="Loading the results…" className="mt-8" />;
   if (view.kind === 'signed-out') return <Alert variant="info">Sign in as an organizer to see the results.</Alert>;
   if (view.kind === 'forbidden') return <Alert variant="error">Date picking results are for organizers only.</Alert>;
@@ -71,7 +51,9 @@ export default function DatePickingResultsPage() {
       <header>
         <p className="eyebrow mb-2">{data.open ? 'Voting open: standings so far' : 'Voting closed'}</p>
         <h1 className="page-heading">{data.label} meeting dates</h1>
-        {data.closesAt && <p className="text-[11px] font-mono text-foreground-faint mt-3">{data.open ? 'Closes' : 'Closed'} {formatPollDeadline(data.closesAt)}</p>}
+        <p className="text-[11px] font-mono text-foreground-faint mt-3" role="status">
+          {data.closesAt ? `${data.open ? 'Closes' : 'Closed'} ${formatPollDeadline(data.closesAt)}` : data.open ? PENDING_DEADLINE : 'Voting has closed.'}
+        </p>
       </header>
 
       <section className="card p-5" data-testid="booking-status">

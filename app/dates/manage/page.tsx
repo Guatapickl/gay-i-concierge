@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { OrganizerRequestError, getDatePickingOverview, sendDatePickingNow, setDatePickingHold } from '@/lib/date-picking-organizer-client';
-import type { CycleSummary, OrganizerOverview } from '@/lib/date-picking-organizer';
+import { useDatePickingOrganizerData } from '@/hooks/useDatePickingOrganizerData';
+import { PENDING_DEADLINE } from '@/lib/date-picking-client';
+import { getDatePickingOverview, sendDatePickingNow, setDatePickingHold } from '@/lib/date-picking-organizer-client';
+import type { CycleSummary } from '@/lib/date-picking-organizer';
 import { datePickingPath } from '@/lib/date-picking-days';
 import { formatPollDeadline } from '@/lib/poll-scheduling';
 import { Alert, Button, LoadingSpinner } from '@/components/ui';
@@ -15,42 +16,21 @@ import { Alert, Button, LoadingSpinner } from '@/components/ui';
  * month" pauses the automatic start for that month. Access is enforced by
  * the API (401/403); this page only chooses what to show.
  */
-type View =
-  | { kind: 'loading' }
-  | { kind: 'signed-out' }
-  | { kind: 'forbidden' }
-  | { kind: 'error'; text: string }
-  | { kind: 'ready'; data: OrganizerOverview };
-
 function cycleLine(cycle: CycleSummary): string {
-  if (cycle.status === 'open') return `Open until ${cycle.closesAt ? formatPollDeadline(cycle.closesAt) : 'further notice'}${cycle.invitesCount !== null ? `, invitations queued for ${cycle.invitesCount}` : ''}${cycle.reminderQueuedAt ? ', reminder queued' : ''}`;
+  if (cycle.status === 'open') {
+    const deadline = cycle.closesAt ? `Open until ${formatPollDeadline(cycle.closesAt)}.` : `Open. ${PENDING_DEADLINE}`;
+    const invitations = cycle.invitesCount !== null ? `Invitations queued for ${cycle.invitesCount}.` : '';
+    return [deadline, invitations, cycle.reminderQueuedAt && 'Reminder queued.'].filter(Boolean).join(' ');
+  }
   if (cycle.eventId) return 'Closed, top day booked';
   if (cycle.resultsQueuedAt) return 'Closed, nothing booked';
   return 'Closed, results on the way';
 }
 
 export default function DatePickingManagePage() {
-  const { userId, loading: authLoading } = useCurrentUser();
-  const [view, setView] = useState<View>({ kind: 'loading' });
+  const { view, refresh } = useDatePickingOrganizerData(getDatePickingOverview);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; variant: 'success' | 'error' | 'info' } | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      setView({ kind: 'ready', data: await getDatePickingOverview() });
-    } catch (error) {
-      const status = error instanceof OrganizerRequestError ? error.status : null;
-      if (status === 401) setView({ kind: 'signed-out' });
-      else if (status === 403) setView({ kind: 'forbidden' });
-      else setView({ kind: 'error', text: error instanceof Error ? error.message : String(error) });
-    }
-  }, []);
-
-  useEffect(() => {
-    if (authLoading) return;
-    if (!userId) { setView({ kind: 'signed-out' }); return; }
-    void load();
-  }, [authLoading, userId, load]);
 
   if (view.kind === 'loading') return <LoadingSpinner text="Loading date picking…" className="mt-8" />;
   if (view.kind === 'signed-out') return <Alert variant="info">Sign in as an organizer to manage date picking.</Alert>;
@@ -68,7 +48,7 @@ export default function DatePickingManagePage() {
       const status = result.created ? 'is open' : 'already has a calendar';
       const count = result.invitesQueued;
       setMessage({ text: `${data.nextMonthLabel} ${status}. ${count} new invitation${count === 1 ? '' : 's'} queued.`, variant: result.created ? 'success' : 'info' });
-      await load();
+      refresh();
     } catch (error) {
       setMessage({ text: error instanceof Error ? error.message : 'Could not start date picking.', variant: 'error' });
     } finally { setBusy(false); }
@@ -79,7 +59,7 @@ export default function DatePickingManagePage() {
     try {
       const result = await setDatePickingHold(data.nextMonth, !data.nextMonthHeld);
       setMessage({ text: result.held ? `${data.nextMonthLabel} is on hold: it will not start by itself.` : `Hold removed: ${data.nextMonthLabel} will open on the next scheduled check.`, variant: 'success' });
-      await load();
+      refresh();
     } catch (error) {
       setMessage({ text: error instanceof Error ? error.message : 'Could not change the hold.', variant: 'error' });
     } finally { setBusy(false); }
@@ -91,7 +71,7 @@ export default function DatePickingManagePage() {
         <p className="eyebrow mb-2">Organizer</p>
         <h1 className="page-heading">Date picking</h1>
         <p className="text-foreground-muted mt-2">
-          Scheduling a meeting opens voting for the following month. Voting closes at midnight ending the meeting day in New York. Members who have not saved get one reminder on day four if voting is still open. At closing, you get the results and the top eligible day is booked.
+          Scheduling a meeting opens voting for the following month. Voting stays open until the end of the next scheduled meeting day, at midnight in New York. Members who have not saved get one reminder on day four if voting is still open. At closing, you get the results and the top eligible day is booked.
         </p>
       </header>
 
@@ -110,7 +90,7 @@ export default function DatePickingManagePage() {
             <p className="text-sm text-foreground" data-testid="next-month-status">
               {data.nextMonthHeld
                 ? 'On hold. It will not start by itself.'
-                : data.scheduledCutoff ? `Voting deadline: ${formatPollDeadline(data.scheduledCutoff)}.` : 'Schedule the preceding meeting to open voting.'}
+                : data.scheduledCutoff ? `Voting deadline: ${formatPollDeadline(data.scheduledCutoff)}.` : 'The deadline will be set when the next meeting is scheduled.'}
             </p>
             <div className="flex flex-wrap gap-3">
               <Button variant="primary" onClick={sendNow} disabled={busy}>Send it now</Button>
