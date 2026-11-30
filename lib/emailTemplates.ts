@@ -316,24 +316,30 @@ const ACCOUNT_FOOTER = `You're receiving this because you have a Gay I Club acco
 
 export type DatePickingForEmail = { target_month: string; closes_at: string | null };
 
+const NEW_YORK_WHEN: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' };
+
+function datePickingDeadlineText(closesAt: string | null) {
+  if (!closesAt) return 'The closing date is pending. Voting will close at midnight in New York at the end of the next club meeting day.';
+  return `Open until ${new Date(closesAt).toLocaleString('en-US', NEW_YORK_WHEN)}.`;
+}
+
 /** The invitation links directly to the month calendar. */
 export function datePickingInviteEmail(cycle: DatePickingForEmail) {
   const month = monthName(cycle.target_month);
   const calendarUrl = `${SITE_URL}${datePickingPath(cycle.target_month)}`;
   const subject = `Pick your ${month} dates`;
-  const closesText = cycle.closes_at
-    ? new Date(cycle.closes_at).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })
-    : null;
+  const deadline = datePickingDeadlineText(cycle.closes_at) + (cycle.closes_at ? ' You can change your answer until then.' : '');
   const body = `
 <h1 style="margin:0 0 12px;font-size:22px;">When can you make the ${escapeHtml(month)} meeting?</h1>
 <p style="margin:0 0 16px;line-height:1.5;">Open the ${escapeHtml(monthLabel(cycle.target_month))} calendar. Every day starts as available. Tap a day to mark it "I prefer this day" or "unavailable", prefer as many days as you like, then press Save my dates.</p>
-${closesText ? `<p style="margin:0 0 20px;color:${PALETTE.muted};font-size:14px;">Open until ${escapeHtml(closesText)}. You can change your answer until then.</p>` : ''}
+<p style="margin:0 0 20px;color:${PALETTE.muted};font-size:14px;">${escapeHtml(deadline)}</p>
 ${button('Pick your dates', calendarUrl)}`;
   const text = [
     `When can you make the ${month} meeting?`,
     '',
     `Open the ${monthLabel(cycle.target_month)} calendar. Every day starts as available. Tap a day to mark it "I prefer this day" or "unavailable", prefer as many days as you like, then press Save my dates.`,
-    ...(closesText ? ['', `Open until ${closesText}. You can change your answer until then.`] : []),
+    '',
+    deadline,
     '',
     `Pick your dates: ${calendarUrl}`,
     '',
@@ -343,8 +349,6 @@ ${button('Pick your dates', calendarUrl)}`;
   return { subject, html: shell({ title: subject, preheader: `Pick the days that work for you in ${month}`, body, footer: ACCOUNT_FOOTER }), text, calendarUrl };
 }
 
-const NEW_YORK_WHEN: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' };
-
 /**
  * The one mid-week reminder, sent only to members with no saved answer.
  * Same shell, footer and single button as the invitation.
@@ -353,25 +357,26 @@ export function datePickingReminderEmail(cycle: DatePickingForEmail) {
   const month = monthName(cycle.target_month);
   const calendarUrl = `${SITE_URL}${datePickingPath(cycle.target_month)}`;
   const subject = `Reminder: pick your ${month} dates`;
-  const closesText = cycle.closes_at ? new Date(cycle.closes_at).toLocaleString('en-US', NEW_YORK_WHEN) : null;
+  const deadline = `${datePickingDeadlineText(cycle.closes_at)} This is the only reminder.`;
   const intro = `You have not saved your days for the ${month} meeting yet. It takes a minute: every day starts as available, so mark only the days you prefer and the days you cannot make, then press Save my dates.`;
   const body = `
 <h1 style="margin:0 0 12px;font-size:22px;">Pick your ${escapeHtml(month)} dates</h1>
 <p style="margin:0 0 16px;line-height:1.5;">${escapeHtml(intro)}</p>
-${closesText ? `<p style="margin:0 0 20px;color:${PALETTE.muted};font-size:14px;">Open until ${escapeHtml(closesText)}. This is the only reminder.</p>` : ''}
+<p style="margin:0 0 20px;color:${PALETTE.muted};font-size:14px;">${escapeHtml(deadline)}</p>
 ${button('Pick your dates', calendarUrl)}`;
   const text = [
     `Pick your ${month} dates`,
     '',
     intro,
-    ...(closesText ? ['', `Open until ${closesText}. This is the only reminder.`] : []),
+    '',
+    deadline,
     '',
     `Pick your dates: ${calendarUrl}`,
     '',
     ACCOUNT_FOOTER,
     `Unsubscribe from club email: ${SITE_URL}/alerts/unsubscribe`,
   ].join('\n');
-  return { subject, html: shell({ title: subject, preheader: `Voting for the ${month} meeting closes soon`, body, footer: ACCOUNT_FOOTER }), text, calendarUrl };
+  return { subject, html: shell({ title: subject, preheader: `Save the days you can make the ${month} meeting`, body, footer: ACCOUNT_FOOTER }), text, calendarUrl };
 }
 
 export type DatePickingResultsDay = {

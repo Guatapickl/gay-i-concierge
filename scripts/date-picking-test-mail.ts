@@ -58,7 +58,7 @@ const STEPS = {
   saverSaves: new Date('2026-12-01T12:00:00Z'),
   reminderDue: new Date('2026-12-03T15:00:00Z'),
   organizerSaves: new Date('2026-12-04T12:00:00Z'),
-  votingClosed: new Date('2026-12-14T05:00:00Z'),
+  votingClosed: new Date('2026-12-21T05:00:00Z'),
 };
 const LOCATION = 'LGBTQ center, 208 W 13th St, room 304';
 
@@ -89,13 +89,14 @@ async function simulate() {
   });
   const log: Record<string, unknown>[] = [];
   const tick = async (label: string, at: Date) => { const result = await runDatePicking(db, auth as unknown as Auth, at); log.push({ step: label, at: at.toISOString(), result }); if (result.errors.length) throw new Error(`${label}: ${JSON.stringify(result.errors)}`); };
-  await tick('meeting scheduled', STEPS.meetingScheduled);
+  await tick('opening meeting scheduled; deadline pending', STEPS.meetingScheduled);
+  memory.put('events/next-meeting', { title: 'Gay I Club Meeting', event_datetime: '2026-12-20T23:30:00.000Z', location: LOCATION });
   save('test-saver', [8, 20], [22], STEPS.saverSaves);
   await tick('day four, 10 am', STEPS.reminderDue);
   save('test-organizer', [20], [8], STEPS.organizerSaves);
   await tick('voting closed', STEPS.votingClosed);
-  const rows = memory.paths('email_reminders').map((path): Record<string, unknown> & { id: string } => ({ ...memory.get(path)!, id: path.split('/')[1] }));
-  return { rows, log, poll: memory.get(`meeting_polls/${poll}`), event: memory.paths('events').filter(p => p !== 'events/test-meeting').map(p => memory.get(p)) };
+  const rows = memory.paths('email_reminders').map((path): Record<string, unknown> & { id: string } => ({ ...memory.get(path)!, id: path.split('/')[1] })).filter(row => row.poll_id === poll);
+  return { rows, log, poll: memory.get(`meeting_polls/${poll}`), event: memory.paths('events').map(p => memory.get(p)).filter(event => event?.source_poll_id === poll) };
 }
 
 async function main() {
@@ -106,15 +107,21 @@ async function main() {
   if (livePlan) {
     // Read-only: what the scheduler would decide now, from the live meetings, cycles and holds.
     const { planAutomaticStarts } = await import('@/lib/date-picking-organizer');
-    const { closesAtFor } = await import('@/lib/date-picking-days');
+    const { isScheduledMeeting, resolveDatePickingDeadline } = await import('@/lib/date-picking-days');
+    const { followingMonth } = await import('@/lib/meeting-workflow-dates');
+    const { newYorkDate } = await import('@/lib/poll-scheduling');
     const now = new Date();
     const [events, cycles, holds] = await Promise.all([db.collection('events').get(), db.collection('meeting_polls').where('kind', '==', 'date_picking').get(), db.collection('date_picking_controls').get()]);
-    const rows = events.docs.map(d => adminRowOf<{ id: string; event_datetime: string; end_datetime?: string }>(d));
+    const rows = events.docs.map(d => adminRowOf<{ id: string; event_datetime: string; status?: string; source_poll_id?: string }>(d));
     const plan = planAutomaticStarts({ events: rows, cycleMonths: new Set(cycles.docs.map(d => String(d.data().target_month))), heldMonths: new Set(holds.docs.filter(d => d.data().held === true).map(d => d.id)), now });
     const config = (await db.collection('meeting_automation_config').doc('default').get()).data() || {};
     console.log(JSON.stringify({
       mode: 'live-plan (read-only)', project, checkedAt: now.toISOString(),
-      meetings: rows.map(r => ({ id: r.id, start: r.event_datetime, votingCutoff: closesAtFor(r.event_datetime) })).sort((a, b) => a.start.localeCompare(b.start)),
+      meetings: rows.filter(isScheduledMeeting).map(meeting => {
+        const month = followingMonth(newYorkDate(meeting.event_datetime));
+        const deadline = resolveDatePickingDeadline(rows, month, meeting.id);
+        return { id: meeting.id, start: meeting.event_datetime, votingCutoff: deadline.closesAt, deadlineEventId: deadline.eventId };
+      }).sort((a, b) => a.start.localeCompare(b.start)),
       dateCycles: cycles.docs.map(d => d.id), holds: holds.docs.map(d => ({ month: d.id, held: d.data().held === true })),
       wouldStartNow: plan.start, skipped: plan.skipped,
       configForBooking: { ownerUidSet: typeof config.ownerUid === 'string' && !!config.ownerUid, defaultMeetingTime: config.defaultMeetingTime ?? null, defaultMeetingLocationSet: typeof config.defaultMeetingLocation === 'string' && !!config.defaultMeetingLocation, oldAutomationEnabled: config.enabled ?? null },

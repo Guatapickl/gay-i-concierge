@@ -6,9 +6,10 @@
 
 import { Timestamp } from 'firebase-admin/firestore';
 import { adminDb } from './firebase/admin';
-import { adminPayloadOf, adminRowOf } from './firebase/adminDb';
+import { adminPayloadOf, adminRowOf, adminToIso } from './firebase/adminDb';
 import { datePickingInviteEmail, datePickingReminderEmail, eventReminderEmail, rsvpConfirmationEmail } from './emailTemplates';
 import { DATE_PICKING_KIND, isMonth } from './date-picking-days';
+import { readDatePickingDeadline } from './date-picking-deadline';
 import { isPollOpen } from './poll-scheduling';
 import { sendEmail } from './email';
 import { listUnsubscribedEmails } from './meetingReminders';
@@ -289,19 +290,26 @@ export async function processDueReminders(limit = 50): Promise<{
       }
       let votingMail;
       if (row.kind === 'date_picking_invite' || row.kind === 'date_picking_reminder') {
-        const snap = row.poll_id ? await db.collection('meeting_polls').doc(row.poll_id).get() : null;
-        const cycle = snap?.exists ? adminRowOf<MeetingPoll>(snap) : null;
-        // The test-inbox scripts use synthetic cycle IDs and verify their recipients have no club accounts.
-        const syntheticTest = !cycle && row.test_inbox === true && row.recipient_user_id === null
-          && row.poll_id?.startsWith('test-inbox-date-picking-');
-        if (!syntheticTest) {
-          if (cycle?.kind !== DATE_PICKING_KIND || !isMonth(cycle.target_month) || !cycle.closes_at || !isPollOpen(cycle)) {
-            await docRef.update({ status: 'cancelled', error: 'Date picking is no longer open.' });
-            continue;
+        const render = row.kind === 'date_picking_invite' ? datePickingInviteEmail : datePickingReminderEmail;
+        votingMail = await db.runTransaction(async tx => {
+          const snap = row.poll_id ? await tx.get(db.collection('meeting_polls').doc(row.poll_id)) : null;
+          const cycle = snap?.exists ? adminRowOf<MeetingPoll>(snap) : null;
+          // Dedicated test-inbox scripts verify these synthetic recipients have no club accounts.
+          if (!cycle && row.test_inbox === true && row.recipient_user_id === null && row.poll_id?.startsWith('test-inbox-date-picking-')) {
+            return { subject: row.subject, html: row.body_html, text: row.body_text ?? null };
           }
-          const render = row.kind === 'date_picking_invite' ? datePickingInviteEmail : datePickingReminderEmail;
-          votingMail = render({ target_month: cycle.target_month, closes_at: cycle.closes_at });
-        }
+          if (cycle?.kind === DATE_PICKING_KIND && cycle.status === 'open' && isMonth(cycle.target_month)) {
+            const { closesAt } = await readDatePickingDeadline(tx, db, cycle.target_month, cycle.source_event_id, adminToIso(cycle.opened_at));
+            if (isPollOpen({ status: cycle.status, closes_at: closesAt })) {
+              const prepared = render({ target_month: cycle.target_month, closes_at: closesAt });
+              tx.update(docRef, { subject: prepared.subject, body_html: prepared.html, body_text: prepared.text });
+              return prepared;
+            }
+          }
+          tx.update(docRef, { status: 'cancelled', error: 'Date picking is no longer open.' });
+          return null;
+        });
+        if (!votingMail) continue;
       }
       const result = await sendEmail({
         to: row.recipient_email,
@@ -311,10 +319,7 @@ export async function processDueReminders(limit = 50): Promise<{
         idempotencyKey: `email-reminder/${row.id}`,
       });
       if (!result.ok) throw new Error(result.error);
-      await docRef.update({
-        status: 'sent', sent_at: Timestamp.now(), error: null,
-        ...(votingMail && { subject: votingMail.subject, body_html: votingMail.html, body_text: votingMail.text }),
-      });
+      await docRef.update({ status: 'sent', sent_at: Timestamp.now(), error: null });
       sent += 1;
     } catch (error) {
       await docRef.update({

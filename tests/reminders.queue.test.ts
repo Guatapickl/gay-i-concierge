@@ -7,6 +7,7 @@ vi.mock('@/lib/firebase/admin', () => ({ adminDb: () => ({
       where: () => query, orderBy: () => query, limit: () => query,
       get: async () => name === 'alerts_subscribers'
         ? { empty: false, docs: (state.subscriberRows ?? [{ email: 'member@example.com', email_opt_in: state.optedIn }]).map(row => ({ data: () => row })) }
+        : name === 'events' ? { empty: true, docs: [] }
         : { docs: [...state.rows].filter(([, row]) => row.status === 'pending').map(([id, row]) => ({ id, exists: true, data: () => ({ ...row }) })) },
       doc: (id: string) => ({
         id,
@@ -15,7 +16,7 @@ vi.mock('@/lib/firebase/admin', () => ({ adminDb: () => ({
           ? { exists: state.rsvp.exists, data: () => ({ status: state.rsvp.status }) }
           : name === 'app_settings'
             ? { exists: state.remindersEnabled !== undefined, data: () => ({ event_reminders_enabled: state.remindersEnabled }) }
-            : { exists: state.rows.has(id), data: () => ({ ...state.rows.get(id) }) },
+            : { id, exists: state.rows.has(id), data: () => ({ ...state.rows.get(id) }) },
       }),
     };
     return query;
@@ -24,7 +25,7 @@ vi.mock('@/lib/firebase/admin', () => ({ adminDb: () => ({
     const result = state.serial.then(async () => {
       state.beforeClaim?.(); state.beforeClaim = null;
       return fn({
-        get: async ({ id }: { id: string }) => ({ id, exists: state.rows.has(id), data: () => ({ ...state.rows.get(id) }) }),
+        get: (ref: { get: () => Promise<unknown> }) => ref.get(),
         update: ({ id }: { id: string }, data: Row) => state.rows.set(id, { ...state.rows.get(id), ...data }),
       });
     });
