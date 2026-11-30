@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DAY_STATE_CYCLE, DAY_STATE_LABEL, ROOM_BOOKING_LEAD_DAYS, VOTING_DAYS, addDays, ballotFromStates, closesAtFor,
+  DAY_STATE_CYCLE, DAY_STATE_LABEL, ROOM_BOOKING_LEAD_DAYS, addDays, ballotFromStates, closesAtFor,
   datePickingOptionId, datePickingPath, datePickingPollId, dayStates, firstOfferedDate, isMonth, monthDays, monthGrid,
   nextDayState, offeredDays,
 } from '@/lib/date-picking-days';
 
 describe('which days are offered', () => {
   it('offers the whole month when voting closes well before it', () => {
-    // Opened 15 December, closes 22 December, first bookable day 29 December.
-    const closesAt = closesAtFor(new Date('2026-12-15T15:00:00Z'));
-    expect(closesAt).toBe('2026-12-22T15:00:00.000Z');
+    // December meeting day ends at the start of December 14.
+    const closesAt = closesAtFor('2026-12-13T23:30:00Z');
+    expect(closesAt).toBe('2026-12-14T05:00:00.000Z');
     expect(offeredDays('2027-01', closesAt)).toEqual(monthDays('2027-01'));
     expect(monthDays('2027-01')).toHaveLength(31);
   });
@@ -42,9 +42,8 @@ describe('which days are offered', () => {
     expect(offeredDays('2027-01', '2027-01-27T17:00:00Z')).toEqual([]);
   });
 
-  it('keeps voting open for the planned number of days', () => {
-    const opened = new Date('2026-12-15T15:00:00Z');
-    expect(Date.parse(closesAtFor(opened)) - opened.getTime()).toBe(VOTING_DAYS * 86_400_000);
+  it('closes after the local meeting date even when the UTC date differs', () => {
+    expect(closesAtFor('2027-07-31T02:30:00Z')).toBe('2027-07-31T04:00:00.000Z');
   });
 
   it('handles month lengths and rejects malformed input', () => {

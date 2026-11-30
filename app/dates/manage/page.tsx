@@ -12,7 +12,7 @@ import { Alert, Button, LoadingSpinner } from '@/components/ui';
 /**
  * /dates/manage: the organizer's date picking controls (D1). "Send it now"
  * opens next month's calendar and emails everyone straight away; "Hold this
- * month" stops the automatic start after the meeting. Access is enforced by
+ * month" pauses the automatic start for that month. Access is enforced by
  * the API (401/403); this page only chooses what to show.
  */
 type View =
@@ -23,7 +23,7 @@ type View =
   | { kind: 'ready'; data: OrganizerOverview };
 
 function cycleLine(cycle: CycleSummary): string {
-  if (cycle.status === 'open') return `Open until ${cycle.closesAt ? formatPollDeadline(cycle.closesAt) : 'further notice'}${cycle.invitesCount !== null ? `, invitation sent to ${cycle.invitesCount}` : ''}${cycle.reminderQueuedAt ? ', reminder sent' : ''}`;
+  if (cycle.status === 'open') return `Open until ${cycle.closesAt ? formatPollDeadline(cycle.closesAt) : 'further notice'}${cycle.invitesCount !== null ? `, invitations queued for ${cycle.invitesCount}` : ''}${cycle.reminderQueuedAt ? ', reminder queued' : ''}`;
   if (cycle.eventId) return 'Closed, top day booked';
   if (cycle.resultsQueuedAt) return 'Closed, nothing booked';
   return 'Closed, results on the way';
@@ -78,7 +78,7 @@ export default function DatePickingManagePage() {
     setBusy(true); setMessage(null);
     try {
       const result = await setDatePickingHold(data.nextMonth, !data.nextMonthHeld);
-      setMessage({ text: result.held ? `${data.nextMonthLabel} is on hold: it will not start by itself.` : `Hold removed: ${data.nextMonthLabel} will start by itself after the meeting.`, variant: 'success' });
+      setMessage({ text: result.held ? `${data.nextMonthLabel} is on hold: it will not start by itself.` : `Hold removed: ${data.nextMonthLabel} will open on the next scheduled check.`, variant: 'success' });
       await load();
     } catch (error) {
       setMessage({ text: error instanceof Error ? error.message : 'Could not change the hold.', variant: 'error' });
@@ -91,7 +91,7 @@ export default function DatePickingManagePage() {
         <p className="eyebrow mb-2">Organizer</p>
         <h1 className="page-heading">Date picking</h1>
         <p className="text-foreground-muted mt-2">
-          When a meeting ends, next month&apos;s calendar opens and every member is emailed. Members who have not saved get one reminder on day four. When the week ends, the top day is booked at the saved time and place and you get the results.
+          Scheduling a meeting opens voting for the following month. Voting closes at midnight ending the meeting day in New York. Members who have not saved get one reminder on day four if voting is still open. At closing, you get the results and the top eligible day is booked.
         </p>
       </header>
 
@@ -110,7 +110,7 @@ export default function DatePickingManagePage() {
             <p className="text-sm text-foreground" data-testid="next-month-status">
               {data.nextMonthHeld
                 ? 'On hold. It will not start by itself.'
-                : data.startsAfter ? `Starts by itself after the meeting ends, ${formatPollDeadline(data.startsAfter)}.` : 'Starts by itself on the next scheduler run after a meeting ends.'}
+                : data.scheduledCutoff ? `Voting deadline: ${formatPollDeadline(data.scheduledCutoff)}.` : 'Schedule the preceding meeting to open voting.'}
             </p>
             <div className="flex flex-wrap gap-3">
               <Button variant="primary" onClick={sendNow} disabled={busy}>Send it now</Button>

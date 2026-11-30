@@ -60,13 +60,25 @@ export default function DatePickingPage() {
     return () => { cancelled = true; };
   }, [month]);
 
-  // The page notices closing time without a reload.
-  useEffect(() => {
-    const timer = setInterval(() => setClockNow(Date.now()), 15_000);
-    return () => clearInterval(timer);
-  }, []);
-
   const poll = view.kind === 'ready' ? view.poll : null;
+  const deadline = poll?.closes_at;
+  useEffect(() => {
+    if (!deadline) return;
+    const cutoff = Date.parse(deadline);
+    // Browser timers take a signed 32-bit millisecond delay. An early-opened
+    // calendar can stay on screen longer than that before its meeting day.
+    const maxDelay = 2 ** 31 - 1;
+    let timer: ReturnType<typeof setTimeout>;
+    function schedule() {
+      const remaining = cutoff - Date.now();
+      timer = setTimeout(() => {
+        setClockNow(Date.now());
+        if (Date.now() < cutoff) schedule();
+      }, Math.min(Math.max(remaining, 0), maxDelay));
+    }
+    schedule();
+    return () => clearTimeout(timer);
+  }, [deadline]);
   const optionByDate = useMemo(
     () => Object.fromEntries((poll?.options ?? []).map(o => [newYorkDate(o.option_datetime), o.id])),
     [poll],
@@ -97,7 +109,7 @@ export default function DatePickingPage() {
     return (
       <div className="card p-8 text-center max-w-md mx-auto animate-fade-in">
         <p className="font-semibold text-foreground mb-1">No date picking for {monthLabel(month)}</p>
-        <p className="text-sm text-foreground-muted mb-4">The calendar opens when the club sends its date-picking email.</p>
+        <p className="text-sm text-foreground-muted mb-4">The calendar opens when the preceding meeting is scheduled.</p>
         <Link href="/events" className="btn-brand inline-flex text-sm">Meetings</Link>
       </div>
     );

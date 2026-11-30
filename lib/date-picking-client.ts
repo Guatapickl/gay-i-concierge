@@ -1,7 +1,6 @@
 /**
  * Browser side of date picking: load a month's calendar and the member's own
- * saved days, and save through the same authenticated endpoint the ranked
- * polls use (`/api/polls/[id]/ballot`, `savePollBallot`).
+ * saved days, and save through the authenticated calendar ballot endpoint.
  */
 import { where } from 'firebase/firestore';
 import { authHeader } from './firebase/authClient';

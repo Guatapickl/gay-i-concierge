@@ -31,10 +31,11 @@ import { adminPayloadOf, adminRowOf } from './firebase/adminDb';
 import {
   datePickingBookedEmail, datePickingReminderEmail, datePickingResultsEmail, type DatePickingResultsForEmail,
 } from './emailTemplates';
+import { clubEmailFrom } from './email';
 import { listUnsubscribedEmails } from './meetingReminders';
 import { memberDisplayName } from './memberName';
-import { DATE_PICKING_CONTROLS, openDatePicking, queueDatePickingInvites, readDatePickingAnswers, type DatePickingInviteRecipient } from './date-picking';
-import { DATE_PICKING_KIND, addDays, closesAtFor, datePickingPollId, dayLabel, isMonth, monthLabel, offeredDays } from './date-picking-days';
+import { DATE_PICKING_CONTROLS, DATE_PICKING_REMINDER_KIND, datePickingQueueId, openDatePicking, scheduledMeetings, queueDatePickingInvites, readDatePickingAnswers, type DatePickingInviteRecipient } from './date-picking';
+import { DATE_PICKING_KIND, reminderDueAt, closesAtFor, datePickingPollId, dayLabel, isMonth, monthLabel } from './date-picking-days';
 import { RESULTS_TOP_DAYS, chooseBooking, rankDatePickingDays, type RankedDay } from './date-picking-ranking';
 import { followingMonth } from './meeting-workflow-dates';
 import { PollActionError } from './poll-ballots';
@@ -42,32 +43,15 @@ import { pollEventId } from './poll-outcomes';
 import { formatPollDeadline, isPollOpen, newYorkDate, newYorkMeetingTime } from './poll-scheduling';
 import type { Event, MeetingPoll } from '@/types/supabase';
 
-export const DATE_PICKING_REMINDER_KIND = 'date_picking_reminder';
+export { DATE_PICKING_REMINDER_KIND, datePickingQueueId } from './date-picking';
+export { reminderDueAt } from './date-picking-days';
 export const DATE_PICKING_RESULTS_KIND = 'date_picking_results';
 export const DATE_PICKING_BOOKED_KIND = 'date_picking_booked';
-
-/**
- * How long a meeting lasts when its record has no end time.
- * Source: the plan's D1, "when the meeting's scheduled end passes (two hours
- * after the start, so 8:30 pm for a 6:30 pm meeting)"; the old automation
- * uses the same two hours (lib/meeting-automation.ts).
- */
-export const MEETING_LENGTH_HOURS = 2;
-
-/**
- * The reminder goes on day four of the voting week, counting the day the
- * invitation went out as day one, at 10 am New York time.
- * Source: the plan's section 4, "One email at 10 am on day four, only to
- * members who have not saved their dates. Never a second one."
- */
-export const REMINDER_DAY = 4;
-export const REMINDER_TIME = '10:00';
 
 /** Same title the site's existing meetings carry (docs/launch/meeting-details-2026-11-25.md). */
 export const BOOKED_MEETING_TITLE = 'Gay I Club Meeting';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://gayiclub.com';
-const HOUR_MS = 3_600_000;
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 const nonempty = (value: unknown): string | undefined => (typeof value === 'string' && value.trim() ? value.trim() : undefined);
 
@@ -77,6 +61,7 @@ export type DatePickingCycle = MeetingPoll & {
   source_event_id?: string | null;
   invites_queued_at?: string | null;
   invites_count?: number;
+  mail_awaiting_sender?: boolean;
   reminder_queued_at?: string | null;
   reminder_count?: number;
   results_queued_at?: string | null;
@@ -89,10 +74,6 @@ type EventRow = { id: string; event_datetime: string; end_datetime?: string | nu
 const controls = (db: Firestore) => db.collection(DATE_PICKING_CONTROLS);
 const resultsCollection = (db: Firestore) => db.collection('date_picking_results');
 
-/** One queue row per cycle, kind and address, ever. */
-export function datePickingQueueId(pollId: string, kind: string, email: string): string {
-  return hash(`${pollId}:${kind}:${email.trim().toLowerCase()}`);
-}
 export function datePickingResultsQueueId(pollId: string): string {
   return `date-picking-results-${hash(pollId).slice(0, 40)}`;
 }
@@ -100,18 +81,6 @@ export function datePickingResultsQueueId(pollId: string): string {
 /** The New York calendar month of an instant, `YYYY-MM`. */
 function newYorkMonth(instant: Date | string): string {
   return newYorkDate(typeof instant === 'string' ? instant : instant.toISOString()).slice(0, 7);
-}
-
-/** When the reminder for a cycle opened at `openedAt` is due. */
-export function reminderDueAt(openedAt: string): string {
-  return newYorkMeetingTime(addDays(newYorkDate(openedAt), REMINDER_DAY - 1), REMINDER_TIME);
-}
-
-/** When a meeting's scheduled end passes: its stored end, or the start plus the meeting length. */
-export function meetingEnd(event: EventRow): number {
-  const start = Date.parse(event.event_datetime);
-  const end = event.end_datetime ? Date.parse(event.end_datetime) : NaN;
-  return Number.isFinite(end) ? end : start + MEETING_LENGTH_HOURS * HOUR_MS;
 }
 
 // ---------------------------------------------------------------------------
@@ -221,33 +190,23 @@ export async function startDatePicking(db: Firestore, auth: Auth, args: { month:
 export type StartSkip = { month: string; eventId: string; reason: 'past_month' | 'too_late' | 'meeting_already_booked' | 'already_started' | 'held' };
 export type StartPlan = { start: { month: string; sourceEventId: string }[]; skipped: StartSkip[] };
 
-/**
- * Pure decision: which months start now. A month starts when a meeting's
- * scheduled end has passed, the month after that meeting is not already in
- * the past and still has a day far enough after closing to request a room,
- * no meeting is already booked in it, no cycle exists for it, and Robert has
- * not held it.
- */
+/** The next eligible scheduler run opens the calendar as soon as its meeting date is known. */
 export function planAutomaticStarts(input: { events: EventRow[]; cycleMonths: Set<string>; heldMonths: Set<string>; now: Date }): StartPlan {
   const current = newYorkMonth(input.now);
-  const meetingMonths = new Set(input.events.filter(e => Number.isFinite(Date.parse(e.event_datetime))).map(e => newYorkMonth(e.event_datetime)));
-  const start = new Map<string, { month: string; sourceEventId: string; end: number }>();
+  const scheduled = scheduledMeetings(input.events);
+  const booked = new Set([...scheduled.values()].map(event => newYorkMonth(event.event_datetime)));
+  const start: StartPlan['start'] = [];
   const skipped: StartSkip[] = [];
-  for (const event of input.events) {
-    if (!Number.isFinite(Date.parse(event.event_datetime))) continue;
-    const end = meetingEnd(event);
-    if (!(end <= input.now.getTime())) continue;
-    const month = followingMonth(newYorkDate(event.event_datetime));
+  for (const [month, event] of scheduled) {
     const reason: StartSkip['reason'] | null = month < current ? 'past_month'
-      : !offeredDays(month, closesAtFor(input.now)).length ? 'too_late'
-        : meetingMonths.has(month) ? 'meeting_already_booked'
-          : input.cycleMonths.has(month) ? 'already_started'
-            : input.heldMonths.has(month) ? 'held' : null;
-    if (reason) { skipped.push({ month, eventId: event.id, reason }); continue; }
-    const prior = start.get(month);
-    if (!prior || end > prior.end) start.set(month, { month, sourceEventId: event.id, end });
+      : booked.has(month) ? 'meeting_already_booked'
+      : input.cycleMonths.has(month) ? 'already_started'
+      : Date.parse(closesAtFor(event.event_datetime)) <= input.now.getTime() ? 'too_late'
+      : input.heldMonths.has(month) ? 'held' : null;
+    if (reason) skipped.push({ month, eventId: event.id, reason });
+    else start.push({ month, sourceEventId: event.id });
   }
-  return { start: [...start.values()].map(({ month, sourceEventId }) => ({ month, sourceEventId })), skipped };
+  return { start, skipped };
 }
 
 async function readHeldMonths(db: Firestore): Promise<Set<string>> {
@@ -271,10 +230,34 @@ export async function runAutomaticStarts(db: Firestore, auth: Auth, now: Date) {
     if (result.held) skipped.push({ month: item.month, eventId: item.sourceEventId, reason: 'held' });
     else started.push(result);
   }
-  // Recovery: a cycle whose invitations were interrupted finishes queueing them (each address still at most once).
+  const scheduled = scheduledMeetings(events);
   let resumed = 0;
-  for (const cycle of cycles) if (!cycle.invites_queued_at) resumed += await queueCycleInvites(db, auth, cycle.id, now);
+  for (const cycle of cycles) {
+    const source = scheduled.get(cycle.target_month!);
+    if (source && isPollOpen(cycle, now.getTime())
+      && (source.id !== cycle.source_event_id || closesAtFor(source.event_datetime) !== cycle.closes_at)) {
+      await openDatePicking(db, { month: cycle.target_month!, openedAt: now, sourceEventId: source.id, createdBy: null });
+    }
+    if (cycle.mail_awaiting_sender) await releaseStagedMail(db, cycle.id);
+    if (!cycle.invites_queued_at) resumed += await queueCycleInvites(db, auth, cycle.id, now);
+  }
   return { started, skipped, resumedInvites: resumed };
+}
+
+/** During rollout the old worker can already serve the calendar. Only this
+ * scheduler releases its prepared mail to the worker with the club sender. */
+async function releaseStagedMail(db: Firestore, pollId: string) {
+  if (!/^(?:Gay I Club|"Gay I Club")\s*</.test(clubEmailFrom())) return;
+  const ref = db.collection('meeting_polls').doc(pollId);
+  await db.runTransaction(async tx => {
+    const poll = await tx.get(ref);
+    if (!poll.data()?.mail_awaiting_sender) return;
+    const rows = await tx.get(db.collection('email_reminders').where('poll_id', '==', pollId));
+    for (const row of rows.docs) {
+      if (row.data().status === 'awaiting_club_sender') tx.update(row.ref, { status: 'pending' });
+    }
+    tx.update(ref, { mail_awaiting_sender: false });
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -310,8 +293,8 @@ export type OrganizerOverview = {
   nextMonthLabel: string;
   nextMonthHeld: boolean;
   nextMonthCycle: CycleSummary | null;
-  /** When the next automatic start happens, if a meeting will start it. */
-  startsAfter: string | null;
+  /** Cutoff set by the preceding scheduled meeting. */
+  scheduledCutoff: string | null;
   cycles: CycleSummary[];
 };
 export type CycleSummary = {
@@ -336,11 +319,11 @@ export async function datePickingOverview(db: Firestore, now = new Date()): Prom
   const latest = dated[dated.length - 1];
   const nextMonth = latest ? followingMonth(newYorkDate(latest.event_datetime)) : followingMonth(newYorkDate(now.toISOString()));
   const cycle = cycles.find(c => c.target_month === nextMonth) ?? null;
-  const end = latest ? meetingEnd(latest) : null;
+  const scheduledCutoff = latest ? closesAtFor(latest.event_datetime) : null;
   return {
     nextMonth, nextMonthLabel: monthLabel(nextMonth), nextMonthHeld: held.has(nextMonth),
     nextMonthCycle: cycle ? summarizeCycle(cycle, now) : null,
-    startsAfter: end !== null && end > now.getTime() ? new Date(end).toISOString() : null,
+    scheduledCutoff,
     cycles: cycles.map(c => summarizeCycle(c, now)).reverse(),
   };
 }
@@ -527,7 +510,7 @@ async function closeCycleOnce(db: Firestore, auth: Auth, cycle: DatePickingCycle
   return db.runTransaction(async tx => {
     const [pollSnap, eventSnap, queueSnap, resultSnap] = await Promise.all([tx.get(pollRef), tx.get(eventRef), tx.get(queueRef), tx.get(resultRef)]);
     const current = adminRowOf<DatePickingCycle>(pollSnap);
-    if (!pollSnap.exists || current.results_queued_at) return null;
+    if (!pollSnap.exists || current.results_queued_at || !current.closes_at || Date.parse(current.closes_at) > now.getTime()) return null;
     // A ballot committed after the ranking was read: rank again with it included.
     if (Number(current.ballot_revision || 0) !== results.ballotRevision) return 'ballots_changed' as const;
     // A meeting with this cycle's ID that the cycle does not point to is an orphan: never reassign it silently.
@@ -587,13 +570,17 @@ export async function runDatePicking(db: Firestore, auth: Auth, now = new Date()
   const starts = await step('start', () => runAutomaticStarts(db, auth, now));
   const reminders = await step('remind', () => runDatePickingReminders(db, auth, now));
   const closes = await step('close', () => runDatePickingCloses(db, auth, now));
+  // A booking just established another meeting date. Open its next vote in
+  // this tick. This pass only starts votes; it cannot close or book recursively.
+  const afterBooking = closes?.booked ? await step('start after booking', () => runAutomaticStarts(db, auth, now)) : null;
+  const started = [...(starts?.started ?? []), ...(afterBooking?.started ?? [])];
   for (const [name, result] of [['remind', reminders], ['close', closes]] as const) {
     for (const failure of result?.failures ?? []) errors.push({ step: `${name} ${failure.pollId}`, error: failure.error });
   }
   return {
-    started: starts?.started.map(s => ({ month: s.month, created: s.created, invitesQueued: s.invitesQueued })) ?? [],
+    started: started.map(s => ({ month: s.month, created: s.created, invitesQueued: s.invitesQueued })),
     skipped: starts?.skipped ?? [],
-    resumedInvites: starts?.resumedInvites ?? 0,
+    resumedInvites: (starts?.resumedInvites ?? 0) + (afterBooking?.resumedInvites ?? 0),
     reminders, closes, errors,
   };
 }

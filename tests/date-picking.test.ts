@@ -11,7 +11,9 @@ import {
   DATE_PICKING_INVITE_KIND, datePickingInviteQueueId, openDatePicking, queueDatePickingInvites, readDatePickingAnswers,
 } from '@/lib/date-picking';
 import { ROOM_BOOKING_LEAD_DAYS, datePickingOptionId, monthDays } from '@/lib/date-picking-days';
-import { datePickingInviteEmail, pollInviteEmail } from '@/lib/emailTemplates';
+// A queued ranked invitation rendered by the released template at 49fed9adf892.
+import archivedInvite from './fixtures/ranked-invitation.json';
+import { datePickingInviteEmail } from '@/lib/emailTemplates';
 import { adminToIso } from '@/lib/firebase/adminDb';
 
 const MONTH = '2027-01';
@@ -22,18 +24,18 @@ const day = (n: number) => datePickingOptionId(POLL, `${MONTH}-${String(n).padSt
 let memory: MemoryFirestore;
 let db: Firestore;
 beforeEach(() => {
-  memory = new MemoryFirestore();
+  memory = new MemoryFirestore({ 'events/meeting': { event_datetime: '2026-12-21T23:30:00Z' } });
   db = memory as unknown as Firestore;
   mocks.db = memory;
 });
 
 describe('opening a month', () => {
-  it('creates one cycle with one option per offered day, closing a week later', async () => {
+  it('creates one cycle with one option per offered day, closing at midnight after the meeting', async () => {
     const result = await openDatePicking(db, { month: MONTH, openedAt: opened, createdBy: 'organizer' });
-    expect(result).toEqual({ pollId: POLL, created: true, held: false, days: monthDays(MONTH), closesAt: '2026-12-22T15:00:00.000Z' });
+    expect(result).toEqual({ pollId: POLL, created: true, held: false, days: monthDays(MONTH), closesAt: '2026-12-22T05:00:00.000Z' });
     const poll = memory.get(`meeting_polls/${POLL}`)!;
     expect(poll).toMatchObject({ kind: 'date_picking', status: 'open', target_month: MONTH, date_only: true, lead_days: ROOM_BOOKING_LEAD_DAYS, ballot_revision: 0, event_id: null });
-    expect(adminToIso(poll.closes_at)).toBe('2026-12-22T15:00:00.000Z');
+    expect(adminToIso(poll.closes_at)).toBe('2026-12-22T05:00:00.000Z');
     expect(memory.paths('meeting_poll_options')).toEqual(monthDays(MONTH).map(date => `meeting_poll_options/${datePickingOptionId(POLL, date)}`));
     expect(memory.get(`meeting_poll_options/${day(11)}`)).toMatchObject({ poll_id: POLL, date_only: true, sort_order: 10 });
   });
@@ -44,21 +46,22 @@ describe('opening a month', () => {
   });
 
   it('does not offer days inside the lead time after closing', async () => {
-    // Opened 28 December: closes 4 January, so the first offered day is 11 January.
+    // December 31 meeting closes at the start of January 1. Seven days of room notice excludes January 1–7.
+    memory.put('events/meeting', { event_datetime: '2026-12-31T23:30:00Z' });
     const result = await openDatePicking(db, { month: MONTH, openedAt: new Date('2026-12-28T17:00:00Z'), createdBy: null });
-    expect(result.days[0]).toBe('2027-01-11');
-    expect(memory.paths('meeting_poll_options')).toHaveLength(21);
-    expect(memory.get(`meeting_poll_options/${day(10)}`)).toBeUndefined();
-    expect(memory.get(`meeting_poll_options/${day(11)}`)).toBeDefined();
+    expect(result.days[0]).toBe('2027-01-08');
+    expect(memory.paths('meeting_poll_options')).toHaveLength(24);
+    expect(memory.get(`meeting_poll_options/${day(7)}`)).toBeUndefined();
+    expect(memory.get(`meeting_poll_options/${day(8)}`)).toBeDefined();
     // A hidden day cannot be saved either.
-    await expect(savePollBallot(POLL, 'member', { unavailableOptionIds: [], preferredOptionIds: [day(10)] }, new Date('2026-12-29T12:00:00Z'))).rejects.toMatchObject({ status: 400 });
+    await expect(savePollBallot(POLL, 'member', { unavailableOptionIds: [], preferredOptionIds: [day(7)] }, new Date('2026-12-29T12:00:00Z'))).rejects.toMatchObject({ status: 400 });
   });
 
   it('fires once: a second start changes nothing and reports the first cycle', async () => {
     await openDatePicking(db, { month: MONTH, openedAt: opened, createdBy: 'organizer' });
     const before = memory.get(`meeting_polls/${POLL}`);
     const again = await openDatePicking(db, { month: MONTH, openedAt: new Date('2026-12-28T17:00:00Z'), createdBy: 'someone-else' });
-    expect(again).toEqual({ pollId: POLL, created: false, held: false, days: monthDays(MONTH), closesAt: '2026-12-22T15:00:00.000Z' });
+    expect(again).toEqual({ pollId: POLL, created: false, held: false, days: monthDays(MONTH), closesAt: '2026-12-22T05:00:00.000Z' });
     expect(memory.get(`meeting_polls/${POLL}`)).toEqual(before);
     expect(memory.paths('meeting_polls')).toHaveLength(1);
     expect(memory.paths('meeting_poll_options')).toHaveLength(31);
@@ -101,7 +104,7 @@ describe('the stored answers the organizer side reads', () => {
   it('reports a member with no saved ballot as no answer, not as available', async () => {
     await savePollBallot(POLL, 'ana', { unavailableOptionIds: [day(3)], preferredOptionIds: [day(16), day(23)] }, new Date('2026-12-16T12:00:00Z'));
     const answers = await readDatePickingAnswers(db, auth, POLL, new Date('2026-12-17T00:00:00Z'));
-    expect(answers).toMatchObject({ pollId: POLL, month: MONTH, open: true, answered: 1, noAnswer: 2, closesAt: '2026-12-22T15:00:00.000Z' });
+    expect(answers).toMatchObject({ pollId: POLL, month: MONTH, open: true, answered: 1, noAnswer: 2, closesAt: '2026-12-22T05:00:00.000Z' });
     expect(answers.members).toEqual([
       { userId: 'ana', answer: 'saved', savedAt: '2026-12-16T12:00:00.000Z', preferredDates: ['2027-01-16', '2027-01-23'], unavailableDates: ['2027-01-03'] },
       { userId: 'ben', answer: 'no_answer', savedAt: null, preferredDates: [], unavailableDates: [] },
@@ -143,7 +146,7 @@ describe('the stored answers the organizer side reads', () => {
 });
 
 describe('the invitation email', () => {
-  const cycle = { id: POLL, target_month: MONTH, closes_at: '2026-12-22T15:00:00.000Z' };
+  const cycle = { id: POLL, target_month: MONTH, closes_at: '2026-12-22T05:00:00.000Z' };
 
   it('has one button, which opens the month calendar', () => {
     const email = datePickingInviteEmail(cycle);
@@ -163,7 +166,7 @@ describe('the invitation email', () => {
 
   it('is built from the poll invitation: same shell, account footer and unsubscribe link, no ranking', () => {
     const calendar = datePickingInviteEmail(cycle).html;
-    const ranked = pollInviteEmail({ id: 'p', title: 'Next meeting', description: null, closes_at: null }, []).html;
+    const ranked = archivedInvite.html;
     const footer = "You're receiving this because you have a Gay I Club account at gayiclub.com.";
     for (const html of [calendar, ranked]) {
       expect(html).toContain(footer);
@@ -173,8 +176,12 @@ describe('the invitation email', () => {
     expect(calendar).not.toMatch(/rank/i);
   });
 
-  it('leaves the old poll invitation as it was', () => {
-    const ranked = pollInviteEmail({ id: 'p', title: 'Next meeting', description: null, closes_at: null }, []);
+  it('leaves the old poll invitation as it was', async () => {
+    const path = 'email_reminders/archived-invite';
+    memory.put(path, { ...archivedInvite, kind: 'poll_invite', status: 'sent' });
+    await queueDatePickingInvites(db, cycle, [{ email: 'member@example.test', user_id: 'member' }], opened);
+    const ranked = memory.get(path)!;
+    expect(ranked).toEqual({ ...archivedInvite, kind: 'poll_invite', status: 'sent' });
     expect(ranked.subject).toBe('Vote: Next meeting');
     expect(ranked.html).toContain('>Rank the dates</a>');
     expect(ranked.html).toContain('/vote/p');

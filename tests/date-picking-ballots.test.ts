@@ -11,7 +11,7 @@ import { adminToIso } from '@/lib/firebase/adminDb';
 
 const MONTH = '2027-01';
 const POLL = 'date-picking-2027-01';
-const opened = new Date('2026-12-15T15:00:00Z'); // closes 2026-12-22T15:00:00Z, all 31 days offered
+const opened = new Date('2026-12-15T15:00:00Z'); // closes 2026-12-22T05:00:00Z, all 31 days offered
 const during = new Date('2026-12-16T12:00:00Z');
 const later = new Date('2026-12-18T09:30:00Z');
 const day = (n: number) => datePickingOptionId(POLL, `${MONTH}-${String(n).padStart(2, '0')}`);
@@ -20,7 +20,7 @@ const ballotPath = (userId: string) => `meeting_poll_ballots/${ballotDocId(POLL,
 let db: MemoryFirestore;
 let allDays: string[];
 beforeEach(async () => {
-  db = new MemoryFirestore();
+  db = new MemoryFirestore({ 'events/meeting': { event_datetime: '2026-12-21T23:30:00Z' } });
   mocks.db = db;
   const cycle = await openDatePicking(db as unknown as Firestore, { month: MONTH, openedAt: opened, createdBy: 'organizer' });
   allDays = cycle.days.map(date => datePickingOptionId(POLL, date));
@@ -68,7 +68,7 @@ describe('Save my dates', () => {
   it('refuses a save at and after closing time and keeps the earlier answer', async () => {
     await savePollBallot(POLL, 'member', { unavailableOptionIds: [day(3)], preferredOptionIds: [day(16)] }, during);
     const before = db.get(ballotPath('member'));
-    for (const late of [new Date('2026-12-22T15:00:00Z'), new Date('2026-12-22T15:00:01Z'), new Date('2027-01-05T00:00:00Z')]) {
+    for (const late of [new Date('2026-12-22T05:00:00Z'), new Date('2026-12-22T05:00:01Z'), new Date('2027-01-05T00:00:00Z')]) {
       await expect(savePollBallot(POLL, 'member', { unavailableOptionIds: [], preferredOptionIds: [day(9)] }, late)).rejects.toMatchObject({ status: 409 });
     }
     expect(db.get(ballotPath('member'))).toEqual(before);
@@ -87,7 +87,7 @@ describe('Save my dates', () => {
   });
 
   it('accepts a save one second before closing', async () => {
-    await expect(savePollBallot(POLL, 'member', { unavailableOptionIds: [], preferredOptionIds: [day(9)] }, new Date('2026-12-22T14:59:59Z'))).resolves.toEqual({ ok: true });
+    await expect(savePollBallot(POLL, 'member', { unavailableOptionIds: [], preferredOptionIds: [day(9)] }, new Date('2026-12-22T04:59:59Z'))).resolves.toEqual({ ok: true });
   });
 
   it.each([
@@ -172,14 +172,18 @@ describe('old ranked polls', () => {
     db.put('meeting_poll_options/r2', { poll_id: 'ranked' });
   });
 
-  it('still take the ranked ballot and store the row they always stored', async () => {
-    await savePollBallot('ranked', 'member', { availableOptionIds: ['r2', 'r1'], unavailableOptionIds: [] }, during);
+  it('retains historical ranked ballots and refuses new ranked writes', async () => {
+    const path = `meeting_poll_ballots/${ballotDocId('ranked', 'member')}`;
+    const original = { poll_id: 'ranked', user_id: 'member', available_option_ids: ['r2', 'r1'], unavailable_option_ids: [], created_at: during, updated_at: during };
+    db.put(path, original);
+    await expect(savePollBallot('ranked', 'member', { availableOptionIds: ['r1', 'r2'], unavailableOptionIds: [] }, later)).rejects.toMatchObject({ status: 410 });
+    expect(db.get(path)).toEqual(original);
     const row = db.get(`meeting_poll_ballots/${ballotDocId('ranked', 'member')}`)!;
     expect(Object.keys(row).sort()).toEqual(['available_option_ids', 'created_at', 'poll_id', 'unavailable_option_ids', 'updated_at', 'user_id']);
     expect(row.available_option_ids).toEqual(['r2', 'r1']);
   });
 
   it('still refuse a calendar ballot', async () => {
-    await expect(savePollBallot('ranked', 'member', { unavailableOptionIds: [], preferredOptionIds: ['r1'] }, during)).rejects.toMatchObject({ status: 400 });
+    await expect(savePollBallot('ranked', 'member', { unavailableOptionIds: [], preferredOptionIds: ['r1'] }, during)).rejects.toMatchObject({ status: 410 });
   });
 });

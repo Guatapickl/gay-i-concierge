@@ -1,0 +1,87 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { Auth } from 'firebase-admin/auth';
+import type { Firestore } from 'firebase-admin/firestore';
+import { MemoryFirestore } from './_memoryFirestore';
+import { FakeAdminAuth } from './_fakeAdminDb';
+
+const state = vi.hoisted(() => ({ db: null as unknown }));
+vi.mock('@/lib/firebase/admin', () => ({ adminDb: () => state.db }));
+import { runDatePicking, datePickingOverview, computeDatePickingResults } from '@/lib/date-picking-organizer';
+import { ballotDocId, savePollBallot } from '@/lib/poll-ballots';
+import { adminToIso } from '@/lib/firebase/adminDb';
+
+const auth = new FakeAdminAuth([{ uid: 'organizer', email: 'host@example.test' }, { uid: 'member', email: 'member@example.test' }]) as unknown as Auth;
+
+describe('monthly date picking from the scheduled meeting', () => {
+  // Robert's January cutoff and the US spring-forward/fall-back calendar dates.
+  it.each([
+    ['2026-12-13T23:30:00Z', '2026-11-30T14:00:00Z', '2027-01', '2026-12-14T05:00:00.000Z', 'EST'],
+    ['2027-03-14T06:30:00Z', '2027-02-01T14:00:00Z', '2027-04', '2027-03-15T04:00:00.000Z', 'EDT'],
+    ['2027-11-07T04:30:00Z', '2027-10-01T14:00:00Z', '2027-12', '2027-11-08T05:00:00.000Z', 'EST'],
+  ])('%s opens %s with an exclusive New York cutoff', async (meeting, known, month, cutoff, zone) => {
+    const memory = new MemoryFirestore({
+      'events/monthly': { event_datetime: meeting },
+      'meeting_automation_config/default': { ownerUid: 'organizer', defaultMeetingTime: '18:30', defaultMeetingLocation: 'Test room' },
+    });
+    state.db = memory;
+    const db = memory as unknown as Firestore;
+    const tick = (now: Date) => runDatePicking(db, auth, now);
+    const opened = new Date(known);
+    const end = Date.parse(cutoff);
+    const pollId = 'date-picking-' + month;
+    const path = 'meeting_polls/' + pollId;
+    const ballot = { preferredOptionIds: [], unavailableOptionIds: [] };
+    const [first, second] = await Promise.all([tick(opened), tick(opened)]);
+    expect([...first.errors, ...second.errors]).toEqual([]);
+    expect([...first.started, ...second.started].filter(row => row.created)).toHaveLength(1);
+    expect(adminToIso(memory.get(path)?.closes_at)).toBe(cutoff);
+    expect((await datePickingOverview(db, opened)).nextMonthCycle?.closesAt).toBe(cutoff);
+    expect((await computeDatePickingResults(db, auth, month, opened)).closesAt).toBe(cutoff);
+    const mail = () => memory.paths('email_reminders').map(p => memory.get(p)!).filter(row => row.poll_id === pollId);
+    expect(mail().filter(row => row.kind === 'date_picking_invite')).toHaveLength(2);
+    await tick(new Date(end - 1));
+    expect(mail().filter(row => row.kind === 'date_picking_reminder')).toHaveLength(2);
+    for (const row of mail()) expect(row.body_text).toContain('12:00 AM ' + zone);
+    await savePollBallot(pollId, 'member', ballot, new Date(end - 1));
+    const stored = memory.get('meeting_poll_ballots/' + ballotDocId(pollId, 'member'));
+    for (const ms of [end, end + 1]) {
+      await expect(savePollBallot(pollId, 'member', ballot, new Date(ms))).rejects.toMatchObject({ status: 409 });
+    }
+    const [a, b] = await Promise.all([tick(new Date(end)), tick(new Date(end))]);
+    expect([...a.errors, ...b.errors]).toEqual([]);
+    expect(a.closes!.booked + b.closes!.booked).toBe(1);
+    expect(memory.get(path)?.status).toBe('closed');
+    await tick(new Date(end + 1));
+    expect(memory.get('meeting_poll_ballots/' + ballotDocId(pollId, 'member'))).toEqual(stored);
+    expect(mail().filter(row => row.kind === 'date_picking_invite')).toHaveLength(2);
+    expect(mail().filter(row => row.kind === 'date_picking_results')).toHaveLength(1);
+    expect(mail().filter(row => row.kind === 'date_picking_booked')).toHaveLength(2);
+  });
+});
+
+it('keeps staged launch mail away from the old sender and releases it once with the original deadline', async () => {
+  const { openDatePicking } = await import('@/lib/date-picking');
+  const memory = new MemoryFirestore({ 'events/dec': { event_datetime: '2026-12-13T23:30:00Z' } });
+  const db = memory as unknown as Firestore;
+  const now = new Date('2026-11-30T14:00:00Z');
+  const args = { month: '2027-01', openedAt: now, createdBy: null, stagedAudience: [{ email: 'member@example.test', user_id: 'member' }] };
+  expect((await openDatePicking(db, args)).created).toBe(true);
+  expect((await openDatePicking(db, args)).created).toBe(false);
+  const rows = () => memory.paths('email_reminders').map(p => memory.get(p)!);
+  expect(rows().map(r => r.status)).toEqual(['awaiting_club_sender', 'awaiting_club_sender']);
+  const cycle = memory.get('meeting_polls/date-picking-2027-01')!;
+  expect(cycle.invites_queued_at).toBeTruthy();
+  expect(cycle.reminder_queued_at).toBeTruthy();
+  for (const row of rows()) expect(row.body_text).toContain('December 14 at 12:00 AM EST');
+  vi.stubEnv('EMAIL_FROM', 'Old sender <noreply@example.test>');
+  try {
+    await runDatePicking(db, auth, now);
+    expect(rows().every(row => row.status === 'awaiting_club_sender')).toBe(true);
+  } finally { vi.unstubAllEnvs(); }
+  await Promise.all([runDatePicking(db, auth, now), runDatePicking(db, auth, now)]);
+  expect(rows().map(r => r.status)).toEqual(['pending', 'pending']);
+  expect(adminToIso(rows().find(r => r.kind === 'date_picking_reminder')!.send_at)).toBe('2026-12-03T15:00:00.000Z');
+  const before = rows();
+  await runDatePicking(db, auth, now);
+  expect(rows()).toEqual(before);
+});

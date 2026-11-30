@@ -6,7 +6,7 @@
  * One cycle is one `meeting_polls` document of kind `date_picking` with one
  * `meeting_poll_options` document per offered day.
  */
-import { newYorkDate } from './poll-scheduling';
+import { newYorkDate, newYorkMeetingTime } from './poll-scheduling';
 
 /**
  * Days of notice the Center needs to reserve a room. A day is offered only
@@ -19,11 +19,18 @@ import { newYorkDate } from './poll-scheduling';
 export const ROOM_BOOKING_LEAD_DAYS = 7;
 
 /**
- * How long voting stays open after the invitation goes out.
- * Source: the plan's section 4, row "A week to vote": "Closes seven days
- * after the email goes out."
+ * The reminder goes on day four of voting, counting the day the
+ * invitation went out as day one, at 10 am New York time.
+ * Source: the plan's section 4, "One email at 10 am on day four, only to
+ * members who have not saved their dates. Never a second one."
  */
-export const VOTING_DAYS = 7;
+export const REMINDER_DAY = 4;
+export const REMINDER_TIME = '10:00';
+
+/** When the reminder for a cycle opened at `openedAt` is due. */
+export function reminderDueAt(openedAt: string): string {
+  return newYorkMeetingTime(addDays(newYorkDate(openedAt), REMINDER_DAY - 1), REMINDER_TIME);
+}
 
 export const DATE_PICKING_KIND = 'date_picking';
 
@@ -64,8 +71,9 @@ export function monthDays(month: string): string[] {
   return Array.from({ length: count }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
 }
 
-export function closesAtFor(openedAt: Date): string {
-  return new Date(openedAt.getTime() + VOTING_DAYS * DAY_MS).toISOString();
+/** Robert's November 30 decision: midnight ending the preceding meeting's New York date. */
+export function closesAtFor(meetingAt: string | Date): string {
+  return newYorkMeetingTime(addDays(newYorkDate(meetingAt instanceof Date ? meetingAt.toISOString() : meetingAt), 1), '00:00');
 }
 
 /** The first day that leaves the room lead time after voting closes (New York calendar days). */

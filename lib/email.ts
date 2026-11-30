@@ -26,9 +26,13 @@ export type SendEmailResult =
 
 const DEFAULT_FROM = 'Gay I Club <noreply@gayiclub.com>';
 
+export function clubEmailFrom() {
+  return process.env.EMAIL_FROM || DEFAULT_FROM;
+}
+
 export async function sendEmail(args: SendEmailArgs): Promise<SendEmailResult> {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = args.from || process.env.EMAIL_FROM || DEFAULT_FROM;
+  const from = args.from || clubEmailFrom();
 
   if (!apiKey) {
     if (process.env.NODE_ENV !== 'production') {

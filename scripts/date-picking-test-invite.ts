@@ -47,6 +47,8 @@ async function main() {
   const { listAccountEmails } = await import('@/lib/meetingReminders');
   const { DATE_PICKING_INVITE_KIND, datePickingInviteQueueId, queueDatePickingInvites } = await import('@/lib/date-picking');
   const { closesAtFor, isMonth } = await import('@/lib/date-picking-days');
+  const { scheduledMeetings } = await import('@/lib/date-picking');
+  const { adminRowOf } = await import('@/lib/firebase/adminDb');
   const { newYorkDate } = await import('@/lib/poll-scheduling');
   const db = adminDb();
 
@@ -93,7 +95,10 @@ async function main() {
   }
   const before = (await db.collection('email_reminders').where('kind', '==', DATE_PICKING_INVITE_KIND).get()).size;
   const now = new Date();
-  const result = await queueDatePickingInvites(db, { id: cycleId, target_month: month, closes_at: closesAtFor(now) }, recipients.map(email => ({ email, user_id: null })), now);
+  const meetings = (await db.collection('events').get()).docs.map(d => adminRowOf<{ id: string; event_datetime: string }>(d));
+  const meeting = scheduledMeetings(meetings).get(month);
+  if (!meeting) throw new Error('Schedule the preceding meeting before testing its invitation.');
+  const result = await queueDatePickingInvites(db, { id: cycleId, target_month: month, closes_at: closesAtFor(meeting.event_datetime) }, recipients.map(email => ({ email, user_id: null })), now, { testInbox: true });
   const all = await db.collection('email_reminders').where('kind', '==', DATE_PICKING_INVITE_KIND).get();
   const everyRecipient = [...new Set(all.docs.map(d => String(d.data().recipient_email)))].sort();
   console.log(JSON.stringify({

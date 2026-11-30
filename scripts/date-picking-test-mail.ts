@@ -4,7 +4,7 @@
  *
  * How: the real scheduler code (`runDatePicking` in
  * lib/date-picking-organizer.ts) runs a whole month against an IN-MEMORY
- * database whose only accounts are the test inboxes: a meeting ends, the
+ * database whose only accounts are the test inboxes: a meeting is scheduled, the
  * cycle opens and invites, one test member saves, the day-four reminder goes
  * to the one who has not, the organizer saves, voting closes, the top day is
  * booked and the results and booking emails are queued. The rows that run
@@ -51,14 +51,14 @@ if (!project || (apply && status) || !/^[a-z0-9-]+$/.test(batch)) { console.erro
 if (!livePlan && (![organizer, saver, silent].every(e => e && EMAIL.test(e)) || new Set([organizer, saver, silent]).size !== 3)) { console.error(usage); process.exit(2); }
 process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = project;
 
-/** The scenario's clock: the 13 December meeting at 6:30 pm New York, then one voting week. */
+/** The scenario's clock: the 13 December meeting at 6:30 pm New York, known in advance. */
 const MEETING_AT = '2026-12-13T23:30:00.000Z';
 const STEPS = {
-  meetingEnded: new Date('2026-12-14T01:35:00Z'),
-  saverSaves: new Date('2026-12-15T12:00:00Z'),
-  reminderDue: new Date('2026-12-16T15:00:00Z'),
-  organizerSaves: new Date('2026-12-17T12:00:00Z'),
-  votingClosed: new Date('2026-12-21T01:40:00Z'),
+  meetingScheduled: new Date('2026-11-30T14:00:00Z'),
+  saverSaves: new Date('2026-12-01T12:00:00Z'),
+  reminderDue: new Date('2026-12-03T15:00:00Z'),
+  organizerSaves: new Date('2026-12-04T12:00:00Z'),
+  votingClosed: new Date('2026-12-14T05:00:00Z'),
 };
 const LOCATION = 'LGBTQ center, 208 W 13th St, room 304';
 
@@ -89,7 +89,7 @@ async function simulate() {
   });
   const log: Record<string, unknown>[] = [];
   const tick = async (label: string, at: Date) => { const result = await runDatePicking(db, auth as unknown as Auth, at); log.push({ step: label, at: at.toISOString(), result }); if (result.errors.length) throw new Error(`${label}: ${JSON.stringify(result.errors)}`); };
-  await tick('meeting ended', STEPS.meetingEnded);
+  await tick('meeting scheduled', STEPS.meetingScheduled);
   save('test-saver', [8, 20], [22], STEPS.saverSaves);
   await tick('day four, 10 am', STEPS.reminderDue);
   save('test-organizer', [20], [8], STEPS.organizerSaves);
@@ -105,7 +105,8 @@ async function main() {
 
   if (livePlan) {
     // Read-only: what the scheduler would decide now, from the live meetings, cycles and holds.
-    const { planAutomaticStarts, meetingEnd } = await import('@/lib/date-picking-organizer');
+    const { planAutomaticStarts } = await import('@/lib/date-picking-organizer');
+    const { closesAtFor } = await import('@/lib/date-picking-days');
     const now = new Date();
     const [events, cycles, holds] = await Promise.all([db.collection('events').get(), db.collection('meeting_polls').where('kind', '==', 'date_picking').get(), db.collection('date_picking_controls').get()]);
     const rows = events.docs.map(d => adminRowOf<{ id: string; event_datetime: string; end_datetime?: string }>(d));
@@ -113,7 +114,7 @@ async function main() {
     const config = (await db.collection('meeting_automation_config').doc('default').get()).data() || {};
     console.log(JSON.stringify({
       mode: 'live-plan (read-only)', project, checkedAt: now.toISOString(),
-      meetings: rows.map(r => ({ id: r.id, start: r.event_datetime, scheduledEnd: new Date(meetingEnd(r)).toISOString() })).sort((a, b) => a.start.localeCompare(b.start)),
+      meetings: rows.map(r => ({ id: r.id, start: r.event_datetime, votingCutoff: closesAtFor(r.event_datetime) })).sort((a, b) => a.start.localeCompare(b.start)),
       dateCycles: cycles.docs.map(d => d.id), holds: holds.docs.map(d => ({ month: d.id, held: d.data().held === true })),
       wouldStartNow: plan.start, skipped: plan.skipped,
       configForBooking: { ownerUidSet: typeof config.ownerUid === 'string' && !!config.ownerUid, defaultMeetingTime: config.defaultMeetingTime ?? null, defaultMeetingLocationSet: typeof config.defaultMeetingLocation === 'string' && !!config.defaultMeetingLocation, oldAutomationEnabled: config.enabled ?? null },

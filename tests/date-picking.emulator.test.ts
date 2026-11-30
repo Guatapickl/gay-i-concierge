@@ -22,6 +22,7 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore da
   // Each test takes its own far-future month so reruns and parallel files never share a cycle.
   const baseYear = 2400 + randomInt(0, 500);
   let monthIndex = 0;
+  const meetingIds: string[] = [];
   const pollIds: string[] = [];
   const queueIds: string[] = [];
   let app: App;
@@ -45,6 +46,7 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore da
   });
   afterAll(async () => {
     if (!db) return;
+    await Promise.all(meetingIds.map(id => db.collection('events').doc(id).delete()));
     for (const pollId of pollIds) {
       for (const collection of ['meeting_poll_options', 'meeting_poll_ballots']) {
         const docs = await db.collection(collection).where('poll_id', '==', pollId).get();
@@ -57,17 +59,21 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore da
     await deleteApp(app);
   });
 
-  function nextMonth() {
+  async function nextMonth() {
     const month = `${baseYear}-${String(++monthIndex).padStart(2, '0')}`;
     pollIds.push(datePickingPollId(month));
-    // Opened on the 10th of the month two months earlier, so every day of the target month is offered.
-    const openedAt = new Date(Date.UTC(baseYear, monthIndex - 3, 10, 15));
-    return { month, pollId: datePickingPollId(month), openedAt, during: new Date(openedAt.getTime() + 86_400_000), after: new Date(openedAt.getTime() + 8 * 86_400_000) };
+    // Each preceding meeting supplies its following month's exclusive cutoff.
+    const meeting = new Date(Date.UTC(baseYear, monthIndex - 2, 15, 23));
+    const openedAt = new Date(Date.UTC(baseYear, monthIndex - 2, 10, 15));
+    const id = `${run}-${month}`;
+    meetingIds.push(id);
+    await db.collection('events').doc(id).set({ event_datetime: meeting });
+    return { month, pollId: datePickingPollId(month), openedAt, during: new Date(Date.UTC(baseYear, monthIndex - 2, 12)), after: new Date(Date.UTC(baseYear, monthIndex - 2, 17)) };
   }
   const ballotOf = async (pollId: string, userId: string) => (await db.collection('meeting_poll_ballots').doc(ballotDocId(pollId, userId)).get()).data();
 
   it('simultaneous starts create one cycle', async () => {
-    const { month, pollId, openedAt } = nextMonth();
+    const { month, pollId, openedAt } = await nextMonth();
     const results = await Promise.all(Array.from({ length: 5 }, (_, i) => openDatePicking(db, { month, openedAt, createdBy: `starter-${i}` })));
     expect(results.filter(r => r.created)).toHaveLength(1);
     expect(new Set(results.map(r => r.closesAt)).size).toBe(1);
@@ -77,7 +83,7 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore da
   }, 60000);
 
   it('simultaneous saves from one member leave one whole ballot', async () => {
-    const { month, pollId, openedAt, during } = nextMonth();
+    const { month, pollId, openedAt, during } = await nextMonth();
     const { days } = await openDatePicking(db, { month, openedAt, createdBy: null });
     const ids = days.map(date => datePickingOptionId(pollId, date));
     // Six different answers at once: answer i marks day i unavailable and the three days after it preferred.
@@ -99,7 +105,7 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore da
   }, 60000);
 
   it('simultaneous saves from different members are all kept', async () => {
-    const { month, pollId, openedAt, during } = nextMonth();
+    const { month, pollId, openedAt, during } = await nextMonth();
     const { days } = await openDatePicking(db, { month, openedAt, createdBy: null });
     const ids = days.map(date => datePickingOptionId(pollId, date));
     const members = Array.from({ length: 5 }, (_, i) => `member-${i}`);
@@ -119,7 +125,7 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore da
   }, 60000);
 
   it('a second save replaces the first and a save after closing is refused', async () => {
-    const { month, pollId, openedAt, during, after } = nextMonth();
+    const { month, pollId, openedAt, during, after } = await nextMonth();
     const { days } = await openDatePicking(db, { month, openedAt, createdBy: null });
     const ids = days.map(date => datePickingOptionId(pollId, date));
     await savePollBallot(pollId, 'member', { unavailableOptionIds: [ids[0]], preferredOptionIds: ids.slice(1) }, during);
@@ -135,7 +141,7 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore da
   }, 60000);
 
   it('simultaneous invitation requests queue one row per address', async () => {
-    const { month, pollId, openedAt } = nextMonth();
+    const { month, pollId, openedAt } = await nextMonth();
     const { closesAt } = await openDatePicking(db, { month, openedAt, createdBy: null });
     const email = `inbox-${run}@example.test`;
     queueIds.push(datePickingInviteQueueId(pollId, email));

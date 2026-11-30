@@ -48,44 +48,54 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore: d
     await deleteApp(app);
   });
 
-  it('a test meeting whose end has passed opens one cycle, even with five scheduler runs at once', async () => {
-    const at = new Date('2026-12-14T01:35:00Z');
+  it('a scheduled December meeting opens January in November, even with five scheduler runs at once', async () => {
+    const at = new Date('2026-11-30T14:00:00Z');
     const runs = await Promise.all(Array.from({ length: 5 }, () => runDatePicking(db, auth, at)));
     expect(runs.flatMap(r => r.errors)).toEqual([]);
     expect(runs.flatMap(r => r.started).filter(s => s.created)).toHaveLength(1);
     const polls = await db.collection('meeting_polls').get();
     expect(polls.docs.map(d => d.id)).toEqual([POLL]);
+    expect(polls.docs[0].get('closes_at').toDate().toISOString()).toBe('2026-12-14T05:00:00.000Z');
     const invites = await db.collection('email_reminders').where('kind', '==', 'date_picking_invite').get();
     expect(invites.docs.map(d => d.data().recipient_email).sort()).toEqual(['ana@example.test', 'ben@example.test', 'cy@example.test', 'organizer@example.test']);
     // Running again later creates nothing more.
-    const again = await runDatePicking(db, auth, new Date('2026-12-14T02:00:00Z'));
+    const again = await runDatePicking(db, auth, new Date('2026-11-30T15:00:00Z'));
     expect(again.started).toEqual([]);
     expect((await db.collection('meeting_polls').get()).size).toBe(1);
     expect((await db.collection('email_reminders').get()).size).toBe(4);
   }, 60000);
 
   it('the reminder goes once, only to members with no saved ballot', async () => {
-    await savePollBallot(POLL, 'robert', { preferredOptionIds: [day(15)], unavailableOptionIds: [day(8)] }, new Date('2026-12-15T12:00:00Z'));
-    await savePollBallot(POLL, 'ana', { preferredOptionIds: [day(8), day(20)], unavailableOptionIds: [day(22)] }, new Date('2026-12-15T12:00:00Z'));
-    const at = new Date('2026-12-16T15:00:00Z');
+    await savePollBallot(POLL, 'robert', { preferredOptionIds: [day(15)], unavailableOptionIds: [day(8)] }, new Date('2026-12-01T12:00:00Z'));
+    await savePollBallot(POLL, 'ana', { preferredOptionIds: [day(8), day(20)], unavailableOptionIds: [day(22)] }, new Date('2026-12-01T12:00:00Z'));
+    const at = new Date('2026-12-03T15:00:00Z');
     const runs = await Promise.all([runDatePicking(db, auth, at), runDatePicking(db, auth, at)]);
     expect(runs.flatMap(r => r.errors)).toEqual([]);
-    await runDatePicking(db, auth, new Date('2026-12-18T15:00:00Z'));
+    await runDatePicking(db, auth, new Date('2026-12-05T15:00:00Z'));
     const reminders = await db.collection('email_reminders').where('kind', '==', 'date_picking_reminder').get();
     expect(reminders.docs.map(d => d.data().recipient_email).sort()).toEqual(['ben@example.test', 'cy@example.test']);
+    expect(reminders.docs[0].get('body_text')).toMatch(/Monday, December 14.*12:00\sAM EST/);
   }, 60000);
 
   it('closing books the top day once at 6:30 pm in the saved place and emails Robert and members once', async () => {
-    await savePollBallot(POLL, 'ben', { preferredOptionIds: [day(8), day(20)], unavailableOptionIds: [day(15)] }, new Date('2026-12-17T12:00:00Z'));
-    const at = new Date('2026-12-21T01:40:00Z');
+    const at = new Date('2026-12-14T05:00:00Z');
+    const ballot = { preferredOptionIds: [day(8), day(20)], unavailableOptionIds: [day(15)] };
+    await savePollBallot(POLL, 'ben', ballot, new Date(at.getTime() - 1));
+    await expect(savePollBallot(POLL, 'cy', ballot, at)).rejects.toMatchObject({ status: 409 });
+    await expect(savePollBallot(POLL, 'cy', ballot, new Date(at.getTime() + 1))).rejects.toMatchObject({ status: 409 });
     const runs = await Promise.all(Array.from({ length: 3 }, () => runDatePicking(db, auth, at)));
     expect(runs.flatMap(r => r.errors)).toEqual([]);
-    await runDatePicking(db, auth, new Date('2026-12-21T02:00:00Z'));
+    await runDatePicking(db, auth, new Date('2026-12-14T05:05:00Z'));
     const event = await db.collection('events').doc(pollEventId(POLL)).get();
     expect(event.data()).toMatchObject({ title: 'Gay I Club Meeting', location: 'Test room', source_poll_id: POLL });
     // The 8th is dropped (Robert cannot make it); the 20th has nobody unavailable and two preferring it.
     expect(event.data()!.event_datetime.toDate().toISOString()).toBe('2027-01-20T23:30:00.000Z');
     expect((await db.collection('events').get()).size).toBe(2);
+    const february = await db.collection('meeting_polls').doc('date-picking-2027-02').get();
+    expect(february.data()).toMatchObject({ status: 'open', source_event_id: event.id });
+    expect(february.get('closes_at').toDate().toISOString()).toBe('2027-01-21T05:00:00.000Z');
+    const februaryRows = await db.collection('email_reminders').where('poll_id', '==', february.id).get();
+    expect(februaryRows.docs.map(row => row.get('kind'))).toEqual(Array(4).fill('date_picking_invite'));
     const results = await db.collection('email_reminders').where('kind', '==', 'date_picking_results').get();
     expect(results.docs.map(d => d.data().recipient_email)).toEqual(['organizer@example.test']);
     expect(results.docs[0].data().body_text).toContain('Did not answer: Cy');
