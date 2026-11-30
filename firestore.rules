@@ -121,15 +121,14 @@ service cloud.firestore {
     match /meeting_automation_config/{id} { allow read, write: if false; }
     match /meeting_automation_requests/{document=**} { allow read, write: if false; }
 
-    // ---- meeting date polls
+    // Date picking writes through the Admin SDK. Historical polls and options stay readable.
     match /meeting_polls/{id} {
       allow read: if signedIn();
-      allow create, update, delete: if isAdmin();
+      allow write: if false;
     }
     match /meeting_poll_options/{id} {
       allow read: if signedIn();
-      allow create, delete: if isAdmin();
-      allow update: if false;
+      allow write: if false;
     }
     // Complete ballots are validated and saved atomically by the API.
     // Legacy votes remain readable for historical responses, never client-writable.

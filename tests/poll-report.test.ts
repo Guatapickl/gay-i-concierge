@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { buildPollReport, buildTieQuestion, type PollReportInput } from '../lib/poll-report';
+import type { Firestore } from 'firebase-admin/firestore';
+import { readPollHistory } from '@/lib/poll-history';
+import { MemoryFirestore } from './_memoryFirestore';
+import { GET as listQuestions } from '@/app/api/automation/owner-questions/route';
+import { buildPollReport, type PollReportInput } from '../lib/poll-report';
 
 const base: PollReportInput = {
   pollId: 'september', title: 'September meeting', deadline: 'September 13, 2026 at 6 PM ET',
@@ -19,13 +23,14 @@ describe('buildPollReport', () => {
     expect(report.text).toContain('With 2 original options, rank 1 earns 2 points');
     expect(report.text).toContain('Unavailable and unanswered dates earn zero points.');
   });
-  it('includes booking details and the owner poll link', () => {
+  it('includes booking details and the archived poll ID', () => {
     const report = buildPollReport({ ...base, eventUrl: 'https://gayiclub.com/events/meeting-september', eventWhen: 'September 19 at 3 PM ET', location: 'Community room' });
     expect(report.text).toContain('Meeting booked');
     expect(report.text).toContain('September 19 at 3 PM ET');
     expect(report.text).toContain('Location: Community room');
     expect(report.html).toContain('href="https://gayiclub.com/events/meeting-september"');
-    expect(report.text).toContain('https://gayiclub.com/vote/september');
+    expect(report.text).toContain('Archived poll: september');
+    expect(report.text).not.toContain('/vote/');
   });
   it.each([
     ['no_responses', 'No members responded'],
@@ -48,19 +53,19 @@ describe('buildPollReport', () => {
     expect(report.text).toContain('Responses: 0 of 5 members; 5 did not respond.');
     expect(report.text).toContain("0 available; 0 can't make this date; 0 unanswered");
   });
-  it('shows tied options and requests an owner decision', () => {
+  it('shows the saved tied options and historical decision status', () => {
     const report = buildPollReport({ ...base, outcome: 'awaiting_tie_break', tiedOptionIds: ['a', 'b'] });
     expect(report.text).toContain('Tied dates: September 19; September 26.');
-    expect(report.text).toContain('Choose the winning date in your Praxis questionnaire or on the poll page.');
+    expect(report.text).toContain('The recorded outcome was awaiting an owner decision.');
     expect(report.text).toContain('No meeting has been booked.');
     expect(report.text).toContain('Ties are decided by Robert, never by the earliest date or first-choice count.');
   });
-  it('escapes hostile display values and encodes the poll ID', () => {
+  it('escapes hostile display values and the archived poll ID', () => {
     const report = buildPollReport({ ...base, pollId: 'x"/<script>', title: '<script>alert("x")</script>\r\nBcc: evil', rows: [{ ...base.rows[0], label: '<img src=x onerror="x">' }], eventWhen: '<b>today</b>', location: '<iframe>' });
     expect(report.html).not.toContain('<script>');
     expect(report.html).not.toContain('<img');
     expect(report.html).toContain('&lt;img src=x onerror=&quot;x&quot;&gt;');
-    expect(report.html).toContain('https://gayiclub.com/vote/x%22%2F%3Cscript%3E');
+    expect(report.html).toContain('Archived poll: x&quot;/&lt;script&gt;');
     expect(report.subject).not.toMatch(/[\r\n]/);
   });
   it.each(['javascript:alert(1)', 'https://evil.example/events/x', 'https://gayiclub.com@evil.example/events/x', 'https://gayiclub.com/events/x?redirect=evil', 'https://gayiclub.com/events/x#evil'])('omits unsafe event URL %s', eventUrl => {
@@ -70,16 +75,23 @@ describe('buildPollReport', () => {
   });
 });
 
-describe('buildTieQuestion', () => {
-  it('builds the existing Praxis choice request using only supplied tied rows', () => {
-    const request = buildTieQuestion({ pollId: 'september', title: 'September meeting', rows: base.rows, reportText: 'Poll report', expiresAt: '2026-09-18T22:00:00Z' });
-    expect(request).toMatchObject({ id: 'tie-september', recipientName: 'Robert', expiresAt: '2026-09-18T22:00:00Z', questions: [{ id: 'winning_date', kind: 'choice', options: ['September 19', 'September 26'], required: true }] });
-    expect(request.body).toContain('Poll report');
-    expect(request.body).toContain('Choose one tied date');
+describe('archived owner choices', () => {
+  async function readDecision(choices: typeof base.rows) {
+    const db = new MemoryFirestore({
+      'meeting_polls/september': { title: 'September meeting' },
+      'poll_owner_decisions/tie-september': { pollId: 'september', state: 'pending', choices, reportText: 'Poll report', expiresAt: '2026-09-18T22:00:00Z' },
+    });
+    const response = listQuestions(new Request('https://gayiclub.com/api/automation/owner-questions'));
+    expect(response.status).toBe(410);
+    expect(await response.json()).not.toHaveProperty('requests');
+    return (await readPollHistory(db as unknown as Firestore, 'september'))!.decision;
+  }
+  it('preserves only the recorded tied choices and report without reissuing the question', async () => {
+    expect(await readDecision(base.rows)).toEqual({ pollId:'september', state:'pending', choices:base.rows, reportText:'Poll report', expiresAt:'2026-09-18T22:00:00Z' });
   });
-  it('rejects ambiguous duplicate labels and fewer than two choices', () => {
-    const input = { pollId: 'p', title: 'Title', reportText: '', expiresAt: '2026-09-18T22:00:00Z' };
-    expect(() => buildTieQuestion({ ...input, rows: [base.rows[0], { ...base.rows[1], label: base.rows[0].label }] })).toThrow(/unique/i);
-    expect(() => buildTieQuestion({ ...input, rows: [base.rows[0]] })).toThrow(/two/i);
+  it('does not issue a choice for duplicate labels or a single stored option', async () => {
+    for (const choices of [[base.rows[0], {...base.rows[1],label:base.rows[0].label}], [base.rows[0]]]) {
+      expect(await readDecision(choices)).toMatchObject({ choices, state:'pending' });
+    }
   });
 });

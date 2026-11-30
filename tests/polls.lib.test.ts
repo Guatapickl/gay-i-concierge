@@ -1,88 +1,120 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
+import type { Firestore } from 'firebase-admin/firestore';
+import { readPollHistory } from '@/lib/poll-history';
+import { MemoryFirestore, type Row } from './_memoryFirestore';
 
-// tallyPoll is pure; stub the Firebase client so importing lib/polls needs no env.
-vi.mock('@/lib/firebase/client', () => ({ db: {}, firebaseAuth: {} }));
-vi.mock('@/lib/firebase/authClient', () => ({ currentUser: async () => null }));
-import { tallyPoll, selectPollWinner, mergePollVotes } from '@/lib/polls';
-import type { MeetingPollOption, MeetingPollVote } from '@/types/supabase';
-
-const opt = (id: string, dt: string): MeetingPollOption => ({
-  id, poll_id: 'p', option_datetime: dt, label: null, sort_order: 0,
+const vote = (user: string, option: string, rank: number | null, available = true) => ({
+  poll_id: 'p',
+  option_id: option,
+  user_id: user,
+  rank,
+  available,
 });
-const vote = (user: string, option: string, rank: number): MeetingPollVote => ({
-  id: `${user}-${option}`, poll_id: 'p', option_id: option, user_id: user, rank, created_at: '',
-});
-
-describe('tallyPoll', () => {
-  const options = [
-    opt('sep12', '2026-09-12T23:00:00Z'),
-    opt('sep13', '2026-09-13T23:00:00Z'),
-    opt('sep19', '2026-09-19T23:00:00Z'),
-    opt('sep20', '2026-09-20T23:00:00Z'),
-  ];
-
-  it('scores with a Borda count and orders best first', () => {
+const record = (key: string, row: Row) => [key, row];
+async function history(votes: Row[], outcome?: Row, other: Record<string, Row> = {}) {
+  const memory = new MemoryFirestore({
+    'meeting_polls/p': { title: 'September', status: 'closed' },
+    'meeting_poll_options/b': { poll_id: 'p', sort_order: 1 },
+    'meeting_poll_options/a': { poll_id: 'p', sort_order: 0 },
+    'meeting_poll_votes/unrelated': { poll_id: 'another', rank: 1 },
+    ...Object.fromEntries(votes.map((row, i) => record(`meeting_poll_votes/v${i}`, row))),
+    ...(outcome && { 'poll_outcomes/p': outcome }),
+    ...other,
+  });
+  const archive = await readPollHistory(memory as unknown as Firestore, 'p');
+  expect(archive?.poll.id).toBe('p');
+  expect(archive?.options.map((o) => o.id)).toEqual(['a', 'b']);
+  expect(archive?.votes).toHaveLength(votes.length);
+  expect(memory.commits).toBe(0);
+  return archive!;
+}
+describe('archived ranked outcomes', () => {
+  it('reads the recorded points, ordering, first choices and average ranks without rescoring', async () => {
     const votes = [
-      // alice: 19 > 12 > 13 > 20
-      vote('alice', 'sep19', 1), vote('alice', 'sep12', 2), vote('alice', 'sep13', 3), vote('alice', 'sep20', 4),
-      // bob: 12 > 19 > 20 > 13
-      vote('bob', 'sep12', 1), vote('bob', 'sep19', 2), vote('bob', 'sep20', 3), vote('bob', 'sep13', 4),
-      // carol: 19 > 20 > 12 > 13
-      vote('carol', 'sep19', 1), vote('carol', 'sep20', 2), vote('carol', 'sep12', 3), vote('carol', 'sep13', 4),
+      ['alice', ['sep19', 'sep12', 'sep13', 'sep20']],
+      ['bob', ['sep12', 'sep19', 'sep20', 'sep13']],
+      ['carol', ['sep19', 'sep20', 'sep12', 'sep13']],
+    ] as const;
+    const rows = [
+      { optionId: 'sep19', points: 11, firstChoice: 2, avgRank: 4 / 3 },
+      { optionId: 'sep12', points: 9, firstChoice: 1, avgRank: 2 },
+      { optionId: 'sep20', points: 6, firstChoice: 0, avgRank: 3 },
+      { optionId: 'sep13', points: 4, firstChoice: 0, avgRank: 11 / 3 },
     ];
-    const t = tallyPoll(options, votes);
-    expect(t.voters).toBe(3);
-    expect(t.ranked.map(r => r.option.id)).toEqual(['sep19', 'sep12', 'sep20', 'sep13']);
-    expect(t.ranked[0].points).toBe(4 + 3 + 4); // 11
-    expect(t.ranked[0].firstChoice).toBe(2);
-    expect(t.ranked[3].avgRank).toBeCloseTo((3 + 4 + 4) / 3);
+    const archived = await history(
+      votes.flatMap(([user, choices]) => choices.map((id, i) => vote(user, id, i + 1))),
+      { rows, respondents: 3 },
+    );
+    expect(archived.outcome).toMatchObject({ respondents: 3, rows });
+    expect(archived.votes.map((v) => [v.user_id, v.option_id, v.rank]).sort()).toEqual(
+      votes.flatMap(([user, choices]) => choices.map((id, i) => [user, id, i + 1])).sort(),
+    );
   });
-
-  it('keeps tied scores for an owner decision', () => {
-    const two = [opt('a', '2026-09-20T00:00:00Z'), opt('b', '2026-09-12T00:00:00Z')];
-    // 1 voter each way → 3 points each. Earlier date sorts first but does not win.
-    const votes = [vote('x', 'a', 1), vote('x', 'b', 2), vote('y', 'b', 1), vote('y', 'a', 2)];
-    expect(selectPollWinner(tallyPoll(two, votes))).toEqual({ status: 'tie', optionIds: ['b', 'a'] });
+  it('retains both tied choices and their saved order', async () => {
+    const saved = {
+      outcome: 'awaiting_tie_break',
+      tiedOptionIds: ['b', 'a'],
+      rows: [
+        { optionId: 'b', points: 3 },
+        { optionId: 'a', points: 3 },
+      ],
+    };
+    const archive = await history([vote('x', 'a', 1), vote('x', 'b', 2), vote('y', 'b', 1), vote('y', 'a', 2)], saved);
+    expect(archive.outcome).toMatchObject(saved);
+    expect(archive.decision).toBeNull();
   });
-
-  it('does not use first-choice counts to resolve equal points', () => {
-    const t = tallyPoll(options, [vote('x', 'sep12', 1), vote('y', 'sep19', 3), vote('z', 'sep19', 3)]);
-    expect(t.ranked.find(r => r.option.id === 'sep12')?.firstChoice).toBe(1);
-    expect(t.ranked.find(r => r.option.id === 'sep19')?.firstChoice).toBe(0);
-    expect(selectPollWinner(t)).toEqual({ status: 'tie', optionIds: ['sep12', 'sep19'] });
+  it('keeps the recorded tie despite different first-choice counts', async () => {
+    const saved = {
+      outcome: 'awaiting_tie_break',
+      tiedOptionIds: ['sep12', 'sep19'],
+      rows: [
+        { optionId: 'sep12', firstChoice: 1 },
+        { optionId: 'sep19', firstChoice: 0 },
+      ],
+    };
+    const archive = await history([vote('x', 'sep12', 1), vote('y', 'sep19', 3), vote('z', 'sep19', 3)], saved);
+    expect(archive.outcome).toMatchObject(saved);
   });
-
-  it('handles no votes', () => {
-    const t = tallyPoll(options, []);
-    expect(t.voters).toBe(0);
-    expect(t.ranked.every(r => r.points === 0 && r.avgRank === null)).toBe(true);
+  it('does not invent points, average ranks or a result when no report exists', async () => {
+    const archive = await history([]);
+    expect(archive.outcome).toBeNull();
+    expect(archive.votes).toEqual([]);
+    expect(archive.ballots).toEqual([]);
   });
 });
-
-
-describe('explicit availability', () => {
-  const options = [opt('a', '2026-09-12T00:00:00Z'), opt('b', '2026-09-20T00:00:00Z')];
-  it('supersedes legacy votes for a new ballot and counts all-unavailable respondents', () => {
-    const merged = mergePollVotes([vote('x', 'a', 1), vote('y', 'b', 1)], [{
-      id: 'ballot', poll_id: 'p', user_id: 'x', available_option_ids: [], unavailable_option_ids: ['a', 'b'], created_at: '', updated_at: '',
-    }]);
-    const t = tallyPoll(options, merged);
-    expect(t.voters).toBe(2);
-    expect(t.ranked.find(r => r.option.id === 'a')).toMatchObject({ points: 0, available: 0, unavailable: 1, unanswered: 1 });
-    expect(t.ranked.find(r => r.option.id === 'b')).toMatchObject({ points: 2, available: 1, unavailable: 1, unanswered: 0 });
-    expect(selectPollWinner(t)).toEqual({ status: 'winner', optionIds: ['b'] });
-    expect(selectPollWinner(t, ['a'])).toEqual({ status: 'no_available_dates', optionIds: [] });
+describe('both generations of archived ballots', () => {
+  it('preserves a superseded vote alongside the complete all-unavailable ballot and saved outcome', async () => {
+    const outcome = {
+      outcome: 'scheduled',
+      respondents: 2,
+      rows: [
+        { optionId: 'a', points: 0, available: 0, unavailable: 1, unanswered: 1 },
+        { optionId: 'b', points: 2, available: 1, unavailable: 1, unanswered: 0 },
+      ],
+    };
+    const ballot = { poll_id: 'p', user_id: 'x', available_option_ids: [], unavailable_option_ids: ['a', 'b'] };
+    const archive = await history([vote('x', 'a', 1), vote('y', 'b', 1)], outcome, { 'meeting_poll_ballots/new': ballot });
+    expect(archive.votes).toMatchObject([vote('x', 'a', 1), vote('y', 'b', 1)]);
+    expect(archive.ballots).toEqual([{ id: 'new', ...ballot }]);
+    expect(archive.outcome).toMatchObject(outcome);
   });
-  it('does not award points for unavailable or invalid ranks', () => {
-    const t = tallyPoll(options, [{ ...vote('x', 'a', 1), available: false }, vote('y', 'a', 0), vote('z', 'b', 1.5)]);
-    expect(t.ranked.every(r => r.points === 0)).toBe(true);
+  it('preserves unavailable and invalid ranks without adding points', async () => {
+    const votes = [vote('x', 'a', 1, false), vote('y', 'a', 0), vote('z', 'b', 1.5)];
+    const archive = await history(votes);
+    expect(archive.votes).toMatchObject(votes);
+    expect(archive.outcome).toBeNull();
   });
-  it('does not select malformed available responses with no valid ranked points', () => {
-    const t = tallyPoll(options, [{ ...vote('x', 'a', 1), rank: null, available: true }]);
-    expect(selectPollWinner(t)).toEqual({ status: 'no_available_dates', optionIds: [] });
+  it('retains a malformed available response without choosing a winner', async () => {
+    const archive = await history([vote('x', 'a', null)]);
+    expect(archive.votes[0]).toMatchObject({ rank: null, available: true });
+    expect(archive.outcome).toBeNull();
+    expect(archive.poll.selected_option_id).toBeUndefined();
   });
-  it('distinguishes no respondents from no availability', () => {
-    expect(selectPollWinner(tallyPoll(options, []))).toEqual({ status: 'no_responses', optionIds: [] });
-    expect(selectPollWinner(tallyPoll(options, [{ ...vote('x', 'a', 1), available: false }]))).toEqual({ status: 'no_available_dates', optionIds: [] });
+  it('distinguishes no respondents from an explicit absence of availability', async () => {
+    const empty = await history([], { outcome: 'no_responses', respondents: 0 });
+    const absent = await history([vote('x', 'a', 1, false)], { outcome: 'no_available_dates', respondents: 1 });
+    expect(empty.outcome).toMatchObject({ outcome: 'no_responses', respondents: 0 });
+    expect(absent.outcome).toMatchObject({ outcome: 'no_available_dates', respondents: 1 });
+    expect(absent.votes[0].available).toBe(false);
   });
 });

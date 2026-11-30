@@ -43,6 +43,18 @@ it.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('poll ballots are server
       await expect(getDoc(doc(db, path))).rejects.toMatchObject({ code: 'permission-denied' });
       await expect(setDoc(doc(db, path), { private: false })).rejects.toMatchObject({ code: 'permission-denied' });
     }
+    // Even a signed-in organizer must use the calendar API. Historical rows remain readable.
+    await seed(`app_admins/${user.uid}`, { organizer: { booleanValue: true } });
+    for (const collection of ['meeting_polls', 'meeting_poll_options']) {
+      const original = `${collection}/${prefix}-history`;
+      await seed(original, { title: { stringValue: 'Archived' } });
+      expect((await getDoc(doc(db, original))).data()?.title).toBe('Archived');
+      expect((await fetch(`${base}/${original}`)).status).toBe(403);
+      await expect(setDoc(doc(db, `${original}-new`), { title: 'New ranked poll' })).rejects.toMatchObject({ code: 'permission-denied' });
+      await expect(setDoc(doc(db, original), { title: 'Replacement' }, { merge: true })).rejects.toMatchObject({ code: 'permission-denied' });
+      await expect(deleteDoc(doc(db, original))).rejects.toMatchObject({ code: 'permission-denied' });
+      expect((await getDoc(doc(db, original))).data()?.title).toBe('Archived');
+    }
   } finally {
     await Promise.all(paths.map(path => fetch(`${base}/${path}`, { method: 'DELETE', headers: { Authorization: 'Bearer owner' } })));
     if (auth.currentUser) await deleteUser(auth.currentUser);

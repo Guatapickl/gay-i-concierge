@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto';
+export { hasSecret } from './scheduler-secret';
 
 export type NewsInput = {
   title: string; summary: string; source_url: string; source_name: string | null;
@@ -31,14 +31,6 @@ export const NEWS_SOURCES: NewsSource[] = [
   // Global perspective
   { name: 'Rest of World', url: 'https://restofworld.org/feed/latest/', hosts: ['restofworld.org'], tag: 'Global' },
 ];
-
-export function hasSecret(req: Request, expected: string | undefined): boolean {
-  if (!expected) return false;
-  const header = req.headers.get('authorization') || '';
-  const token = /^Bearer /i.test(header) ? header.slice(7) : '';
-  const a = Buffer.from(token), b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 export function canonicalNewsUrl(raw: unknown): string | null {
   if (typeof raw !== 'string' || raw.length > 2048) return null;

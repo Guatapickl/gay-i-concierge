@@ -29,7 +29,9 @@ const nextConfig: NextConfig = {
     ]}];
   },
   async redirects() {
-    return [{source:'/:path*',has:[{type:'host',value:'www.gayiclub.com'}],destination:'https://gayiclub.com/:path*',permanent:true}];
+    return [{source:'/:path*',has:[{type:'host',value:'www.gayiclub.com'}],destination:'https://gayiclub.com/:path*',permanent:true},
+      {source:'/vote/date-picking-:month([0-9]{4}-(?:0[1-9]|1[0-2]))',destination:'/dates/:month',permanent:true},
+    ];
   },
 };
 export default nextConfig;

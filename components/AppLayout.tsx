@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, LayoutDashboard, MessageSquare, CalendarDays, Newspaper, Users, Calendar, BookOpen, Megaphone, ListTodo, Bot, Rss, Vote, Settings } from 'lucide-react';
+import { Menu, X, LayoutDashboard, MessageSquare, CalendarDays, Newspaper, Users, Calendar, BookOpen, Megaphone, ListTodo, Bot, Rss, Settings } from 'lucide-react';
 import dynamic from 'next/dynamic';
 const AvatarMenu = dynamic(() => import('@/components/AvatarMenu'), {ssr:false});
 import FeedbackWidget from '@/components/FeedbackWidget';
@@ -22,7 +22,6 @@ const navigation = [
   {href:'/announcements',label:'Announcements',icon:Megaphone},
   {href:'/agenda',label:'Agenda Maker',icon:ListTodo},
   {href:'/robot',label:'Robot Showcase',icon:Bot},
-  {href:'/vote',label:'Date votes',icon:Vote},
 ];
 const publicNavigation = [
   {href:'/events',label:'Events'},
@@ -71,7 +70,7 @@ export default function AppLayout({ children }: {children: React.ReactNode}) {
     {member && <aside className="sidebar" inert={mobileOpen}><nav aria-label="Club navigation">{[
       {label:'Home',paths:['/']},
       {label:'Connect',paths:['/chat','/community','/feed']},
-      {label:'Happenings',paths:['/calendar','/events','/news','/announcements','/vote']},
+      {label:'Happenings',paths:['/calendar','/events','/news','/announcements']},
       {label:'Tools',paths:['/resources','/agenda','/robot']},
     ].map(group=><div key={group.label}><p className="eyebrow sidebar-label mt-5">{group.label}</p>{group.paths.map(path=>navigation.find(n=>n.href===path)!).map(({href,label,icon:Icon})=><Link href={href} key={href} className={active(href)?'active':''} aria-current={active(href)?'page':undefined}><Icon size={17}/><span>{label}</span></Link>)}</div>)}</nav><Link className="sidebar-settings" href="/profile"><Settings size={17}/>Your profile</Link><div className="sidebar-note">GAY PEOPLE EXPLORING<br/>THE AI FRONTIER</div></aside>}
     {mobileOpen && <div className="drawer-backdrop" onClick={e=>{if(e.target===e.currentTarget){setMobileOpen(false);menuButton.current?.focus();}}}>

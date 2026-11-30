@@ -309,71 +309,14 @@ function escapeHtml(s: string): string {
 }
 
 // ---------------------------------------------------------------------
-// Meeting date polls
+// Monthly date picking
 // ---------------------------------------------------------------------
 
-type PollForEmail = { id: string; title: string; description: string | null; closes_at: string | null };
-type PollOptionForEmail = { option_datetime: string; label: string | null };
-
-function formatOptionForEmail(o: PollOptionForEmail) {
-  return (
-    o.label ||
-    new Date(o.option_datetime).toLocaleString('en-US', {
-      weekday: 'long',
-      month: 'long',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZone: 'America/New_York',
-    })
-  );
-}
-
-/** Ask members to rank candidate meeting dates. */
-export function pollInviteEmail(poll: PollForEmail, options: PollOptionForEmail[]) {
-  const voteUrl = `${SITE_URL}/vote/${poll.id}`;
-  const subject = `Vote: ${poll.title}`;
-  const list = options.map(o => `<li style="margin:4px 0;">${escapeHtml(formatOptionForEmail(o))}</li>`).join('');
-  const closes = poll.closes_at
-    ? `<p style="margin:0 0 16px;color:${PALETTE.muted};font-size:14px;">Voting closes ${escapeHtml(
-        new Date(poll.closes_at).toLocaleString('en-US', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })
-      )}.</p>`
-    : '';
-  const body = `
-<h1 style="margin:0 0 12px;font-size:22px;">${escapeHtml(poll.title)}</h1>
-${poll.description ? `<p style="margin:0 0 16px;line-height:1.5;">${escapeHtml(poll.description)}</p>` : ''}
-<p style="margin:0 0 8px;">Candidate dates:</p>
-<ul style="margin:0 0 20px;padding-left:20px;line-height:1.6;">${list}</ul>
-${closes}
-${button('Rank the dates', voteUrl)}
-<p style="margin:20px 0 0;color:${PALETTE.muted};font-size:13px;">Rank the dates you can attend from best to worst, and mark any you can’t make. A clear winner is booked automatically; Robert decides ties. You can change your response before voting closes.</p>`;
-  const text = [
-    poll.title,
-    '',
-    poll.description || '',
-    '',
-    'Candidate dates:',
-    ...options.map(o => `- ${formatOptionForEmail(o)}`),
-    '',
-    `Rank the dates you can attend and mark any you can't make: ${voteUrl}`,
-    'A clear winner is booked automatically; Robert decides ties.',
-    '',
-    "You're receiving this because you have a Gay I Club account at gayiclub.com.",
-    `Unsubscribe from club email: ${SITE_URL}/alerts/unsubscribe`,
-  ].join('\n');
-  return { subject, html: shell({ title: subject, preheader: 'Rank the dates for our next meeting', body, footer: `You're receiving this because you have a Gay I Club account at gayiclub.com.` }), text };
-}
-
-/** The reader has an account, not an email opt-in. Same wording as the poll invitation footer. */
 const ACCOUNT_FOOTER = `You're receiving this because you have a Gay I Club account at gayiclub.com.`;
 
 export type DatePickingForEmail = { target_month: string; closes_at: string | null };
 
-/**
- * The date picking invitation. Built from `pollInviteEmail`: same shell, same
- * account footer and unsubscribe link, but one button and no list of dates,
- * because the calendar it opens offers the whole month.
- */
+/** The invitation links directly to the month calendar. */
 export function datePickingInviteEmail(cycle: DatePickingForEmail) {
   const month = monthName(cycle.target_month);
   const calendarUrl = `${SITE_URL}${datePickingPath(cycle.target_month)}`;
@@ -494,10 +437,7 @@ ${button('See the full results', resultsUrl)}`;
   return { subject, html: shell({ title: subject, preheader: `Results for the ${month} meeting dates`, body, footer: 'You are receiving this because you organize Gay I Club meetings.' }), text, resultsUrl };
 }
 
-/**
- * Tell members the day that was booked. Like `pollResultEmail`, it leaves the
- * place to the meeting page, which signed-in members can open.
- */
+/** The booking email links to meeting details visible to signed-in members. */
 export function datePickingBookedEmail(event: Pick<Event, 'id' | 'title' | 'event_datetime'>) {
   const when = new Date(event.event_datetime).toLocaleString('en-US', NEW_YORK_WHEN);
   const eventUrl = `${SITE_URL}/events/${encodeURIComponent(event.id)}`;
@@ -520,34 +460,4 @@ ${button('RSVP & add to calendar', eventUrl)}`;
     `Unsubscribe from club email: ${SITE_URL}/alerts/unsubscribe`,
   ].join('\n');
   return { subject, html: shell({ title: subject, preheader: `Next meeting: ${when}`, body, footer: ACCOUNT_FOOTER }), text, eventUrl };
-}
-
-/** Announce the booked meeting after a poll closes. */
-export function pollResultEmail(poll: PollForEmail, event: Event) {
-  const when = new Date(event.event_datetime).toLocaleString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'America/New_York',
-  });
-  const eventUrl = `${SITE_URL}/events/${event.id}`;
-  const subject = `It's booked: ${event.title} — ${when}`;
-  const body = `
-<h1 style="margin:0 0 12px;font-size:22px;">${escapeHtml(event.title)}</h1>
-<p style="margin:0 0 6px;line-height:1.5;">Thanks for voting on “${escapeHtml(poll.title)}”. The winning date is:</p>
-<p style="margin:0 0 16px;font-size:18px;font-weight:700;">${escapeHtml(when)}</p>
-<p style="margin:0 0 16px;">Sign in to view the meeting location and details.</p>
-${button('RSVP & add to calendar', eventUrl)}
-<p style="margin:20px 0 0;color:${PALETTE.muted};font-size:13px;">RSVP on the site to get a reminder the day before and an hour before. Have a topic you want covered? Suggest it on the event page.</p>`;
-  const text = [
-    event.title,
-    '',
-    `Winning date: ${when}`,
-    'Sign in to view the meeting location and details.',
-    '',
-    `RSVP: ${eventUrl}`,
-  ].join('\n');
-  return { subject, html: shell({ title: subject, preheader: `Next meeting: ${when}`, body }), text };
 }

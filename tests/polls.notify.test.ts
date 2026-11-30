@@ -15,12 +15,12 @@ vi.mock('@/lib/firebase/admin', () => ({
   isAdminUid: async () => state.admin,
 }));
 import { POST } from '@/app/api/polls/[id]/notify/route';
-import { pollInviteEmail } from '@/lib/emailTemplates';
+import { datePickingInviteEmail } from '@/lib/emailTemplates';
 
 const poll = { id: 'poll-1', title: 'Next meeting', status: 'open', description: null, closes_at: null, event_id: 'event-1' };
 const notify = (type = 'invite', authorization = true) => POST(new Request('https://gayiclub.com/api/polls/poll-1/notify', {
   method: 'POST', headers: { 'Content-Type': 'application/json', ...(authorization ? { authorization: 'Bearer organizer-token' } : {}) }, body: JSON.stringify({ type }),
-}), { params: Promise.resolve({ id: poll.id }) });
+}));
 const queued = () => state.db.rows('email_reminders');
 
 beforeEach(() => {
@@ -47,17 +47,18 @@ describe('organizer poll notifications', () => {
   it('does not send the rank-the-dates invitation for a date picking calendar', async () => {
     state.db.seed('meeting_polls', [{ id: poll.id, data: { ...poll, kind: 'date_picking', target_month: '2027-01' } }]);
     const res = await notify();
-    expect(res.status).toBe(409);
+    expect(res.status).toBe(410);
     expect(queued()).toHaveLength(0);
   });
 
-  it('includes registered accounts without subscriptions, paginates, normalizes, deduplicates, and preserves opt-outs', async () => {
+  it('preserves opt-outs and queues no mail even for registered members without subscriptions', async () => {
     const subscriptions = structuredClone(state.db.rows('alerts_subscribers'));
+    const listUsers = vi.spyOn(state.auth, 'listUsers');
     const res = await notify();
-    expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ queued: 2 });
-    expect(queued().map(r => r.data.recipient_email).sort()).toEqual(['member@gmail.com', 'other@gmail.com']);
-    expect(queued().find(r => r.data.recipient_email === 'member@gmail.com')?.data.recipient_user_id).toBe('m1');
+    expect(res.status).toBe(410);
+    expect(await res.json()).toHaveProperty('error');
+    expect(queued()).toEqual([]);
+    expect(listUsers).not.toHaveBeenCalled();
     expect(state.db.rows('alerts_subscribers')).toEqual(subscriptions);
   });
 
@@ -66,17 +67,18 @@ describe('organizer poll notifications', () => {
       { id: 'old', data: { kind: 'poll_invite', recipient_email: 'member@gmail.com', subject: 'Old title', body_text: '[poll:poll-1:poll_invite]', status: 'sent' } },
       { id: 'admin', data: { kind: 'admin_poll_invite', poll_id: 'poll-1', recipient_email: 'other@gmail.com', subject: 'Old title', status: 'sent' } },
     ]);
-    expect(await (await notify()).json()).toMatchObject({ queued: 0, skipped: 2 });
+    expect((await notify()).status).toBe(410);
     expect(queued()).toHaveLength(2);
   });
 
-  it('queues another poll with the same title and does not queue the current poll twice', async () => {
+  it('leaves a different poll with the same title alone on both attempts', async () => {
     state.db.seed('email_reminders', [{ id: 'different-poll', data: {
       kind: 'poll_invite', recipient_email: 'member@gmail.com', subject: `Vote: ${poll.title}`, body_text: '[poll:other-poll:poll_invite]', status: 'sent',
     } }]);
-    expect(await (await notify()).json()).toMatchObject({ queued: 2 });
-    expect(await (await notify()).json()).toMatchObject({ queued: 0, skipped: 2 });
-    expect(queued()).toHaveLength(3);
+    const before = structuredClone(queued());
+    expect((await notify()).status).toBe(410);
+    expect((await notify()).status).toBe(410);
+    expect(queued()).toEqual(before);
   });
 
   it('recognizes automated invitations that have only a deterministic queue ID', async () => {
@@ -84,40 +86,40 @@ describe('organizer poll notifications', () => {
     state.db.seed('email_reminders', [{ id, data: {
       kind: 'poll_invite', recipient_email: 'member@gmail.com', subject: 'Original automated poll title', body_text: 'Rank the dates', status: 'sent',
     } }]);
-    expect(await (await notify()).json()).toMatchObject({ queued: 1, skipped: 1 });
-    expect(queued()).toHaveLength(2);
+    const before = structuredClone(queued());
+    expect((await notify()).status).toBe(410);
+    expect(queued()).toEqual(before);
   });
 
   it('does not queue duplicates when two organizer requests overlap', async () => {
     const responses = await Promise.all([notify(), notify()]);
-    const results = await Promise.all(responses.map(res => res.json()));
-    expect(results.reduce((sum, result) => sum + result.queued, 0)).toBe(2);
-    expect(queued()).toHaveLength(2);
+    expect(responses.map(response => response.status)).toEqual([410, 410]);
+    expect(queued()).toEqual([]);
   });
 
-  it('keeps result emails limited to opted-in subscribers', async () => {
+  it('does not send retired results even to opted-in subscribers', async () => {
     state.db.seed('alerts_subscribers', [{ id: 'subscribed', data: { email: 'subscriber@gmail.com', user_id: 'sub', email_opt_in: true } }]);
     state.db.seed('events', [{ id: 'event-1', data: { title: 'Meeting', event_datetime: '2099-11-01T18:00:00Z' } }]);
     const listUsers = vi.spyOn(state.auth, 'listUsers');
-    expect(await (await notify('result')).json()).toMatchObject({ queued: 1 });
-    expect(queued()[0].data).toMatchObject({ kind: 'poll_result', recipient_email: 'subscriber@gmail.com' });
+    expect((await notify('result')).status).toBe(410);
+    expect(queued()).toEqual([]);
     expect(listUsers).not.toHaveBeenCalled();
   });
 
-  it('requires a signed-in organizer and an open poll', async () => {
-    expect((await notify('invite', false)).status).toBe(401);
+  it('rejects signed-out requests, members, organizers and closed polls', async () => {
+    expect((await notify('invite', false)).status).toBe(410);
     state.user = null;
-    expect((await notify()).status).toBe(401);
+    expect((await notify()).status).toBe(410);
     state.user = { uid: 'member', email: 'member@gmail.com' }; state.admin = false;
-    expect((await notify()).status).toBe(403);
+    expect((await notify()).status).toBe(410);
     state.admin = true;
     state.db.seed('meeting_polls', [{ id: poll.id, data: { ...poll, status: 'closed' } }]);
-    expect((await notify()).status).toBe(400);
+    expect((await notify()).status).toBe(410);
     expect(queued()).toHaveLength(0);
   });
 
   it('explains the account relationship in invitations without claiming an opt-in', () => {
-    const email = pollInviteEmail(poll, []);
+    const email = datePickingInviteEmail({ target_month: '2027-01', closes_at: null });
     expect(email.html).toContain('have a Gay I Club account');
     expect(email.html).not.toContain('opted in to club emails');
     expect(email.html).toContain('/alerts/unsubscribe');

@@ -1,4 +1,4 @@
-/** Pure owner-report formatting. Counts and booking decisions come from the poll engine. */
+/** Render a saved historical outcome. Scores, ties and booking details are already recorded. */
 export interface PollReportRow {
   optionId: string;
   label: string;
@@ -41,7 +41,7 @@ function ownEventUrl(value?: string): string | undefined {
 function outcomeDescription(input: PollReportInput): string {
   switch (input.outcome) {
     case 'scheduled': return `Meeting booked${input.eventWhen ? `: ${input.eventWhen}` : '.'}`;
-    case 'awaiting_tie_break': return 'The highest eligible points total is tied. No meeting has been booked. Choose the winning date in your Praxis questionnaire or on the poll page.';
+    case 'awaiting_tie_break': return 'The highest eligible points total is tied. No meeting has been booked. The recorded outcome was awaiting an owner decision.';
     case 'needs_schedule': return 'Meeting time or location needs your decision. No meeting has been booked.';
     case 'no_responses': return 'No members responded. No meeting has been booked.';
     case 'no_available_dates': return 'No future date has any available responses. No meeting has been booked.';
@@ -52,7 +52,6 @@ function outcomeDescription(input: PollReportInput): string {
 
 export function buildPollReport(input: PollReportInput): { subject: string; html: string; text: string } {
   const subject = subjectLine(`Poll results: ${input.title}`);
-  const ownerUrl = `${ORIGIN}/vote/${encodeURIComponent(input.pollId)}`;
   const eventUrl = input.outcome === 'scheduled' ? ownEventUrl(input.eventUrl) : undefined;
   const outcome = outcomeDescription(input);
   const responses = `Responses: ${input.respondents} of ${input.totalMembers} members; ${Math.max(0, input.totalMembers - input.respondents)} did not respond.`;
@@ -66,7 +65,7 @@ export function buildPollReport(input: PollReportInput): { subject: string; html
     ...(input.outcome === 'scheduled' && input.location ? [`Location: ${input.location}`] : []),
     ...(tiedText ? [tiedText] : []), '', responses, '',
     ...input.rows.map(row => `${row.label}: ${row.points} points; ${row.available} available; ${row.unavailable} can't make this date; ${row.unanswered} unanswered; ${row.firstChoice} first-choice; average rank ${averageRank(row)}`),
-    '', unanswered, scoring, '', `Review poll: ${ownerUrl}`, ...(eventUrl ? [`View event: ${eventUrl}`] : []),
+    '', unanswered, scoring, '', `Archived poll: ${input.pollId}`, ...(eventUrl ? [`View event: ${eventUrl}`] : []),
   ].join('\n');
   const cellStyle = 'padding:9px 6px;border-bottom:1px solid #393939;text-align:left;vertical-align:top;';
   const header = ['Date', 'Points', 'Available', "Can't make this date", 'Unanswered', 'First choice', 'Avg. rank'];
@@ -87,29 +86,8 @@ ${tiedText ? `<p>${escapeHtml(tiedText)}</p>` : ''}
 <tbody>${input.rows.map(row => `<tr><th scope="row" style="${cellStyle}">${escapeHtml(row.label)}</th>${[row.points, row.available, row.unavailable, row.unanswered, row.firstChoice, averageRank(row)].map(value => `<td style="${cellStyle}">${escapeHtml(String(value))}</td>`).join('')}</tr>`).join('')}</tbody></table>
 <p style="color:#b8b8b8;font-size:13px;">${escapeHtml(unanswered)}</p>
 <p style="color:#b8b8b8;font-size:13px;">${escapeHtml(scoring)}</p>
-<p><a href="${escapeHtml(ownerUrl)}" style="color:#ff6b9d;">Review poll</a>${eventUrl ? ` &nbsp; <a href="${escapeHtml(eventUrl)}" style="color:#ff6b9d;">View event</a>` : ''}</p>
+<p>Archived poll: ${escapeHtml(input.pollId)}${eventUrl ? ` &nbsp; <a href="${escapeHtml(eventUrl)}" style="color:#ff6b9d;">View event</a>` : ''}</p>
 <p style="color:#b8b8b8;font-size:12px;">Owner report for Robert.</p>
 </div></body></html>`;
   return { subject, html, text };
-}
-
-/** Callers persist the option ID/label mapping and validate the selected label on callback. */
-export function buildTieQuestion(input: {
-  pollId: string;
-  title: string;
-  rows: Pick<PollReportRow, 'optionId' | 'label'>[];
-  reportText: string;
-  expiresAt: string;
-}) {
-  const options = input.rows.map(row => row.label);
-  if (options.length < 2) throw new Error('A tie requires at least two choices');
-  if (new Set(options).size !== options.length || options.some(label => !label.trim())) throw new Error('Tie choice labels must be nonempty and unique');
-  return {
-    id: `tie-${input.pollId}`,
-    subject: subjectLine(`GayIClub: choose the winning date for ${input.title}`),
-    body: `${input.reportText}\n\nChoose one tied date below. Your choice will book the meeting using its configured time and location. No date is chosen automatically.`,
-    recipientName: 'Robert',
-    questions: [{ id: 'winning_date', kind: 'choice' as const, prompt: 'Which tied date should we book?', options, required: true }],
-    expiresAt: input.expiresAt,
-  };
 }

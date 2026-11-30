@@ -4,7 +4,7 @@ import { initializeApp, deleteApp, type App } from 'firebase-admin/app';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { adminPayloadOf } from '@/lib/firebase/adminDb';
 
-const state = vi.hoisted(() => ({ db: null as unknown, callbacks: 0, transactions: 0 }));
+const state = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock('@/lib/firebase/admin', () => ({
   adminDb: () => {
     if (process.env.RUN_FIREBASE_RULES_TESTS !== '1' || process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8080') throw new Error('Local demo Firestore emulator required.');
@@ -12,12 +12,15 @@ vi.mock('@/lib/firebase/admin', () => ({
   },
   adminAuth: () => ({ getUser: async (uid: string) => ({ uid, email: 'owner@example.test' }), listUsers: async () => ({ users: [] }) }),
 }));
-import { bookPoll, pollEventId, recordTieOwnerEvent, runPollOutcomes } from '@/lib/poll-outcomes';
+import { pollEventId } from '@/lib/poll-outcomes';
+import { POST as deadlineJob } from '@/app/api/cron/poll-results/route';
+import { POST as legacyBooking } from '@/app/api/polls/[id]/book/route';
+import { POST as tieAnswer } from '@/app/api/automation/owner-questions/[id]/events/route';
 import { ballotDocId, savePollBallot } from '@/lib/poll-ballots';
 
 // Run alone via firebase emulators:exec --project demo-gayiclub --only firestore.
 // No blanket collection deletion: every fixture has a unique ID and exact cleanup.
-describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore poll transaction concurrency', () => {
+describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore concurrency at retired ranked poll entry points', () => {
   const prefix = `poll-concurrency-${randomUUID()}`;
   const ownerUid = `${prefix}-owner`;
   const member = `${prefix}-member`;
@@ -31,23 +34,19 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore po
   beforeAll(async () => {
     if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8080') throw new Error('Refusing tests outside the loopback Firestore emulator.');
     app = initializeApp({ projectId: 'demo-gayiclub' }, prefix);
-    db = getFirestore(app);
-    // Count actual transaction callback retries while retaining real SDK behavior.
-    state.db = new Proxy(db, {
-      get(target, key) {
-        if (key === 'runTransaction') return (callback: (tx: FirebaseFirestore.Transaction) => Promise<unknown>) => {
-          state.transactions++;
-          return target.runTransaction(tx => { state.callbacks++; return callback(tx); });
-        };
-        const value = Reflect.get(target, key);
-        return typeof value === 'function' ? value.bind(target) : value;
-      },
-    });
+    // The scheduler scans entire collections. Keep historical fixtures isolated from other suites.
+    db = getFirestore(app, `archived-${randomUUID().slice(0, 8)}`);
+    state.db = db;
+    vi.stubEnv('CRON_SECRET', prefix);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(afterDeadline);
     const config = db.collection('meeting_automation_config').doc('default');
     previousConfig = (await config.get()).data();
     await config.set({ ownerUid, defaultMeetingTime: '19:00', defaultMeetingLocation: 'Emulator test venue' });
   });
   afterAll(async () => {
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
     if (!db) return;
     for (const pollId of pollIds) {
       for (const collection of ['meeting_poll_options', 'meeting_poll_ballots', 'meeting_poll_votes']) {
@@ -76,72 +75,78 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore po
     batch.set(db.collection('meeting_polls').doc(pollId), adminPayloadOf({ title: `Concurrency ${name}`, status: 'open', auto_schedule: true, date_only: true, closes_at: deadline.toISOString(), created_at: beforeDeadline.toISOString(), event_id: null, ballot_revision: 0 }));
     for (const [index, id] of [a, b].entries()) batch.set(db.collection('meeting_poll_options').doc(id), { poll_id: pollId, option_datetime: `2035-09-${index ? '20' : '19'}T16:00:00Z`, date_only: true, label: index ? 'September 20' : 'September 19', sort_order: index });
     batch.set(db.collection('meeting_poll_ballots').doc(ballotDocId(pollId, member)), adminPayloadOf({ poll_id: pollId, user_id: member, available_option_ids: [a, b], unavailable_option_ids: [], created_at: beforeDeadline.toISOString(), updated_at: beforeDeadline.toISOString() }));
+    batch.set(db.collection('meeting_poll_votes').doc(`${pollId}-legacy-vote`), { poll_id: pollId, user_id: member, option_id: a, rank: 1 });
     if (tie) batch.set(db.collection('meeting_poll_ballots').doc(ballotDocId(pollId, `${member}-two`)), adminPayloadOf({ poll_id: pollId, user_id: `${member}-two`, available_option_ids: [b, a], unavailable_option_ids: [], created_at: beforeDeadline.toISOString(), updated_at: beforeDeadline.toISOString() }));
     await batch.commit();
     return { pollId, a, b };
   }
-  async function effects(pollId: string) {
-    const [events, reports, poll] = await Promise.all([
-      db.collection('events').where('source_poll_id', '==', pollId).get(),
-      db.collection('email_reminders').doc(`poll-report-${createHash('sha256').update(pollId).digest('hex')}`).get(),
-      db.collection('meeting_polls').doc(pollId).get(),
-    ]);
-    expect(events.size).toBe(1);
-    expect(reports.exists).toBe(true);
-    expect(reports.data()).toMatchObject({ recipient_email: 'owner@example.test', status: 'pending', kind: 'poll_owner_report' });
-    expect(poll.data()).toMatchObject({ status: 'closed', result_status: 'scheduled', event_id: events.docs[0].id });
-    return { poll: poll.data()!, report: reports.data()!, event: events.docs[0].data() };
+
+  async function snapshot() {
+    // Compare every root collection (including bookable events and queued mail) and the tie callback ledger.
+    // The update timestamp detects rewrites that happen to produce identical contents.
+    const roots = await db.listCollections();
+    const ledgers = pollIds.map(id => db.collection('poll_owner_decisions').doc(`tie-${id}`).collection('events'));
+    const values = await Promise.all([...roots, ...ledgers].map(async collection =>
+      (await collection.get()).docs.map(doc => ({ path: doc.ref.path, data: doc.data(), updateTime: doc.updateTime })),
+    ));
+    return values.flat().sort((a, b) => a.path.localeCompare(b.path));
   }
 
-  it('simultaneous deadline jobs create one meeting and queue one owner report', async () => {
-    const { pollId, a } = await seed('finalize');
-    const results = await Promise.all(Array.from({ length: 6 }, () => runPollOutcomes(afterDeadline)));
-    expect(results.flatMap(result => result.errors)).toEqual([]);
-    expect(results.reduce((sum, result) => sum + result.booked, 0)).toBe(1);
-    expect(results.reduce((sum, result) => sum + result.reportsQueued, 0)).toBe(1);
-    expect((await effects(pollId)).poll.selected_option_id).toBe(a);
+  async function tick() {
+    const result = await deadlineJob(new Request('http://localhost/api/cron/poll-results', {
+      method: 'POST', headers: { authorization: `Bearer ${prefix}` },
+    }));
+    expect(result.status).toBe(200);
+    expect(await result.json()).toMatchObject({ datePicking: {
+      errors: [], started: [], resumedInvites: 0,
+      closes: { closed: 0, booked: 0, bookingEmailsQueued: 0, failures: [] },
+    } });
+  }
+
+  it('simultaneous deadline jobs preserve ranked ballots and create no meeting or owner report', async () => {
+    await seed('finalize');
+    const before = await snapshot();
+    await Promise.all(Array.from({ length: 6 }, tick));
+    expect(await snapshot()).toEqual(before);
+    expect((await db.collection('events').get()).empty).toBe(true);
+    expect((await db.collection('email_reminders').get()).empty).toBe(true);
   }, 60000);
 
-  it('a racing last-second ballot is wholly included or rejected before the report and booking', async () => {
+  it('rejects a last-second ranked ballot racing the deadline job and keeps the previous answer intact', async () => {
     const { pollId, a, b } = await seed('ballot-race');
-    const [ballotResult, finalization] = await Promise.allSettled([
-      savePollBallot(pollId, member, { availableOptionIds: [b], unavailableOptionIds: [a] }, beforeDeadline),
-      runPollOutcomes(afterDeadline),
+    const before = await snapshot();
+    await Promise.all([
+      expect(savePollBallot(pollId, member, { availableOptionIds: [b], unavailableOptionIds: [a] }, beforeDeadline)).rejects.toMatchObject({ status: 410 }),
+      tick(),
     ]);
-    expect(finalization.status).toBe('fulfilled');
-    if (finalization.status === 'fulfilled') expect(finalization.value.errors).toEqual([]);
-    const { poll, report } = await effects(pollId);
-    const ballot = (await db.collection('meeting_poll_ballots').doc(ballotDocId(pollId, member)).get()).data()!;
-    if (ballotResult.status === 'fulfilled') {
-      expect(ballot.available_option_ids).toEqual([b]);
-      expect(ballot.unavailable_option_ids).toEqual([a]);
-      expect(poll.selected_option_id).toBe(b);
-      expect(report.body_text).toContain('September 20');
-    } else {
-      expect(ballotResult.reason).toMatchObject({ status: 409 });
-      expect(ballot.available_option_ids).toEqual([a, b]);
-      expect(ballot.unavailable_option_ids).toEqual([]);
-      expect(poll.selected_option_id).toBe(a);
-    }
+    const ballot = await db.collection('meeting_poll_ballots').doc(ballotDocId(pollId, member)).get();
+    expect(ballot.data()).toMatchObject({ available_option_ids: [a, b], unavailable_option_ids: [] });
+    expect(await snapshot()).toEqual(before);
   }, 60000);
 
-  it('concurrent duplicate tie callbacks and owner booking converge on one meeting', async () => {
+  it('rejects concurrent duplicate tie callbacks and owner booking for a previously issued tie question', async () => {
     const { pollId, a, b } = await seed('tie-race', true);
-    expect((await runPollOutcomes(afterDeadline)).errors).toEqual([]);
     const id = `tie-${pollId}`;
     const queryId = `hq_auto_${createHash('sha256').update(`gayiclub:${id}`).digest('hex').slice(0, 32)}`;
+    const decision = db.collection('poll_owner_decisions').doc(id);
+    await decision.set({ pollId, title: 'Tied dates', state: 'awaiting_owner', ownerUid, queryId,
+      choices: [{ optionId: a, label: 'September 19' }, { optionId: b, label: 'September 20' }],
+      reportText: 'Tied dates', expiresAt: '2035-09-18T00:00:00.000Z' });
+    await decision.collection('events').doc('issued').set({ type: 'question_sent', receivedAt: beforeDeadline.toISOString() });
+    await db.collection('meeting_polls').doc(pollId).update({ status: 'closed', result_status: 'awaiting_tie_break' });
+    const before = await snapshot();
     const body = { type: 'answered', eventId: `${prefix}-answer`, queryId, answers: { winning_date: 'September 19' } };
-    const results = await Promise.all([
-      recordTieOwnerEvent(id, body, afterDeadline), recordTieOwnerEvent(id, body, afterDeadline),
-      bookPoll(pollId, ownerUid, { optionId: b }, afterDeadline),
+    const replay = () => tieAnswer(new Request(`http://localhost/api/automation/owner-questions/${id}/events`, {
+      method: 'POST', body: JSON.stringify(body),
+    }));
+    const responses = await Promise.all([
+      replay(), replay(), legacyBooking(new Request(`http://localhost/api/polls/${pollId}/book`, {
+        method: 'POST', body: JSON.stringify({ optionId: b }),
+      })),
     ]);
-    expect(new Set(results.map(result => result.eventId)).size).toBe(1);
-    const { poll } = await effects(pollId);
-    expect([a, b]).toContain(poll.selected_option_id);
-    const decision = await db.collection('poll_owner_decisions').doc(id).get();
-    expect(decision.data()).toMatchObject({ state: 'resolved', eventId: poll.event_id, selectedOptionId: poll.selected_option_id });
-    expect((await decision.ref.collection('events').get()).size).toBe(1);
-    // The real SDK retries transaction callbacks when concurrent writers conflict.
-    expect(state.callbacks).toBeGreaterThan(state.transactions);
+    expect(responses.map(response => response.status)).toEqual([410, 410, 410]);
+    expect((await decision.collection('events').get()).size).toBe(1);
+    expect((await decision.get()).get('state')).toBe('awaiting_owner');
+    expect(await snapshot()).toEqual(before);
   }, 60000);
 });

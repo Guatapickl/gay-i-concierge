@@ -39,9 +39,18 @@ import { ballotDocId } from '@/lib/poll-ballots';
 
 beforeEach(() => {
   vi.clearAllMocks(); state.rows.clear(); state.optedIn = true; state.subscriberRows = null; state.rsvp = { exists: true, status: 'yes' }; state.remindersEnabled = undefined; state.serial = Promise.resolve(); state.beforeClaim = null;
-  state.rows.set('queue-1', { status: 'pending', kind: 'poll_invite', send_at: '2020-01-01T00:00:00Z', attempts: 0, recipient_email: 'member@example.com', subject: 'Vote', body_html: '<p>Vote</p>' });
+  state.rows.set('date-picking-2027-01', { kind: 'date_picking', status: 'open', target_month: '2027-01', closes_at: '2099-01-01T00:00:00Z' });
+  state.rows.set('queue-1', { status: 'pending', kind: 'date_picking_invite', poll_id: 'date-picking-2027-01', send_at: '2020-01-01T00:00:00Z', attempts: 0, recipient_email: 'member@example.com', subject: 'Vote', body_html: '<p>Vote</p>' });
 });
 describe('reminder delivery claims', () => {
+  it.each(['poll_invite', 'admin_poll_invite', 'poll_result', 'poll_owner_report'])('cancels a stale %s before either overlapping sender can deliver it', async kind => {
+    const original = { ...state.rows.get('queue-1'), kind };
+    state.rows.set('queue-1', original);
+    const results = await Promise.all([processDueReminders(), processDueReminders()]);
+    expect(results.every(result => result.sent === 0 && result.attempted === 0)).toBe(true);
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(state.rows.get('queue-1')).toEqual({ ...original, status: 'cancelled', error: 'Ranked date polls have been retired.' });
+  });
   it('sends once when overlapping processors select the same pending row', async () => {
     const results = await Promise.all([processDueReminders(), processDueReminders()]);
     expect(sendEmail).toHaveBeenCalledTimes(1);
