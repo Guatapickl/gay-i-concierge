@@ -33,6 +33,7 @@
 export {}; // a module, so its top-level names stay out of the other scripts' scope
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { DeadlineAnchor } from '@/lib/date-picking-days';
 
 const args = process.argv.slice(2);
 const flag = (name: string) => { const i = args.indexOf(`--${name}`); return i === -1 ? undefined : args[i + 1]; };
@@ -113,13 +114,14 @@ async function main() {
     const now = new Date();
     const [events, cycles, holds] = await Promise.all([db.collection('events').get(), db.collection('meeting_polls').where('kind', '==', 'date_picking').get(), db.collection('date_picking_controls').get()]);
     const rows = events.docs.map(d => adminRowOf<{ id: string; event_datetime: string; status?: string; source_poll_id?: string }>(d));
+    const anchors = new Map(cycles.docs.map(d => [d.get('target_month'), adminRowOf<DeadlineAnchor>(d)]));
     const plan = planAutomaticStarts({ events: rows, cycleMonths: new Set(cycles.docs.map(d => String(d.data().target_month))), heldMonths: new Set(holds.docs.filter(d => d.data().held === true).map(d => d.id)), now });
     const config = (await db.collection('meeting_automation_config').doc('default').get()).data() || {};
     console.log(JSON.stringify({
       mode: 'live-plan (read-only)', project, checkedAt: now.toISOString(),
       meetings: rows.filter(isScheduledMeeting).map(meeting => {
         const month = followingMonth(newYorkDate(meeting.event_datetime));
-        const deadline = resolveDatePickingDeadline(rows, month, meeting.id);
+        const deadline = resolveDatePickingDeadline(rows, month, anchors.get(month) ?? { source_event_id: meeting.id });
         return { id: meeting.id, start: meeting.event_datetime, votingCutoff: deadline.closesAt, deadlineEventId: deadline.eventId };
       }).sort((a, b) => a.start.localeCompare(b.start)),
       dateCycles: cycles.docs.map(d => d.id), holds: holds.docs.map(d => ({ month: d.id, held: d.data().held === true })),

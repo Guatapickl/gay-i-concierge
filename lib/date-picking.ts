@@ -78,10 +78,11 @@ export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs):
     const meetings = events.docs.map(d => adminRowOf<ScheduledMeeting>(d));
     const selected = scheduledMeetings(meetings).get(args.month);
     if (!poll && args.sourceEventId && selected?.id !== args.sourceEventId) throw new PollActionError('The meeting changed. Refresh the schedule.', 409);
-    // An opening meeting stays distinct from the deadline meeting, even after
-    // a reschedule or removal. Older records may lack an explicit anchor.
+    // Preserve the opening identity on reschedule or removal. Legacy cycles may lack an explicit anchor.
     const sourceId = poll && 'source_event_id' in poll ? poll.source_event_id ?? null : selected?.id ?? null;
-    const { closesAt, eventId } = resolveDatePickingDeadline(meetings, args.month, sourceId, poll ? poll.opened_at : opened);
+    const { closesAt, eventId } = resolveDatePickingDeadline(meetings, args.month, {
+      source_event_id: sourceId, opened_at: poll ? poll.opened_at : opened, deadline_from_opening_meeting: poll?.deadline_from_opening_meeting,
+    });
     const days = offeredDays(args.month, closesAt);
     const result = { pollId, days, closesAt, created: !poll, held: false };
     if (poll) {
@@ -204,7 +205,7 @@ export async function readDatePickingAnswers(db: Firestore, auth: Auth, pollId: 
   const poll = adminRowOf<MeetingPoll>(pollSnap);
   if (poll.kind !== DATE_PICKING_KIND || !poll.target_month) throw new PollActionError('This poll is not a date picking calendar.', 409);
   const closesAt = poll.status === 'open'
-    ? resolveDatePickingDeadline(events.docs.map(d => adminRowOf<ScheduledMeeting>(d)), poll.target_month, poll.source_event_id, poll.opened_at).closesAt
+    ? resolveDatePickingDeadline(events.docs.map(d => adminRowOf<ScheduledMeeting>(d)), poll.target_month, poll).closesAt
     : poll.closes_at;
   const options = currentCalendarOptions(poll, closesAt, optionsSnap.docs.map(d => adminRowOf<MeetingPollOption>(d)))
     .sort((a, b) => a.sort_order - b.sort_order);

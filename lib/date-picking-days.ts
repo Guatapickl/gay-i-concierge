@@ -78,6 +78,11 @@ export function closesAtFor(meetingAt: string | Date): string {
 }
 
 export type CalendarMeeting = { id: string; event_datetime?: string | null; status?: string | null; source_poll_id?: string | null };
+export type DeadlineAnchor = {
+  source_event_id?: string | null;
+  opened_at?: string | null;
+  deadline_from_opening_meeting?: boolean;
+};
 export type VoteDeadline = { eventId: string | null; closesAt: string | null };
 
 /** Only scheduled events can open a vote or set its deadline. Undated drafts and cancelled meetings cannot. */
@@ -103,16 +108,20 @@ export function scheduledMeetings(events: CalendarMeeting[]): Map<string, Schedu
   return meetings;
 }
 
-/** The meeting that opened the vote is its anchor. The first distinct meeting
- * after it supplies the cutoff. Without an opening meeting, look forward from
+/** An explicitly designated opener sets its own cycle’s deadline. Otherwise the
+ * first distinct meeting after the opener sets it. Without an opener, look forward from
  * the opening instant (legacy cycles without it use their calendar month). */
-export function resolveDatePickingDeadline(events: CalendarMeeting[], month: string, sourceEventId?: string | null, openedAt?: string | null): VoteDeadline {
+export function resolveDatePickingDeadline(events: CalendarMeeting[], month: string, anchor: DeadlineAnchor): VoteDeadline {
   const scheduled = events.filter(isScheduledMeeting);
   // An absent field is a pre-migration cycle. An explicit null records a
   // manual opening with no opening meeting, which must stay distinct.
+  const { source_event_id: sourceEventId, opened_at: openedAt } = anchor;
   const source = sourceEventId === undefined ? scheduledMeetings(scheduled).get(month)
     : scheduled.find(event => event.id === sourceEventId);
   const pollId = datePickingPollId(month);
+  if (anchor.deadline_from_opening_meeting === true && source && source.id === sourceEventId && source.source_poll_id !== pollId) {
+    return { eventId: source.id, closesAt: closesAtFor(source.event_datetime) };
+  }
   const openingTime = openedAt ? Date.parse(openedAt) : NaN;
   const next = scheduled.filter(event => {
     if (event.id === source?.id || event.source_poll_id === pollId) return false;

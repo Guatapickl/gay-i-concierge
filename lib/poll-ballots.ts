@@ -45,7 +45,7 @@ export async function savePollBallot(pollId: string, userId: string, input: unkn
     const poll = adminRowOf<MeetingPoll>(pollSnap);
     if (poll.kind !== DATE_PICKING_KIND) throw new PollActionError('Ranked date polls are archived.', 410);
     if (!poll.target_month) throw new PollActionError('Missing calendar month.', 409);
-    const deadline = await readDatePickingDeadline(tx, db, poll.target_month, poll.source_event_id, poll.opened_at);
+    const deadline = await readDatePickingDeadline(tx, db, poll.target_month, poll);
     if (!isPollOpen({ ...poll, closes_at: deadline.closesAt }, now.getTime())) throw new PollActionError('Voting has closed. Your previous response has been kept.', 409);
     const stored = options.docs.map(doc => adminRowOf<MeetingPollOption>(doc));
     const optionIds = currentCalendarOptions(poll, deadline.closesAt, stored).map(option => option.id);

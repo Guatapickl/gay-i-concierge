@@ -272,3 +272,50 @@ it('the close worker can finalize a newly shortened deadline without waiting for
   expect(result).toMatchObject({ closed: 1, booked: 1, failures: [] });
   expect(adminToIso(memory.get('meeting_polls/' + pollId)?.closes_at)).toBe('2026-12-14T05:00:00.000Z');
 });
+
+it('binds the opening meeting for a designated cycle across rescheduling, cancellation and ballot saves', async () => {
+  const { openDatePicking } = await import('@/lib/date-picking');
+  const memory = new MemoryFirestore({ 'events/club': { event_datetime: '2027-03-13T23:30:00Z' } });
+  state.db = memory;
+  const db = memory as unknown as Firestore;
+  const month = '2027-04';
+  const now = new Date('2027-03-01T12:00:00Z');
+  const { pollId } = await openDatePicking(db, { month, openedAt: now, createdBy: null,
+    stagedAudience: [{ email: 'member@example.test', user_id: 'member' }] });
+  const cycle = db.collection('meeting_polls').doc(pollId);
+  await cycle.update({ deadline_from_opening_meeting: true });
+  const queueIds = memory.paths('email_reminders');
+  const tick = async () => expect((await runDatePicking(db, auth, now)).errors).toEqual([]);
+  const save = (iso: string) => savePollBallot(pollId, 'member', {
+    preferredOptionIds: [pollId + '-2027-04-17'], unavailableOptionIds: [],
+  }, new Date(iso));
+  await tick();
+  expect(adminToIso(memory.get('meeting_polls/' + pollId)?.closes_at)).toBe('2027-03-14T05:00:00.000Z');
+  expect(memory.get('meeting_polls/' + pollId)?.deadline_event_id).toBe('club');
+  await save('2027-03-14T04:59:59.999Z');
+  await expect(save('2027-03-14T05:00:00Z')).rejects.toMatchObject({ status: 409 });
+
+  memory.put('events/other', { event_datetime: '2027-03-13T20:30:00Z' });
+  memory.put('events/club', { event_datetime: '2027-03-14T22:30:00Z' });
+  await save('2027-03-14T05:00:00Z');
+  await save('2027-03-15T03:59:59.999Z');
+  for (const at of ['2027-03-15T04:00:00Z', '2027-03-15T04:00:00.001Z']) {
+    await expect(save(at)).rejects.toMatchObject({ status: 409 });
+  }
+  await tick();
+  expect((await computeDatePickingResults(db, auth, month, now)).closesAt).toBe('2027-03-15T04:00:00.000Z');
+  for (const id of queueIds) {
+    for (const field of ['body_html', 'body_text']) expect(memory.get(id)?.[field]).toContain('12:00 AM EDT');
+  }
+  const ballotPath = 'meeting_poll_ballots/' + ballotDocId(pollId, 'member');
+  const saved = memory.get(ballotPath);
+  memory.put('events/club', { event_datetime: '2027-03-14T22:30:00Z', status: 'cancelled' });
+  await tick();
+  expect(memory.get('meeting_polls/' + pollId)?.deadline_event_id).toBe('other');
+  memory.put('events/other', { status: 'draft' });
+  await tick();
+  expect((await cycle.get()).data()).toMatchObject({ source_event_id: 'club', deadline_event_id: null, closes_at: null, status: 'open' });
+  expect(memory.paths('email_reminders')).toEqual(queueIds);
+  expect(memory.get(ballotPath)).toEqual(saved);
+  expect(memory.paths('date_picking_results')).toEqual([]);
+});

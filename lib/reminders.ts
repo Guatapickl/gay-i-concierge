@@ -299,7 +299,7 @@ export async function processDueReminders(limit = 50): Promise<{
             return { subject: row.subject, html: row.body_html, text: row.body_text ?? null };
           }
           if (cycle?.kind === DATE_PICKING_KIND && cycle.status === 'open' && isMonth(cycle.target_month)) {
-            const { closesAt } = await readDatePickingDeadline(tx, db, cycle.target_month, cycle.source_event_id, adminToIso(cycle.opened_at));
+            const { closesAt } = await readDatePickingDeadline(tx, db, cycle.target_month, { ...cycle, opened_at: adminToIso(cycle.opened_at) });
             if (isPollOpen({ status: cycle.status, closes_at: closesAt })) {
               const prepared = render({ target_month: cycle.target_month, closes_at: closesAt });
               tx.update(docRef, { subject: prepared.subject, body_html: prepared.html, body_text: prepared.text });

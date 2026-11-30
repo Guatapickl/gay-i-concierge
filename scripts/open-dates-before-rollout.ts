@@ -21,8 +21,8 @@ async function main() {
       db.collection('meeting_polls').doc(pollId).get(),
       ...['meeting_poll_options', 'meeting_poll_ballots', 'email_reminders'].map(name => db.collection(name).where('poll_id', '==', pollId).get()),
     ] as const);
-    const cycle = adminRowOf<{ opened_at?: string | null; closes_at?: string | null; status?: string; source_event_id?: string | null; deadline_event_id?: string | null; results_queued_at?: string }>(poll);
-    return { status: cycle.status ?? null, openedAt: cycle.opened_at ?? null, sourceEventId: cycle.source_event_id, resultsQueued: !!cycle.results_queued_at,
+    const cycle = adminRowOf<{ opened_at?: string | null; closes_at?: string | null; status?: string; source_event_id?: string | null; deadline_event_id?: string | null; deadline_from_opening_meeting?: boolean; results_queued_at?: string }>(poll);
+    return { status: cycle.status ?? null, openedAt: cycle.opened_at ?? null, sourceEventId: cycle.source_event_id, deadlineFromOpeningMeeting: cycle.deadline_from_opening_meeting === true, resultsQueued: !!cycle.results_queued_at,
       closesAt: cycle.closes_at ?? null, deadlineEventId: cycle.deadline_event_id ?? null,
       options: options.size, ballots: ballots.size, mail: mail.size,
       awaitingClubSender: mail.docs.filter(d => d.get('status') === 'awaiting_club_sender').length,
@@ -34,7 +34,7 @@ async function main() {
   if (!before.status && !source) throw new Error('No preceding meeting is scheduled.');
   const deadline = before.status === 'closed' || before.resultsQueued
     ? { eventId: before.deadlineEventId, closesAt: before.closesAt }
-    : resolveDatePickingDeadline(events, month, source, before.openedAt);
+    : resolveDatePickingDeadline(events, month, { source_event_id: source, opened_at: before.openedAt, deadline_from_opening_meeting: before.deadlineFromOpeningMeeting });
   console.log(JSON.stringify({ mode: action ?? 'read-only', project: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
     month, source, deadline, days: offeredDays(month, deadline.closesAt).length, recipients: audience.recipients.length, before }));
   if (action) {

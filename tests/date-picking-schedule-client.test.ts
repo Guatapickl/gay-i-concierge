@@ -83,3 +83,17 @@ describe('live calendar reading for signed-in pages', () => {
     stop();
   });
 });
+
+it('shows midnight after the designated opener on a member’s mounted calendar', () => {
+  let schedule: DatePickingSchedule | null = null;
+  const cycle = () => schedule!.cycles[0];
+  const stop = watchCalendarSchedule(value => { schedule = value; }, error => { throw error; });
+  send('meeting_polls', [{ ...january, deadline_from_opening_meeting: true, closes_at: null }]);
+  send('events', [december]);
+  expect(cycle()).toMatchObject({ deadline_event_id: 'dec', closes_at: '2026-12-14T05:00:00.000Z' });
+  send('events', [{ ...december, event_datetime: '2026-12-15T23:30:00Z' }]);
+  expect(cycle().closes_at).toBe('2026-12-16T05:00:00.000Z');
+  send('events', [{ ...december, status: 'cancelled' }]);
+  expect(cycle()).toMatchObject({ deadline_event_id: null, closes_at: null });
+  stop();
+});

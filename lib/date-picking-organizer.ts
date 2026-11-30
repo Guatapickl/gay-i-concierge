@@ -163,7 +163,7 @@ async function listCycles(db: Firestore): Promise<DatePickingCycle[]> {
 async function queueCycleInvites(db: Firestore, auth: Auth, pollId: string, now: Date): Promise<number> {
   const cycle = await readCycle(db, pollId);
   if (!cycle || cycle.invites_queued_at) return 0;
-  if (cycle.status === 'open') cycle.closes_at = resolveDatePickingDeadline(await readEvents(db), cycle.target_month!, cycle.source_event_id, cycle.opened_at).closesAt;
+  if (cycle.status === 'open') cycle.closes_at = resolveDatePickingDeadline(await readEvents(db), cycle.target_month!, cycle).closesAt;
   const pollRef = db.collection('meeting_polls').doc(pollId);
   if (!isPollOpen(cycle, now.getTime())) {
     await pollRef.update({ invites_queued_at: now.toISOString(), invites_count: 0, invites_skipped: 'closed_before_invitations' });
@@ -227,7 +227,7 @@ async function readEvents(db: Firestore): Promise<EventRow[]> {
 
 async function reconcileCycleDeadline(db: Firestore, cycle: DatePickingCycle, events: EventRow[], now: Date) {
   if (cycle.status !== 'open' || cycle.results_queued_at) return cycle;
-  const deadline = resolveDatePickingDeadline(events, cycle.target_month!, cycle.source_event_id, cycle.opened_at);
+  const deadline = resolveDatePickingDeadline(events, cycle.target_month!, cycle);
   if (deadline.closesAt === cycle.closes_at && deadline.eventId === cycle.deadline_event_id && cycle.source_event_id !== undefined) return cycle;
   const updated = await openDatePicking(db, { month: cycle.target_month!, openedAt: now, createdBy: null });
   return { ...cycle, closes_at: updated.closesAt };
@@ -329,9 +329,9 @@ export async function datePickingOverview(db: Firestore, now = new Date()): Prom
   const nextMonth = latest ? followingMonth(newYorkDate(latest.event_datetime)) : followingMonth(newYorkDate(now.toISOString()));
   const cycle = cycles.find(c => c.target_month === nextMonth) ?? null;
   const openingMeeting = scheduledMeetings(dated).get(nextMonth);
-  const scheduledCutoff = resolveDatePickingDeadline(events, nextMonth, cycle ? cycle.source_event_id : openingMeeting?.id, cycle?.opened_at).closesAt;
+  const scheduledCutoff = resolveDatePickingDeadline(events, nextMonth, cycle ?? { source_event_id: openingMeeting?.id }).closesAt;
   const summary = (c: DatePickingCycle) => summarizeCycle(c.status === 'open'
-    ? { ...c, closes_at: resolveDatePickingDeadline(events, c.target_month!, c.source_event_id, c.opened_at).closesAt } : c, now);
+    ? { ...c, closes_at: resolveDatePickingDeadline(events, c.target_month!, c).closesAt } : c, now);
   return {
     nextMonth, nextMonthLabel: monthLabel(nextMonth), nextMonthHeld: held.has(nextMonth),
     nextMonthCycle: cycle ? summary(cycle) : null,
@@ -363,7 +363,7 @@ export async function runDatePickingReminders(db: Firestore, auth: Auth, now: Da
   const out = { cycles: 0, queued: 0, failures: [] as CycleFailure[] };
   const [cycles, events] = await Promise.all([listCycles(db), readEvents(db)]);
   for (const cycle of cycles) {
-    if (cycle.status === 'open') cycle.closes_at = resolveDatePickingDeadline(events, cycle.target_month!, cycle.source_event_id, cycle.opened_at).closesAt;
+    if (cycle.status === 'open') cycle.closes_at = resolveDatePickingDeadline(events, cycle.target_month!, cycle).closesAt;
     if (!cycle.invites_queued_at || cycle.reminder_queued_at || !cycle.opened_at || !isPollOpen(cycle, now.getTime())) continue;
     if (Date.parse(reminderDueAt(cycle.opened_at)) > now.getTime()) continue;
     // One cycle's failure is reported and does not hold up the others.
@@ -525,7 +525,7 @@ async function closeCycleOnce(db: Firestore, auth: Auth, cycle: DatePickingCycle
     const [pollSnap, eventSnap, queueSnap, resultSnap] = await Promise.all([tx.get(pollRef), tx.get(eventRef), tx.get(queueRef), tx.get(resultRef)]);
     const current = adminRowOf<DatePickingCycle>(pollSnap);
     if (!pollSnap.exists || current.status !== 'open' || current.results_queued_at) return null;
-    const deadline = await readDatePickingDeadline(tx, db, cycle.target_month!, current.source_event_id, current.opened_at);
+    const deadline = await readDatePickingDeadline(tx, db, cycle.target_month!, current);
     if (!deadline.closesAt || Date.parse(deadline.closesAt) > now.getTime()) return null;
     // A different cutoff changes room notice and the ranked days. Reconcile
     // before a later tick retries; never finalize from outdated eligibility.

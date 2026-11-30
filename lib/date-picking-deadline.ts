@@ -1,6 +1,6 @@
 import type { Firestore, Transaction } from 'firebase-admin/firestore';
 import { adminRowOf } from './firebase/adminDb';
-import { resolveDatePickingDeadline, offeredDays, datePickingOptionId, type CalendarMeeting } from './date-picking-days';
+import { resolveDatePickingDeadline, offeredDays, datePickingOptionId, type DeadlineAnchor, type CalendarMeeting } from './date-picking-days';
 import { dateLabel, pollDateTimestamp } from './meeting-workflow-dates';
 import type { MeetingPoll, MeetingPollOption } from '@/types/supabase';
 
@@ -16,7 +16,7 @@ export function currentCalendarOptions(poll: MeetingPoll, closesAt: string | nul
 
 /** Read the actual schedule in the transaction that will accept a ballot,
  * claim a notice or finalize the results. An overlapping schedule edit retries it. */
-export async function readDatePickingDeadline(tx: Transaction, db: Firestore, month: string, sourceEventId?: string | null, openedAt?: string | null) {
+export async function readDatePickingDeadline(tx: Transaction, db: Firestore, month: string, anchor: DeadlineAnchor) {
   const events = await tx.get(db.collection('events'));
-  return resolveDatePickingDeadline(events.docs.map(doc => adminRowOf<CalendarMeeting>(doc)), month, sourceEventId, openedAt);
+  return resolveDatePickingDeadline(events.docs.map(doc => adminRowOf<CalendarMeeting>(doc)), month, anchor);
 }

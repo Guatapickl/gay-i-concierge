@@ -101,7 +101,7 @@ async function main() {
     const meetings = events.docs.map(doc => adminRowOf<{ id: string; event_datetime: string }>(doc));
     const saved = cycle.data();
     const source = saved && 'source_event_id' in saved ? saved.source_event_id : scheduledMeetings(meetings).get(month)?.id;
-    return resolveDatePickingDeadline(meetings, month, source, adminToIso(saved?.opened_at));
+    return resolveDatePickingDeadline(meetings, month, { ...saved, source_event_id: source, opened_at: adminToIso(saved?.opened_at) });
   });
   const result = await queueDatePickingInvites(db, { id: cycleId, target_month: month, closes_at: closesAt }, recipients.map(email => ({ email, user_id: null })), now, { testInbox: true });
   const all = await db.collection('email_reminders').where('kind', '==', DATE_PICKING_INVITE_KIND).get();

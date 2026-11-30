@@ -14,7 +14,7 @@ export type DatePickingSchedule = { meetings: Event[]; cycles: MeetingPoll[] };
 export function calendarSchedule(meetings: Event[], polls: MeetingPoll[]): DatePickingSchedule {
   const cycles = polls.map(poll => {
     if (!isMonth(poll.target_month) || poll.status === 'closed') return poll;
-    const deadline = resolveDatePickingDeadline(meetings, poll.target_month, poll.source_event_id, poll.opened_at);
+    const deadline = resolveDatePickingDeadline(meetings, poll.target_month, poll);
     return { ...poll, closes_at: deadline.closesAt, deadline_event_id: deadline.eventId };
   });
   return { meetings, cycles };
