@@ -1,0 +1,108 @@
+{
+  "startedAt": "2026-11-30T14:29:54.253Z",
+  "finishedAt": "2026-11-30T14:30:09.291Z",
+  "origin": "https://gayiclub.com",
+  "ok": true,
+  "steps": [
+    {
+      "step": "pending-state-immediately-before-normal-save",
+      "at": "2026-11-30T14:30:04.113Z",
+      "pass": true,
+      "status": "open",
+      "deadline": null,
+      "ownPrior": false,
+      "ballotRevision": 1,
+      "ui": {
+        "preferred": "preferred",
+        "changed": "You have changes that are not saved yet.",
+        "saveEnabled": true
+      }
+    },
+    {
+      "step": "member-submitted-and-read-back-own-ballot",
+      "at": "2026-11-30T14:30:04.873Z",
+      "pass": true,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/polls/date-picking-2027-01/ballot",
+          "status": 200
+        }
+      ],
+      "storedAt": "2026-11-30T14:30:04.430Z",
+      "confirmedOwnIdentity": true,
+      "preferredDay": "2027-01-20",
+      "availableDays": 31,
+      "unavailableDays": 0,
+      "statusIsSaved": true,
+      "ballotRevisionAfterSave": 2,
+      "deadlineAfterSave": null
+    },
+    {
+      "step": "member-reload-restores-saved-preference",
+      "at": "2026-11-30T14:30:06.563Z",
+      "pass": true,
+      "path": "/dates/2027-01",
+      "markedDay": "preferred",
+      "saveFeedback": "Your dates are saved.",
+      "deadline": null
+    },
+    {
+      "step": "only-session-and-owned-ballot-posted",
+      "at": "2026-11-30T14:30:06.564Z",
+      "pass": true,
+      "nonGetApiRequests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/session",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/polls/date-picking-2027-01/ballot",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "step": "only-owned-qa-ballot-removed",
+      "at": "2026-11-30T14:30:08.503Z",
+      "pass": true,
+      "ownBallotGone": true,
+      "priorMemberRowsUnchanged": true,
+      "priorCount": 0,
+      "finalCount": 0,
+      "revisionAfterRemovingQAAnswer": 3
+    },
+    {
+      "step": "temp-account-and-profile-removed-counts-unchanged",
+      "at": "2026-11-30T14:30:09.291Z",
+      "pass": true,
+      "before": {
+        "accounts": 12,
+        "qaAccounts": [],
+        "profiles": 12
+      },
+      "after": {
+        "accounts": 12,
+        "qaAccounts": [],
+        "profiles": 12
+      },
+      "accountGone": true,
+      "profileGone": true,
+      "chromeProfileDeleted": true
+    }
+  ],
+  "finalAudit": {
+    "at": "2026-11-30T14:30:35.943Z",
+    "status": "open",
+    "closesAt": null,
+    "deadlineEventId": null,
+    "revision": 3,
+    "remainingBallots": 0,
+    "originalBallotsAndOptionsUnchanged": true,
+    "mailUnchanged": true,
+    "sent": 0,
+    "staged": 22
+  }
+}
