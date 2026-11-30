@@ -542,7 +542,7 @@ async function closeCycleOnce(db: Firestore, auth: Auth, cycle: DatePickingCycle
       send_at: now.toISOString(), sent_at: null, status: 'pending', error: null, attempts: 0, created_at: now.toISOString(),
     }));
     tx.update(pollRef, adminPayloadOf({
-      status: 'closed', result_status: outcome, results_queued_at: now.toISOString(), updated_at: now.toISOString(),
+      status: 'closed', deadline_event_id: deadline.eventId, result_status: outcome, results_queued_at: now.toISOString(), updated_at: now.toISOString(),
       selected_option_id: event ? results.bookingDay!.optionId : null, event_id: event?.id ?? null,
       ballot_revision: Number(current.ballot_revision || 0) + 1,
     }));

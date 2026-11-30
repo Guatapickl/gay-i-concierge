@@ -319,3 +319,27 @@ it('binds the opening meeting for a designated cycle across rescheduling, cancel
   expect(memory.get(ballotPath)).toEqual(saved);
   expect(memory.paths('date_picking_results')).toEqual([]);
 });
+
+it('records the replacement meeting if the designated opener is cancelled during same-day finalization', async () => {
+  const { runDatePickingCloses } = await import('@/lib/date-picking-organizer');
+  const memory = new MemoryFirestore({
+    'events/opener': { event_datetime: '2027-03-13T18:00:00Z' },
+    'events/replacement': { event_datetime: '2027-03-13T20:00:00Z' },
+    'meeting_automation_config/default': { ownerUid: 'organizer' },
+  });
+  state.db = memory;
+  const db = memory as unknown as Firestore;
+  const opened = new Date('2027-03-01T12:00:00Z');
+  const cycle = db.collection('meeting_polls').doc('date-picking-2027-04');
+  await runDatePicking(db, auth, opened);
+  await cycle.update({ deadline_from_opening_meeting: true });
+  await runDatePicking(db, auth, opened);
+  expect((await cycle.get()).data()?.deadline_event_id).toBe('opener');
+  const transact = memory.runTransaction.bind(memory);
+  memory.runTransaction = callback => {
+    memory.put('events/opener', { status: 'cancelled' });
+    return transact(callback);
+  };
+  await runDatePickingCloses(db, auth, new Date('2027-03-14T05:00:00Z'));
+  expect((await cycle.get()).data()).toMatchObject({ status: 'closed', deadline_event_id: 'replacement' });
+});
