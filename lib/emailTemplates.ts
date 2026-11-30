@@ -113,13 +113,7 @@ View event: ${SITE_URL}/events/${event.id}`;
 }
 
 export function rsvpConfirmationEmail(event: Event, status: RsvpStatus = 'yes') {
-  const when = new Date(event.event_datetime).toLocaleString(undefined, {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  const when = formatMeetingWhen(event.event_datetime);
   const maybe = status === 'maybe';
   const subject = maybe ? `Marked as maybe: ${event.title}` : `You're in: ${event.title}`;
   const preheader = maybe ? `You might come to ${event.title} on ${when}` : `RSVP confirmed for ${event.title} on ${when}`;
