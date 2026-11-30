@@ -3,6 +3,7 @@
  * reminders). Mirrors the error shape of `getNextMeetingRsvps` so the panel
  * can tell "not allowed" apart from "nothing to send".
  */
+import type { MeetingReminderDraft } from './meetingReminderDraft';
 import { authHeader } from './firebase/authClient';
 
 export type MeetingReminderResponse = {
@@ -11,9 +12,10 @@ export type MeetingReminderResponse = {
   batch_id: string | null;
   queued: number;
   subject: string;
+  draft?: MeetingReminderDraft;
   event: { id: string; title: string; event_datetime: string; location: string | null };
   recipient_count: number;
-  recipients: { user_id: string; rsvp_status: 'yes' | 'maybe' | 'no' | null }[];
+  recipients: { user_id: string | null; rsvp_status: 'yes' | 'maybe' | 'no' | null }[];
   unsubscribed: number;
   already_reminded: number;
   unreachable: number;
@@ -32,6 +34,8 @@ export class MeetingReminderClientError extends Error {
 export type MeetingReminderRequest = {
   eventId?: string | null;
   note?: string;
+  composer?: boolean;
+  draft?: MeetingReminderDraft;
   dryRun?: boolean;
   resend?: boolean;
 };
@@ -48,6 +52,8 @@ export async function requestMeetingReminder(args: MeetingReminderRequest): Prom
       body: JSON.stringify({
         event_id: args.eventId ?? undefined,
         note: args.note ?? '',
+        composer: args.composer,
+        draft: args.draft,
         dry_run: args.dryRun === true,
         resend: args.resend === true,
       }),

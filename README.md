@@ -46,9 +46,9 @@ The automatic event reminders (sent to members who RSVP'd yes or maybe and opted
 
 Organizers can email everyone who has signed up at gayiclub.com about an upcoming meeting.
 
-- **On the site**: sign in as an organizer (listed in `app_admins`), open `/events/rsvps` (the dashboard's "See who's RSVP'd" button), pick the meeting, and use **Email members a reminder**. The panel shows how many members will receive it, lets you add a note, and asks for confirmation before sending.
-- **Who receives it**: every enabled Firebase Auth account with an email address, minus members who unsubscribed from club email (`alerts_subscribers.email_opt_in == false`). Each member is reminded once per meeting unless you tick "Include members who already received a reminder".
-- **What it contains**: meeting title, date and time (Eastern), location, your note, the description and agenda, and three one-click answers (I'm coming / Maybe / Can't make it) that open the event page and record the answer once the member is signed in. A member who already answered sees their answer highlighted and can change it. The email is built by `meetingReminderEmail` in `lib/emailTemplates.ts`.
+- **On the site**: sign in as an organizer (listed in `app_admins`), open `/events/rsvps` (the dashboard's "See who's RSVP'd" button), pick the meeting, and use **Email members a reminder**. Edit the prefilled To, Subject and Message fields. Preview the complete draft and recipient count, then choose **Send reminder** or **Back to editing**.
+- **Who receives it**: every enabled Firebase Auth account with an email address, minus members who unsubscribed from club email (`alerts_subscribers.email_opt_in == false`). The organizer can remove members or add another address. Each address gets a private copy. Disabled accounts and opted-out addresses are ineligible. Each address is reminded once per meeting unless you tick "Include members who already received a reminder".
+- **What it contains**: the draft starts with the meeting title, date and time (Eastern), location, description, agenda, unsubscribe page and three one-click answers (I'm coming / Maybe / Can't make it) that open the event page and record the answer once the member is signed in. The optional `{{current_rsvp}}` field shows the recipient’s saved answer or “No reply yet”. Unsubscribing requires a confirmation sent to the requesting address.
 - **Answers**: every RSVP is a yes, maybe or no (`rsvps.status`). The event page offers all three, the organizer view groups members by answer, automatic 24h/1h reminders go only to yes and maybe, and a later "no" cancels them.
 - **How it is delivered**: rows are queued in `email_reminders` with `kind: "meeting_reminder"` and sent through Resend right away; anything that fails is retried by the 10-minute reminder cron. Each send is tagged with a `batch_id` for auditing.
 - **From automation** (Praxis or a script), call the same route with the cron secret:
@@ -60,7 +60,7 @@ curl -s -X POST https://gayiclub.com/api/events/remind \
   -d '{"dry_run": true}'
 ```
 
-Body fields, all optional: `event_id` (defaults to the next upcoming meeting), `note`, `dry_run` (preview only), `resend` (include members already reminded). The response reports `recipient_count`, `queued`, `already_reminded`, `unsubscribed` and `delivery` counts; recipient addresses are never returned.
+Body fields, all optional: `event_id` (defaults to the next upcoming meeting), `note`, `dry_run` (preview only), `resend` (include members already reminded). These calls return counts without addresses. An authorized `dry_run: true` with `composer: true` also returns the editable `draft` with its To addresses. Pass `draft: { to: string[], subject: string, body: string }` to preview or send an explicit selection. An empty or ineligible selection is rejected.
 
 ## Learn More
 
