@@ -1,0 +1,19 @@
+Build and QA on a8d7133, based on db254e95fb89. Local runs only.
+
+$ env NEXT_PUBLIC_FIREBASE_USE_EMULATOR=1 NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-gayiclub NEXT_PUBLIC_FIREBASE_API_KEY=demo-key NEXT_PUBLIC_FIREBASE_APP_ID=demo-app NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=localhost NEXT_PUBLIC_SITE_URL=https://example.test FIRESTORE_EMULATOR_HOST=127.0.0.1:1 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:1 FIREBASE_SERVICE_ACCOUNT_JSON='' RESEND_API_KEY='' NEXT_TELEMETRY_DISABLED=1 npm run build
+✓ Compiled successfully in 3.8s
+✓ Generating static pages using 15 workers (49/49) in 637.8ms
+
+$ firebase emulators:exec --project demo-gayiclub --only auth,firestore 'node /tmp/e2e250f0-browser.cjs'
+PASS signed-in /events/rsvps showed editable To (3 fixture addresses), Subject, details, agenda, RSVP and unsubscribe.
+PASS opening, editing, preview and cancel: 0 emulator queue writes and 0 provider captures; draft retained.
+PASS confirmed Send: 2 separate provider captures, exact edited subject/text, formatted HTML, correct member/guest identity; 2 sent emulator rows.
+✔  Script exited successfully (code 0)
+
+$ firebase emulators:exec --project demo-gayiclub --only auth,firestore 'env RUN_FIREBASE_RULES_TESTS=1 npm run test:unit'
+Test Files  72 passed (72)
+Tests  530 passed (530)
+✔  Script exited successfully (code 0)
+
+The browser ran against the locally built Next.js server, local Firebase Auth and local Firestore. A process-local fetch transport captured provider payloads and accepted only separate example.test mailboxes. No production queue or provider delivery was used.
+The committed test tests/meeting-reminder-composer.test.tsx reproduces the form-to-provider flow with an in-memory database and transport.
