@@ -1,0 +1,94 @@
+Correction verified against club code at 978f84a, November 30, 2026. Times in the production receipts are UTC.
+$ npm run lint
+✖ 36 problems (0 errors, 36 warnings)
+exit 0
+$ npm test
+✖ 36 problems (0 errors, 36 warnings)
+Smoke tests passed (0 failure(s)).
+✓ Compiled successfully in 3.1s
+Lint, typecheck, smoke tests and Next production build exited 0.
+
+$ firebase emulators:exec --project demo-gayiclub --only firestore,auth "RUN_FIREBASE_RULES_TESTS=1 npm run test:unit -- --maxWorkers=1"
+✓ tests/date-picking.emulator.test.ts (5 tests) 14559ms
+✓ tests/date-picking-organizer.emulator.test.ts (3 tests) 7207ms
+✓ tests/date-picking-mail.emulator.test.ts (12 tests) 569ms
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+stderr | tests/meeting.rules.test.ts > poll ballots are server-only and automation data stays private
+✓ tests/meeting.rules.test.ts (1 test) 300ms
+✓ tests/poll-outcomes.emulator.test.ts (3 tests) 200ms
+✓ tests/date-picking-organizer.test.ts (33 tests) 96ms
+✓ tests/date-picking-monthly.test.ts (11 tests) 74ms
+✓ tests/date-picking-ballots.test.ts (21 tests) 32ms
+✓ tests/date-picking-calendar.test.tsx (5 tests) 30ms
+✓ tests/date-picking.test.ts (18 tests) 21ms
+✓ tests/poll-outcomes.test.ts (30 tests) 14ms
+✓ tests/date-picking-organizer.routes.test.ts (6 tests) 13ms
+✓ tests/alerts.routes.test.ts (13 tests) 9ms
+✓ tests/date-picking-ranking.test.ts (10 tests) 7ms
+✓ tests/date-picking-schedule-client.test.ts (3 tests) 4ms
+✓ tests/date-picking-days.test.ts (13 tests) 3ms
+Test Files  71 passed (71)
+Tests  518 passed (518)
+✔  Script exited successfully (code 0)
+All emulator suites enabled. Zero tests skipped.
+
+$ node --import tsx --test tests/automation_questions.test.ts tests/feedback.test.ts   (/Volumes/Projects/Praxis task checkout)
+✔ the relay polls only explicitly configured projects, even with the former club secret available (12.271875ms)
+ℹ pass 61
+ℹ fail 0
+ℹ skipped 0
+Praxis check:encoding passed for all three changed text files.
+$ npm --prefix functions run build && node -e "console.log(Object.keys(require('./functions/lib/index.js')).sort())"
+[ 'newsTick', 'pollResultsTick', 'remindersTick' ]
+exit 0
+
+$ vite-node --config vitest.config.ts scripts/read-poll-history.ts POLL_ID FORMAT   (production, each of json/html/text)
+automation-month-2026-10: 7 options, 0 ballots; HTML 7764 bytes, text 1399 bytes.
+k5J7IsmeXjkr9UWsWvbo: 6 options, 4 ballots; HTML 7261 bytes, text 1470 bytes.
+september-2026: 4 options, 6 ballots; HTML 5657 bytes, text 1166 bytes. All nine invocations exited 0.
+At 14:26:50Z the read-only inbox check found the original Gay I Club From with SPF, DKIM and DMARC pass; the November 27 message's unsubscribe link returned HTTP 200 and showed the confirmation form.
+
+$ next start and independent HTTP requests against the locally built candidate
+GET /vote 404
+GET /vote/new 404
+GET /vote/september-2026 404
+GET /vote/date-picking-2027-01 308 /dates/2027-01
+GET /dates/2027-01 307 http://localhost:51684/auth/sign-in?next=%2Fdates%2F2027-01
+GET /alerts/unsubscribe 200
+POST /api/automation/owner-questions/month-2026-12/events 410
+GET /api/automation/owner-questions 410
+POST /api/cron/meeting-polls 410
+POST /api/polls/september-2026/notify 410
+POST /api/polls/september-2026/book 410
+
+$ git archive REV, apply firebase.json apphosting.ignore, verify exported bytes, link installed dependencies, then tsc --noEmit and npm run build with the App Hosting NEXT_PUBLIC_ variables
+49fed9adf892: TypeScript and clean production build exited 0.
+978f84a: TypeScript and clean production build exited 0.
+An earlier independent clean copy of the candidate failed in next/font's Google font URL extension parser for Space Grotesk (loader.js:122). The same code passed the fresh archive rerun without a source or dependency change.
+
+$ Nexus task lookup and production readback
+Build 2 dependency de7577c5-33b0-4fab-8b3c-20aecc395a2c and Gemini fallback routing task 5c68072c-01df-4fba-a2ab-9ddbe715ddc8 both reported completed.
+Production Firestore: date-picking-2027-01 open, closes_at null, deadline_event_id null, 31 dates, 22 staged notices, zero sent. The final QA ballot cleanup left zero ballots and revision 3.
+The serving build remains build-2026-11-27-003. The existing /vote HTTP 200 on Build 2 and its replacement 404 on the candidate are different observations.

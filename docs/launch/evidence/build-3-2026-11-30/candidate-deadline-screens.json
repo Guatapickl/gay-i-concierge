@@ -1,0 +1,122 @@
+[
+  {
+    "page": "member calendar",
+    "state": "pending",
+    "text": "Deadline pending until the next meeting is scheduled."
+  },
+  {
+    "page": "member calendar",
+    "state": "scheduled",
+    "text": "Jan 4, 2027, 12:00 AM EST"
+  },
+  {
+    "page": "member calendar",
+    "state": "rescheduled",
+    "text": "Jan 8, 2027, 12:00 AM EST"
+  },
+  {
+    "page": "member calendar",
+    "state": "cancelled",
+    "text": "Deadline pending until the next meeting is scheduled."
+  },
+  {
+    "page": "member calendar",
+    "state": "rescheduled again",
+    "text": "Jan 4, 2027, 12:00 AM EST"
+  },
+  {
+    "page": "member calendar",
+    "state": "removed",
+    "text": "Deadline pending until the next meeting is scheduled."
+  },
+  {
+    "page": "organizer results",
+    "state": "pending",
+    "text": "Deadline pending until the next meeting is scheduled."
+  },
+  {
+    "page": "organizer results",
+    "state": "scheduled",
+    "text": "Jan 4, 2027, 12:00 AM EST"
+  },
+  {
+    "page": "organizer results",
+    "state": "rescheduled",
+    "text": "Jan 8, 2027, 12:00 AM EST"
+  },
+  {
+    "page": "organizer results",
+    "state": "cancelled",
+    "text": "Deadline pending until the next meeting is scheduled."
+  },
+  {
+    "page": "organizer results",
+    "state": "rescheduled again",
+    "text": "Jan 4, 2027, 12:00 AM EST"
+  },
+  {
+    "page": "organizer results",
+    "state": "removed",
+    "text": "Deadline pending until the next meeting is scheduled."
+  },
+  {
+    "page": "organizer overview",
+    "state": "pending",
+    "text": "Deadline pending until the next meeting is scheduled."
+  },
+  {
+    "page": "organizer overview",
+    "state": "scheduled",
+    "text": "Jan 4, 2027, 12:00 AM EST"
+  },
+  {
+    "page": "organizer overview",
+    "state": "rescheduled",
+    "text": "Jan 8, 2027, 12:00 AM EST"
+  },
+  {
+    "page": "organizer overview",
+    "state": "cancelled",
+    "text": "Deadline pending until the next meeting is scheduled."
+  },
+  {
+    "page": "organizer overview",
+    "state": "rescheduled again",
+    "text": "Jan 4, 2027, 12:00 AM EST"
+  },
+  {
+    "page": "organizer overview",
+    "state": "removed",
+    "text": "Deadline pending until the next meeting is scheduled."
+  },
+  {
+    "page": "dashboard",
+    "state": "pending",
+    "text": "Deadline pending until the next meeting is scheduled."
+  },
+  {
+    "page": "dashboard",
+    "state": "scheduled",
+    "text": "Jan 4, 2027, 12:00 AM EST"
+  },
+  {
+    "page": "dashboard",
+    "state": "rescheduled",
+    "text": "Jan 8, 2027, 12:00 AM EST"
+  },
+  {
+    "page": "dashboard",
+    "state": "cancelled",
+    "text": "Deadline pending until the next meeting is scheduled."
+  },
+  {
+    "page": "dashboard",
+    "state": "rescheduled again",
+    "text": "Jan 4, 2027, 12:00 AM EST"
+  },
+  {
+    "page": "dashboard",
+    "state": "removed",
+    "text": "Deadline pending until the next meeting is scheduled."
+  }
+]
