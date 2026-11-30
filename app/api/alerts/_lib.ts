@@ -140,7 +140,8 @@ export async function consumeAlertToken(args: {
           : { email_opt_in: false, email_opt_out_at: now, ...consent },
         tx,
         db,
-        { createIfMissing: subscribing },
+        // Reminder recipients can receive club email before they have a subscriber row.
+        { createIfMissing: true },
       );
     } else if (row.channel === 'sms' && row.phone) {
       await upsertSubscriber(

@@ -17,6 +17,8 @@ export const dynamic = 'force-dynamic';
  *   event_id   which meeting; defaults to the next upcoming one
  *   note       organizer's message, shown at the top of the email
  *   dry_run    true → report who would receive it, queue nothing
+ *   composer   true + dry_run requests an editable draft with addresses
+ *   draft      { to: string[], subject: string, body: string } for preview or send
  *   resend     true → include members who already got a reminder for this meeting
  *
  * Auth: a signed-in organizer (`Authorization: Bearer <idToken>` and listed
@@ -30,7 +32,7 @@ export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'private, no-store' };
 const NOTE_MAX = 2000;
 
-type Body = { event_id?: unknown; note?: unknown; dry_run?: unknown; resend?: unknown };
+type Body = { event_id?: unknown; note?: unknown; dry_run?: unknown; resend?: unknown; composer?: unknown; draft?: unknown };
 
 function bearer(req: Request): string | null {
   const header = req.headers.get('authorization') || '';
@@ -69,6 +71,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'invalid json' }, { status: 400, headers: NO_STORE });
     }
   }
+  const badRequest = (error: string) => NextResponse.json({ error }, { status: 400, headers: NO_STORE });
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return badRequest('expected a JSON object');
+  const fields = ['event_id', 'note', 'dry_run', 'resend', 'composer', 'draft'];
+  if (Object.keys(body).some(key => !fields.includes(key))) return badRequest('Unknown reminder field. Put To, subject and body in draft.');
+  if ('dry_run' in body && typeof body.dry_run !== 'boolean') return badRequest('dry_run must be a boolean');
+  if ('composer' in body && body.composer !== true) return badRequest('composer must be true');
   const eventId = typeof body.event_id === 'string' && body.event_id.trim() ? body.event_id.trim() : null;
   const note = typeof body.note === 'string' ? body.note.trim() : '';
   if (note.length > NOTE_MAX) {
@@ -78,13 +86,23 @@ export async function POST(req: NextRequest) {
   const resend = body.resend === true;
 
   try {
-    const result = await sendMeetingReminder({ eventId, note, dryRun, resend, requestedBy: auth.by });
-    const delivery = result.queued > 0 ? await processDueReminders(Math.min(200, result.queued)) : null;
+    const result = await sendMeetingReminder({
+      eventId, note, dryRun, resend, requestedBy: auth.by,
+      ...(body.composer ? { composer: true } : {}),
+      ...('draft' in body ? { draft: body.draft } : {}),
+    });
+    let delivery = null;
+    if (!dryRun && result.queued > 0) {
+      const limit = Math.min(200, result.queued);
+      delivery = 'draft' in body && result.batch_id
+        ? await processDueReminders(limit, result.batch_id)
+        : await processDueReminders(limit);
+    }
     return NextResponse.json(
       {
         ok: true,
         ...result,
-        // Recipient addresses stay server-side; the organizer sees counts.
+        // Only an explicit composer preview includes addresses (in draft.to).
         recipients: result.recipients.map(r => ({ user_id: r.user_id, rsvp_status: r.rsvp_status })),
         recipient_count: result.recipients.length,
         delivery,

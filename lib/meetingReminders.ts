@@ -13,12 +13,13 @@
  * for the club is the relationship this email rests on.
  */
 
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import type { Auth } from 'firebase-admin/auth';
 import { adminAuth, adminDb } from './firebase/admin';
 import { adminPayloadOf, adminRowOf } from './firebase/adminDb';
-import { meetingReminderEmail } from './emailTemplates';
+import { parseReminderDraft, type MeetingReminderDraft } from './meetingReminderDraft';
+import { defaultMeetingDraft, editedMeetingReminderEmail, meetingReminderEmail } from './emailTemplates';
 import { rsvpStatusOf, type RsvpStatus } from './rsvpStatus';
 import type { Event } from '@/types/supabase';
 
@@ -26,7 +27,7 @@ export const MEETING_REMINDER_KIND = 'meeting_reminder';
 
 export type MeetingReminderRecipient = {
   email: string;
-  user_id: string;
+  user_id: string | null;
   /** The member's current answer for this meeting, or null when they have not answered. */
   rsvp_status: RsvpStatus | null;
 };
@@ -54,6 +55,7 @@ export type MeetingReminderPlan = {
 
 export type MeetingReminderResult = MeetingReminderPlan & {
   dry_run: boolean;
+  draft?: MeetingReminderDraft;
   batch_id: string | null;
   queued: number;
   subject: string;
@@ -106,8 +108,9 @@ export async function resolveMeetingForReminder(db: Firestore, eventId?: string 
 }
 
 /** Every enabled account with an email address, keyed by lower-cased email. */
-export async function listAccountEmails(auth: Auth): Promise<{ byEmail: Map<string, string>; accounts: number; unreachable: number }> {
+export async function listAccountEmails(auth: Auth): Promise<{ byEmail: Map<string, string>; disabledEmails: Set<string>; accounts: number; unreachable: number }> {
   const byEmail = new Map<string, string>();
+  const disabledEmails = new Set<string>();
   let accounts = 0;
   let unreachable = 0;
   let pageToken: string | undefined;
@@ -116,6 +119,7 @@ export async function listAccountEmails(auth: Auth): Promise<{ byEmail: Map<stri
     for (const user of page.users) {
       accounts += 1;
       const email = normalizeEmail(user.email);
+      if (email && user.disabled) disabledEmails.add(email);
       if (!email || user.disabled) {
         unreachable += 1;
         continue;
@@ -124,7 +128,7 @@ export async function listAccountEmails(auth: Auth): Promise<{ byEmail: Map<stri
     }
     pageToken = page.pageToken;
   } while (pageToken);
-  return { byEmail, accounts, unreachable };
+  return { byEmail, disabledEmails, accounts, unreachable };
 }
 
 /** Emails with an explicit club-email unsubscribe on file. */
@@ -178,13 +182,13 @@ export type PlanMeetingReminderArgs = {
 };
 
 /** Work out who gets the reminder without writing anything. */
-export async function planMeetingReminder(args: PlanMeetingReminderArgs = {}): Promise<{ plan: MeetingReminderPlan; event: Event }> {
+export async function planMeetingReminder(args: PlanMeetingReminderArgs = {}, selectedEmails?: string[]): Promise<{ plan: MeetingReminderPlan; event: Event }> {
   const db = args.db ?? adminDb();
   const auth = args.auth ?? adminAuth();
   const event = await resolveMeetingForReminder(db, args.eventId);
 
-  const { byEmail, accounts, unreachable } = await listAccountEmails(auth);
-  const emails = Array.from(byEmail.keys());
+  const { byEmail, disabledEmails, accounts, unreachable } = await listAccountEmails(auth);
+  const emails = selectedEmails ?? Array.from(byEmail.keys());
   const [unsubscribed, reminded, answers] = await Promise.all([
     listUnsubscribedEmails(db, emails),
     args.resend ? Promise.resolve(new Set<string>()) : listAlreadyReminded(db, event.id),
@@ -193,13 +197,18 @@ export async function planMeetingReminder(args: PlanMeetingReminderArgs = {}): P
 
   const recipients: MeetingReminderRecipient[] = [];
   let alreadyReminded = 0;
-  for (const [email, uid] of byEmail) {
-    if (unsubscribed.has(email)) continue;
+  for (const email of emails) {
+    if (disabledEmails.has(email) || unsubscribed.has(email)) {
+      if (selectedEmails) throw new MeetingReminderError(`Remove ${email} from To. This address is ineligible for club email.`, 409);
+      continue;
+    }
     if (reminded.has(email)) {
+      if (selectedEmails) throw new MeetingReminderError(`${email} was already reminded. Remove it or enable resending.`, 409);
       alreadyReminded += 1;
       continue;
     }
-    recipients.push({ email, user_id: uid, rsvp_status: answers.get(uid) ?? null });
+    const uid = byEmail.get(email) ?? null;
+    recipients.push({ email, user_id: uid, rsvp_status: uid ? answers.get(uid) ?? null : null });
   }
   recipients.sort((a, b) => a.email.localeCompare(b.email));
 
@@ -217,6 +226,8 @@ export async function planMeetingReminder(args: PlanMeetingReminderArgs = {}): P
 }
 
 export type SendMeetingReminderArgs = PlanMeetingReminderArgs & {
+  draft?: unknown;
+  composer?: boolean;
   /** Organizer's note included in the email body. */
   note?: string | null;
   /** Plan only; queue nothing. */
@@ -232,24 +243,34 @@ export type SendMeetingReminderArgs = PlanMeetingReminderArgs & {
  */
 export async function sendMeetingReminder(args: SendMeetingReminderArgs = {}): Promise<MeetingReminderResult> {
   const db = args.db ?? adminDb();
-  const { plan, event } = await planMeetingReminder({ ...args, db });
+  const parsed = 'draft' in args ? parseReminderDraft(args.draft) : null;
+  if (parsed && 'error' in parsed) throw new MeetingReminderError(parsed.error, 400);
+  if (args.composer && !args.dryRun && !parsed) {
+    throw new MeetingReminderError('Sending from the composer requires an explicit draft.', 400);
+  }
+  const { plan, event } = await planMeetingReminder({ ...args, db }, parsed?.draft.to);
   const note = (args.note ?? '').trim() || null;
-  const { subject } = meetingReminderEmail(event, { note });
+  const draft = parsed?.draft ?? (args.composer ? defaultMeetingDraft(event, plan.recipients.map(r => r.email)) : undefined);
+  const subject = draft?.subject ?? meetingReminderEmail(event, { note }).subject;
 
   if (args.dryRun || plan.recipients.length === 0) {
-    return { ...plan, dry_run: !!args.dryRun, batch_id: null, queued: 0, subject };
+    return { ...plan, ...(args.dryRun && draft ? { draft } : {}), dry_run: !!args.dryRun, batch_id: null, queued: 0, subject };
   }
 
   const batchId = randomUUID();
   const now = new Date().toISOString();
   const col = db.collection('email_reminders');
   for (const part of chunk(plan.recipients, 400)) {
-    const batch = db.batch();
-    for (const recipient of part) {
-      const { html, text } = meetingReminderEmail(event, { note, rsvpStatus: recipient.rsvp_status });
-      batch.set(
-        col.doc(),
-        adminPayloadOf({
+    const rows = part.map(recipient => {
+      // A stable first-send row serializes concurrent requests. Explicit resends get a new row.
+      const id = createHash('sha256').update(JSON.stringify([event.id, recipient.email])).digest('hex');
+      const ref = args.resend ? col.doc() : col.doc(id);
+      const { html, text } = draft
+        ? editedMeetingReminderEmail(draft, recipient.rsvp_status)
+        : meetingReminderEmail(event, { note, rsvpStatus: recipient.rsvp_status });
+      return {
+        ref,
+        data: adminPayloadOf({
           event_id: event.id,
           recipient_email: recipient.email,
           recipient_user_id: recipient.user_id,
@@ -267,9 +288,17 @@ export async function sendMeetingReminder(args: SendMeetingReminderArgs = {}): P
           requested_by: args.requestedBy ?? null,
           note,
         }),
-      );
-    }
-    await batch.commit();
+      };
+    });
+    await db.runTransaction(async tx => {
+      if (!args.resend) {
+        const previous = await tx.getAll(...rows.map(row => row.ref));
+        if (previous.some(snap => snap.exists && snap.get('status') !== 'cancelled')) {
+          throw new MeetingReminderError('A recipient was just reminded. Review the To line before sending again.', 409);
+        }
+      }
+      for (const row of rows) tx.set(row.ref, row.data);
+    });
   }
 
   return { ...plan, dry_run: false, batch_id: batchId, queued: plan.recipients.length, subject };

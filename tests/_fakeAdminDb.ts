@@ -56,6 +56,7 @@ export class FakeAdminDb {
             const actual = toComparable(row.data[f.field]);
             const expected = toComparable(f.value);
             if (f.op === '==') return actual === expected;
+            if (f.op === '<=') return typeof actual === 'string' && typeof expected === 'string' && actual <= expected;
             if (f.op === '>=') return typeof actual === 'string' && typeof expected === 'string' && actual >= expected;
             if (f.op === 'in') return Array.isArray(expected) && expected.map(toComparable).includes(actual);
             throw new Error(`fake db: unsupported operator ${f.op}`);
@@ -94,13 +95,26 @@ export class FakeAdminDb {
   }
 
   runTransaction<T>(update: (tx: {
-    get: (ref: { collection: string; id: string }) => Promise<{ exists: boolean }>;
+    get: (ref: { get: () => Promise<unknown> }) => Promise<unknown>;
+    getAll: (...refs: { collection: string; id: string }[]) => Promise<unknown[]>;
+    set: (ref: { collection: string; id: string }, data: Record<string, unknown>) => void;
+    update: (ref: { collection: string; id: string }, patch: Record<string, unknown>) => void;
     create: (ref: { collection: string; id: string }, data: Record<string, unknown>) => void;
   }) => Promise<T>): Promise<T> {
     const execute = async () => {
       const ops: (() => void)[] = [];
       const result = await update({
-        get: async ref => ({ exists: this.col(ref.collection).has(ref.id) }),
+        get: ref => ref.get(),
+        getAll: async (...refs) => refs.map(ref => {
+          const data = this.col(ref.collection).get(ref.id);
+          return { exists: !!data, get: (field: string) => data?.[field] };
+        }),
+        set: (ref, data) => { ops.push(() => this.col(ref.collection).set(ref.id, { ...data })); },
+        update: (ref, patch) => {
+          const col = this.col(ref.collection);
+          if (!col.has(ref.id)) throw new Error('update of missing document');
+          ops.push(() => col.set(ref.id, { ...col.get(ref.id), ...patch }));
+        },
         create: (ref, data) => {
           if (this.col(ref.collection).has(ref.id)) throw new Error('already exists');
           ops.push(() => this.col(ref.collection).set(ref.id, { ...data }));

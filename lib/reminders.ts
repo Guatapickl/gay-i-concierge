@@ -7,7 +7,7 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { adminDb } from './firebase/admin';
 import { adminPayloadOf, adminRowOf, adminToIso } from './firebase/adminDb';
-import { datePickingInviteEmail, datePickingReminderEmail, eventReminderEmail, rsvpConfirmationEmail } from './emailTemplates';
+import { clubUnsubscribeUrl, datePickingInviteEmail, datePickingReminderEmail, eventReminderEmail, rsvpConfirmationEmail } from './emailTemplates';
 import { DATE_PICKING_KIND, isMonth } from './date-picking-days';
 import { readDatePickingDeadline } from './date-picking-deadline';
 import { isPollOpen } from './poll-scheduling';
@@ -200,7 +200,7 @@ export async function enqueueRsvpConfirmation(args: {
  * Process the reminder queue: pick up to `limit` due rows, send them,
  * mark sent or failed. Designed to be called by a cron job.
  */
-export async function processDueReminders(limit = 50): Promise<{
+export async function processDueReminders(limit = 50, batchId?: string): Promise<{
   attempted: number;
   sent: number;
   failed: number;
@@ -210,13 +210,13 @@ export async function processDueReminders(limit = 50): Promise<{
   // The query only finds candidates. Each row is rechecked and claimed atomically.
   let due: EmailReminder[];
   try {
-    const snap = await db
-      .collection('email_reminders')
+    const queue = db.collection('email_reminders');
+    // A confirmed draft drains only its own new rows. The cron still drains the global queue.
+    const query = batchId ? queue.where('batch_id', '==', batchId) : queue
       .where('status', '==', 'pending')
       .where('send_at', '<=', Timestamp.now())
-      .orderBy('send_at', 'asc')
-      .limit(limit)
-      .get();
+      .orderBy('send_at', 'asc');
+    const snap = await query.limit(limit).get();
     due = snap.docs.map(d => adminRowOf<EmailReminder>(d));
   } catch (err) {
     console.error('Failed to read reminder queue:', (err as Error).message);
@@ -234,6 +234,7 @@ export async function processDueReminders(limit = 50): Promise<{
       const snap = await tx.get(docRef);
       if (!snap.exists) return null;
       const current = adminRowOf<Omit<EmailReminder, 'kind'> & { kind: string }>(snap);
+      if (batchId && current.batch_id !== batchId) return null;
       const sendAt = Date.parse(current.send_at);
       if (current.status !== 'pending' || !Number.isFinite(sendAt) || sendAt > Date.now()) return null;
       if (RETIRED_POLL_MAIL.has(current.kind)) {
@@ -281,9 +282,8 @@ export async function processDueReminders(limit = 50): Promise<{
       // Organizer meeting reminders go to every account holder, but an
       // explicit unsubscribe made after queueing still wins.
       if (row.kind === 'meeting_reminder') {
-        const subscribers = await db.collection('alerts_subscribers')
-          .where('email', '==', row.recipient_email).get();
-        if (subscribers.docs.some(s => s.data().email_opt_in === false)) {
+        const unsubscribed = await listUnsubscribedEmails(db, [row.recipient_email]);
+        if (unsubscribed.has(row.recipient_email.trim().toLowerCase())) {
           await docRef.update({ status: 'cancelled', error: 'Meeting reminder cancelled: recipient unsubscribed from club email.' });
           continue;
         }
@@ -317,6 +317,7 @@ export async function processDueReminders(limit = 50): Promise<{
         html: votingMail?.html ?? row.body_html,
         text: votingMail?.text ?? (row.body_text || undefined),
         idempotencyKey: `email-reminder/${row.id}`,
+        ...(row.kind === 'meeting_reminder' ? { headers: { 'List-Unsubscribe': `<${clubUnsubscribeUrl}>` } } : {}),
       });
       if (!result.ok) throw new Error(result.error);
       await docRef.update({ status: 'sent', sent_at: Timestamp.now(), error: null });

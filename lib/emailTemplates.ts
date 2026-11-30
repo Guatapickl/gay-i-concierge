@@ -8,6 +8,7 @@ import type { Event } from '@/types/supabase';
 import { describeRecurrence } from './recurrence';
 import { articleHost } from './agendaArticles';
 import { datePickingPath, monthLabel, monthName } from './date-picking-days';
+import { CURRENT_RSVP, type MeetingReminderDraft } from './meetingReminderDraft';
 import { RSVP_LABELS, RSVP_STATUSES, rsvpAnswerUrl, type RsvpStatus } from './rsvpStatus';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://gayiclub.com';
@@ -216,6 +217,64 @@ function answerButtons(eventId: string, current: RsvpStatus | null | undefined) 
   }).join('');
 }
 
+function meetingReminderSubject(event: Event) {
+  return `Reminder: ${event.title} on ${new Date(event.event_datetime).toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'America/New_York',
+  })}`;
+}
+
+function meetingReminderText(event: Event, note: string, answerPrompt: string) {
+  const when = formatMeetingWhen(event.event_datetime);
+  const eventUrl = `${SITE_URL}/events/${encodeURIComponent(event.id)}`;
+  const agenda = (Array.isArray(event.agenda) ? event.agenda : []).map(item => {
+    const time = item.time ? ` (${item.time})` : '';
+    const speaker = item.speaker ? ` — ${item.speaker}` : '';
+    const details = [item.notes, articleHost(item.link) && item.link].filter(Boolean);
+    return [`- ${item.title}${time}${speaker}`, ...details.map(line => `  ${line}`)].join('\n');
+  });
+  return [
+    `Reminder: ${event.title}`,
+    when,
+    event.location ? `Location: ${event.location}` : null,
+    '',
+    note || null,
+    note ? '' : null,
+    event.description || null,
+    event.description ? '' : null,
+    ...(agenda.length ? ['Agenda:', ...agenda, ''] : []),
+    answerPrompt,
+    ...RSVP_STATUSES.map(status => `- ${RSVP_LABELS[status].action}: ${rsvpAnswerUrl(SITE_URL, event.id, status)}`),
+    '',
+    `Event page: ${eventUrl}`,
+  ]
+    .filter((line): line is string => line !== null)
+    .join('\n');
+}
+
+export const clubUnsubscribeUrl = `${SITE_URL}/alerts/unsubscribe`;
+
+export function defaultMeetingDraft(event: Event, to: string[]): MeetingReminderDraft {
+  const message = meetingReminderText(event, '', `Your answer so far: ${CURRENT_RSVP}. Can you make it? Let us know:`);
+  return { to, subject: meetingReminderSubject(event), body: `${message}\n\nUnsubscribe from club email: ${clubUnsubscribeUrl}` };
+}
+
+/** RSVP URLs act as the signed-in reader. Only the saved answer varies per address. */
+export function editedMeetingReminderEmail(draft: MeetingReminderDraft, current: RsvpStatus | null) {
+  const text = draft.body.split(CURRENT_RSVP).join(current ? RSVP_LABELS[current].short : 'No reply yet');
+  const content = text.split(/(https?:\/\/[^\s<>"']+)/gi).map((part, i) => {
+    if (i % 2 === 0) return escapeHtml(part).replace(/\r\n|\r|\n/g, '<br>');
+    let url = part.replace(/[.,;:!?]+$/, '');
+    const extraClosing = (url.match(/\)/g)?.length ?? 0) - (url.match(/\(/g)?.length ?? 0);
+    if (extraClosing > 0) url = url.replace(/\)+$/, suffix => suffix.slice(Math.min(extraClosing, suffix.length)));
+    const escaped = escapeHtml(url);
+    return `<a href="${escaped}">${escaped}</a>${escapeHtml(part.slice(url.length))}`;
+  }).join('');
+  return { text, html: `<div style="white-space:pre-wrap;overflow-wrap:anywhere">${content}</div>` };
+}
+
 /**
  * Organizer-sent reminder about an upcoming meeting, addressed to every
  * member with a club account (not only RSVPed or opted-in members), so the
@@ -224,12 +283,7 @@ function answerButtons(eventId: string, current: RsvpStatus | null | undefined) 
 export function meetingReminderEmail(event: Event, opts: MeetingReminderOptions = {}) {
   const when = formatMeetingWhen(event.event_datetime);
   const eventUrl = `${SITE_URL}/events/${event.id}`;
-  const subject = `Reminder: ${event.title} on ${new Date(event.event_datetime).toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'America/New_York',
-  })}`;
+  const subject = meetingReminderSubject(event);
   const preheader = `${event.title} is coming up: ${when}`;
   const note = (opts.note ?? '').trim();
   const noteHtml = note
@@ -267,25 +321,7 @@ ${answerButtons(event.id, current)}
 </div>
 <p style="margin:12px 0 0;color:${PALETTE.muted};font-size:13px;"><a href="${eventUrl}" style="color:${PALETTE.primary};">Open the event page</a> for the full details.</p>`;
 
-  const text = [
-    `Reminder: ${event.title}`,
-    when,
-    event.location ? `Location: ${event.location}` : null,
-    '',
-    note || null,
-    note ? '' : null,
-    event.description || null,
-    event.description ? '' : null,
-    ...(Array.isArray(event.agenda) && event.agenda.length > 0
-      ? ['Agenda:', ...event.agenda.map(item => `- ${item.title}${item.time ? ` (${item.time})` : ''}`), '']
-      : []),
-    current ? `Your answer so far: ${RSVP_LABELS[current].short}. Plans changed? Pick a different answer:` : 'Can you make it? Let us know:',
-    ...RSVP_STATUSES.map(status => `- ${RSVP_LABELS[status].action}: ${rsvpAnswerUrl(SITE_URL, event.id, status)}`),
-    '',
-    `Event page: ${eventUrl}`,
-  ]
-    .filter((line): line is string => line !== null)
-    .join('\n');
+  const text = meetingReminderText(event, note, current ? `Your answer so far: ${RSVP_LABELS[current].short}. Plans changed? Pick a different answer:` : 'Can you make it? Let us know:');
 
   return {
     subject,
