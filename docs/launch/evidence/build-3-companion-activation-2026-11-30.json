@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-11-30T16:19:45.530Z",
+  "expectedSource": "15bb2d79cad9d48782a49a17782269220053f17b",
+  "runtimeBootCommit": "15bb2d79cad9d48782a49a17782269220053f17b",
+  "relayPath": "src/feedback/automation-questions.ts",
+  "runtimeStartedAt": "2026-11-30T16:18:42.996Z",
+  "freshnessStatus": "activated",
+  "reviewedRelayLoaded": true,
+  "activationMode": "activate",
+  "secondsBetweenChecks": 60.0
+}
