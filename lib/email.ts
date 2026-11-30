@@ -24,7 +24,7 @@ export type SendEmailResult =
   | { ok: true; id: string | null; provider: 'resend' | 'console' }
   | { ok: false; error: string };
 
-const DEFAULT_FROM = 'VibeShift AI Support <noreply@gayiclub.com>';
+const DEFAULT_FROM = 'Gay I Club <noreply@gayiclub.com>';
 
 export async function sendEmail(args: SendEmailArgs): Promise<SendEmailResult> {
   const apiKey = process.env.RESEND_API_KEY;

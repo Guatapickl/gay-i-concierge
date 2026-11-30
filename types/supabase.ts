@@ -171,6 +171,8 @@ export type EmailReminder = {
   error: string | null;
   attempts: number;
   created_at: string;
+  /** Only the dedicated test-inbox scripts set this for synthetic cycles. */
+  test_inbox?: boolean;
   /** Groups the rows of one organizer-sent blast (meeting_reminder). */
   batch_id?: string | null;
   /** The date picking cycle a date_picking_* row belongs to. */

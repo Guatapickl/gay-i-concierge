@@ -7,16 +7,20 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { adminDb } from './firebase/admin';
 import { adminPayloadOf, adminRowOf } from './firebase/adminDb';
-import { eventReminderEmail, rsvpConfirmationEmail } from './emailTemplates';
+import { datePickingInviteEmail, datePickingReminderEmail, eventReminderEmail, rsvpConfirmationEmail } from './emailTemplates';
+import { DATE_PICKING_KIND, isMonth } from './date-picking-days';
+import { isPollOpen } from './poll-scheduling';
 import { sendEmail } from './email';
 import { listUnsubscribedEmails } from './meetingReminders';
 import { ballotDocId } from './poll-ballots';
 import { isAttending, rsvpStatusOf, type RsvpStatus } from './rsvpStatus';
-import type { Event, EmailReminder } from '@/types/supabase';
+import type { Event, EmailReminder, MeetingPoll } from '@/types/supabase';
 
 const REMINDER_OFFSETS_HOURS = [24, 1] as const;
 
-/** Date picking mail sent to every member: an unsubscribe made after queueing still stops it. */
+const RETIRED_POLL_MAIL = new Set(['poll_invite', 'admin_poll_invite', 'poll_result', 'poll_owner_report']);
+
+/** Recheck membership-wide date picking mail for opt-outs at delivery. */
 const CLUB_WIDE_DATE_PICKING_KINDS = new Set(['date_picking_invite', 'date_picking_reminder', 'date_picking_booked']);
 
 /**
@@ -231,6 +235,10 @@ export async function processDueReminders(limit = 50): Promise<{
       const current = adminRowOf<Omit<EmailReminder, 'kind'> & { kind: string }>(snap);
       const sendAt = Date.parse(current.send_at);
       if (current.status !== 'pending' || !Number.isFinite(sendAt) || sendAt > Date.now()) return null;
+      if (RETIRED_POLL_MAIL.has(current.kind)) {
+        tx.update(docRef, { status: 'cancelled', error: 'Ranked date polls have been retired.' });
+        return null;
+      }
       const attempts = (current.attempts ?? 0) + 1;
       tx.update(docRef, { status: 'sending', attempts });
       return { ...current, attempts };
@@ -239,9 +247,7 @@ export async function processDueReminders(limit = 50): Promise<{
     attempted += 1;
 
     try {
-      // Poll invitations go to registered members. Recheck just before sending so
-      // an unsubscribe made after queueing still prevents delivery.
-      if (row.kind === 'poll_invite' || CLUB_WIDE_DATE_PICKING_KINDS.has(row.kind)) {
+      if (CLUB_WIDE_DATE_PICKING_KINDS.has(row.kind)) {
         const unsubscribed = await listUnsubscribedEmails(db, [row.recipient_email]);
         if (unsubscribed.has(row.recipient_email.trim().toLowerCase())) {
           await docRef.update({ status: 'cancelled', error: 'Invitation cancelled: recipient unsubscribed from club email.' });
@@ -281,15 +287,34 @@ export async function processDueReminders(limit = 50): Promise<{
           continue;
         }
       }
+      let votingMail;
+      if (row.kind === 'date_picking_invite' || row.kind === 'date_picking_reminder') {
+        const snap = row.poll_id ? await db.collection('meeting_polls').doc(row.poll_id).get() : null;
+        const cycle = snap?.exists ? adminRowOf<MeetingPoll>(snap) : null;
+        // The test-inbox scripts use synthetic cycle IDs and verify their recipients have no club accounts.
+        const syntheticTest = !cycle && row.test_inbox === true && row.recipient_user_id === null
+          && row.poll_id?.startsWith('test-inbox-date-picking-');
+        if (!syntheticTest) {
+          if (cycle?.kind !== DATE_PICKING_KIND || !isMonth(cycle.target_month) || !cycle.closes_at || !isPollOpen(cycle)) {
+            await docRef.update({ status: 'cancelled', error: 'Date picking is no longer open.' });
+            continue;
+          }
+          const render = row.kind === 'date_picking_invite' ? datePickingInviteEmail : datePickingReminderEmail;
+          votingMail = render({ target_month: cycle.target_month, closes_at: cycle.closes_at });
+        }
+      }
       const result = await sendEmail({
         to: row.recipient_email,
-        subject: row.subject,
-        html: row.body_html,
-        text: row.body_text || undefined,
+        subject: votingMail?.subject ?? row.subject,
+        html: votingMail?.html ?? row.body_html,
+        text: votingMail?.text ?? (row.body_text || undefined),
         idempotencyKey: `email-reminder/${row.id}`,
       });
       if (!result.ok) throw new Error(result.error);
-      await docRef.update({ status: 'sent', sent_at: Timestamp.now(), error: null });
+      await docRef.update({
+        status: 'sent', sent_at: Timestamp.now(), error: null,
+        ...(votingMail && { subject: votingMail.subject, body_html: votingMail.html, body_text: votingMail.text }),
+      });
       sent += 1;
     } catch (error) {
       await docRef.update({
