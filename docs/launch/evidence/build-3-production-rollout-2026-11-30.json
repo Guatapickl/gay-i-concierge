@@ -1,0 +1,298 @@
+{
+  "sourceReview": {
+    "task": "c56e589c-2466-444a-87b6-2f6843ef1924",
+    "nexusStatus": "completed",
+    "reviewId": "mx3dpivq-4",
+    "verdict": "PRAXIS_QA_VERDICT: pass",
+    "criteriaPassed": 7,
+    "reviewer": "antigravity",
+    "reviewEvidence": "b5cbc7235d925dc3bf4b703457e38140139be8c5a9a7a191d79760b9cf70fab2",
+    "qaFinalization": "acf72100ca2d0f1e3fc13b05576aaa2da1e81e65ae50b4e3c95eb728e60e6552",
+    "critic": "unavailable",
+    "clubCommit": "3fd6dfe056c28fc9da622d42f887712e0712d34a",
+    "companionHead": "15bb2d79cad9d48782a49a17782269220053f17b"
+  },
+  "hosting": {
+    "checkedAt": "2026-11-30T15:12:17.048221+00:00",
+    "build": "build-2026-11-30-001",
+    "trafficPercent": 100,
+    "buildState": "READY",
+    "rollout": "SUCCEEDED",
+    "archiveFiles": 255,
+    "siteFiles": 222,
+    "allBytesMatchCommit": true,
+    "siteFileSetMatches": true,
+    "sha256": "9aef2f733776630c42481493cae151bd19992268315c5141f311ef230a9f9d2c",
+    "rollbackBuild": "build-2026-11-27-003",
+    "rollbackState": "READY"
+  },
+  "productionBefore": {
+    "at": "2026-11-30T15:04:51.806Z",
+    "ballots": 0,
+    "ballotsHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "closing": null,
+    "counts": {
+      "date_picking_invite/awaiting_club_sender": 11,
+      "date_picking_reminder/awaiting_club_sender": 11
+    },
+    "deadlineEvent": null,
+    "event": "h54OozqepceXLj5V3wju",
+    "eventUtc": "2026-12-13T23:30:00.000Z",
+    "eventsHash": "65ede1cbd2214707b38bd80fb1074f54f50ff14eadd53e9e34b85008b3c1c2c1",
+    "mailReleaseArmed": true,
+    "meetingsOnDay": 1,
+    "notices": {
+      "date_picking_invite": {
+        "bothDeadline": 0,
+        "bothPending": 11,
+        "rows": 11
+      },
+      "date_picking_reminder": {
+        "bothDeadline": 0,
+        "bothPending": 11,
+        "rows": 11
+      }
+    },
+    "open": "open",
+    "openedAt": "2026-11-30T13:52:39.062Z",
+    "optionIdsHash": "5dbfe8ac993b2971a442fab356bf94aed0293129eaab66b4b9b16c26d91275e5",
+    "options": 31,
+    "organizerHeld": false,
+    "poll": "date-picking-2027-01",
+    "queueIdentityHash": "32a27589d6b524ecf41d991e6826b93683a1a9ad2f97cb85261f4741101025df",
+    "result": false,
+    "rsvps": 0,
+    "rsvpsHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "source": "h54OozqepceXLj5V3wju",
+    "totalEvents": 4
+  },
+  "productionAfterScheduledReconciliation": {
+    "at": "2026-11-30T15:20:07.923Z",
+    "attempts": 0,
+    "ballots": 0,
+    "ballotsHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "closing": null,
+    "counts": {
+      "date_picking_invite/awaiting_club_sender": 11,
+      "date_picking_reminder/awaiting_club_sender": 11
+    },
+    "deadlineEvent": null,
+    "event": "h54OozqepceXLj5V3wju",
+    "eventUtc": "2026-12-13T23:30:00.000Z",
+    "eventsHash": "65ede1cbd2214707b38bd80fb1074f54f50ff14eadd53e9e34b85008b3c1c2c1",
+    "failed": 0,
+    "mailReleaseArmed": false,
+    "meetingsOnDay": 1,
+    "notices": {
+      "date_picking_invite": {
+        "bothDeadline": 0,
+        "bothPending": 11,
+        "rows": 11
+      },
+      "date_picking_reminder": {
+        "bothDeadline": 0,
+        "bothPending": 11,
+        "rows": 11
+      }
+    },
+    "open": "open",
+    "openedAt": "2026-11-30T13:52:39.062Z",
+    "optionIdsHash": "5dbfe8ac993b2971a442fab356bf94aed0293129eaab66b4b9b16c26d91275e5",
+    "options": 31,
+    "organizerHeld": false,
+    "poll": "date-picking-2027-01",
+    "queueIdentityHash": "32a27589d6b524ecf41d991e6826b93683a1a9ad2f97cb85261f4741101025df",
+    "result": false,
+    "rows": 22,
+    "rsvps": 0,
+    "rsvpsHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "sent": 0,
+    "source": "h54OozqepceXLj5V3wju",
+    "totalEvents": 4
+  },
+  "preservation": {
+    "eventsHash": true,
+    "rsvpsHash": true,
+    "optionIdsHash": true,
+    "ballotsHash": true,
+    "queueIdentityHash": true
+  },
+  "scheduledRequests": [
+    {
+      "timestamp": "2026-11-30T15:13:03.808685Z",
+      "revision": "gayiclub-web-build-2026-11-30-001",
+      "method": "POST",
+      "path": "/api/cron/poll-results",
+      "status": 200,
+      "latency": "1.263540s"
+    },
+    {
+      "timestamp": "2026-11-30T15:18:04.355674Z",
+      "revision": "gayiclub-web-build-2026-11-30-001",
+      "method": "POST",
+      "path": "/api/cron/poll-results",
+      "status": 200,
+      "latency": "0.872088s"
+    }
+  ],
+  "productionBrowser": {
+    "at": "2026-11-30T15:11:08.869Z",
+    "pages": {
+      "/dates/2027-01": {
+        "role": "member",
+        "http": 200,
+        "deadline": "Deadline pending until the next meeting is scheduled.",
+        "days": 31,
+        "canSave": true
+      },
+      "/dates/manage": {
+        "role": "organizer",
+        "http": 200,
+        "deadline": "Deadline pending until the next meeting is scheduled."
+      },
+      "/dates/2027-01/results": {
+        "role": "organizer",
+        "http": 200,
+        "deadline": "Deadline pending until the next meeting is scheduled."
+      }
+    },
+    "signIn": 200,
+    "tempAccountRemoved": true,
+    "tempRoleRemoved": true,
+    "tempProfileRemoved": true
+  },
+  "productionRoutes": [
+    "GET /vote 404  ",
+    "GET /vote/new 404  ",
+    "GET /vote/september-2026 404  ",
+    "GET /vote/date-picking-2027-01 308 /dates/2027-01 ",
+    "GET /dates/2027-01 307 https://gayiclub.com/auth/sign-in?next=%2Fdates%2F2027-01 ",
+    "GET /api/automation/owner-questions 410  retired true",
+    "POST /api/automation/owner-questions/month-2026-12/events 410  retired true",
+    "POST /api/polls/september-2026/notify 410  retired true",
+    "POST /api/polls/september-2026/book 410  retired true",
+    "GET /alerts/unsubscribe 200  unsubscribe form true",
+    "GET /api/alerts/unsubscribe/confirm 400  missing token true"
+  ],
+  "unsubscribeConfirmation": [
+    "Production unsubscribe confirmation HTTP 200, synthetic opt-in true to false, token consumed, replay HTTP 400",
+    "Both synthetic records removed; no mail requested."
+  ],
+  "firestore": {
+    "beforeRuleset": "9efd060c-7509-4cdc-9f87-ae5a38c1802e",
+    "afterRuleset": "ece02a77-4531-4daf-bbc6-13feba962c86",
+    "releasedAt": "2026-11-30T15:08:39.468489Z",
+    "sourceEqualsRelease": true,
+    "sha256": "1f60abc6f298cf06c14578969c7bec3bd7baa45f1908b4a0ffa511fb36fc14cc",
+    "indexesMatch": true
+  },
+  "functions": [
+    {
+      "name": "newsTick",
+      "state": "ACTIVE",
+      "update_time": "2026-09-06T14:50:22.294028362Z"
+    },
+    {
+      "name": "pollResultsTick",
+      "state": "ACTIVE",
+      "update_time": "2026-09-06T14:50:20.021790413Z"
+    },
+    {
+      "name": "remindersTick",
+      "state": "ACTIVE",
+      "update_time": "2026-09-06T14:50:22.910301291Z"
+    }
+  ],
+  "scheduler": [
+    {
+      "name": "firebase-schedule-newsTick-us-east4",
+      "schedule": "0 8 * * *",
+      "timeZone": "America/New_York",
+      "state": "ENABLED"
+    },
+    {
+      "name": "firebase-schedule-remindersTick-us-east4",
+      "schedule": "every 10 minutes",
+      "timeZone": "America/New_York",
+      "state": "ENABLED"
+    },
+    {
+      "name": "firebase-schedule-pollResultsTick-us-east4",
+      "schedule": "every 5 minutes",
+      "timeZone": "America/New_York",
+      "state": "ENABLED"
+    }
+  ],
+  "retiredWeekendJob": {
+    "previousState": "PAUSED",
+    "presentAfter": false,
+    "functionPresentAfter": false,
+    "previousFunctionArchiveSha256": "47ea9a3b0500436e8629020d72a6c6a45d8970490fe5bee2a059ed1f40eace7c"
+  },
+  "companion": {
+    "checkedAt": "2026-11-30T15:18:07.474Z",
+    "mode": "activate",
+    "status": "pending",
+    "bootSha": "eec2b16b913095489db26db62decaed8d5337bd8",
+    "targetSha": "15bb2d79cad9d48782a49a17782269220053f17b",
+    "unloadedPaths": [
+      "src/feedback/automation-questions.ts"
+    ],
+    "waitingForThisExecution": true,
+    "gate": "pending"
+  },
+  "productionMail": {
+    "deployedSenderCheck": "gayiclub-web-build-2026-11-30-001 From display name: Gay I Club",
+    "stagedInvitations": 11,
+    "stagedReminders": 11,
+    "attempts": 0,
+    "sent": 0,
+    "failed": 0,
+    "manualSend": false,
+    "monthHold": false,
+    "launchMarkerBefore": true,
+    "launchMarkerAfter": false
+  },
+  "candidate": {
+    "commit": "8822c38d776d48052af53764e0a28e511ef2b717",
+    "deployed": false,
+    "independentPraxisVerdict": null,
+    "isolatedBrowserAndQueue": [
+      {
+        "stage": "original",
+        "member": "Dec 14, 2026, 12:00 AM EST",
+        "organizer": "Dec 14, 2026, 12:00 AM EST",
+        "results": "Dec 14, 2026, 12:00 AM EST",
+        "htmlAndTextNotices": 2,
+        "identitiesPreserved": true,
+        "ballotPreserved": true
+      },
+      {
+        "stage": "rescheduled",
+        "member": "Dec 16, 2026, 12:00 AM EST",
+        "organizer": "Dec 16, 2026, 12:00 AM EST",
+        "results": "Dec 16, 2026, 12:00 AM EST",
+        "htmlAndTextNotices": 2,
+        "identitiesPreserved": true,
+        "ballotPreserved": true
+      },
+      {
+        "stage": "cancelled",
+        "member": "Deadline pending until the next meeting is scheduled.",
+        "organizer": "Deadline pending until the next meeting is scheduled.",
+        "results": "Deadline pending until the next meeting is scheduled.",
+        "htmlAndTextNotices": 2,
+        "identitiesPreserved": true,
+        "ballotPreserved": true
+      }
+    ],
+    "firebaseEmulatorSuite": [
+      "Test Files  71 passed (71)",
+      "Tests  521 passed (521)"
+    ],
+    "npmTest": "exit 0",
+    "lint": "36 warnings, 0 errors",
+    "boundaryTest": "last millisecond accepts, exact cutoff and following millisecond reject; previous cutoff accepts after rescheduling",
+    "sameDayReplacement": "final record references the eligible replacement when cancellation races closing"
+  }
+}
