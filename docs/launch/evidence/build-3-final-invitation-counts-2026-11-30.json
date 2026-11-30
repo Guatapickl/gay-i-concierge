@@ -1,0 +1,25 @@
+{
+  "readAt": "2026-11-30T16:11:00.820Z",
+  "poll": "date-picking-2027-01",
+  "normalWorkerTerminal": true,
+  "counts": {
+    "date_picking_invite/failed": 1,
+    "date_picking_invite/sent": 10,
+    "date_picking_reminder/pending": 11
+  },
+  "attempts": 13,
+  "queueIdentityHash": "32a27589d6b524ecf41d991e6826b93683a1a9ad2f97cb85261f4741101025df",
+  "provider": {
+    "checkedAt": "2026-11-30T16:11:01.328Z",
+    "accepted": 10,
+    "pendingReminders": 11,
+    "reminderTimesUTC": [
+      "2026-12-03T15:00:00.000Z"
+    ],
+    "providerMatched": 10,
+    "latestEvents": {
+      "delivered": 10
+    },
+    "distinctRecipients": 10
+  }
+}
