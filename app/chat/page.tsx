@@ -13,7 +13,7 @@ import { currentUser } from '@/lib/firebase/authClient';
 import { getRow } from '@/lib/firebase/db';
 import type { ChatChannel, FeedPost } from '@/types/supabase';
 import PostCard from '@/components/feed/PostCard';
-import { Alert, FormTextarea, LoadingSpinner } from '@/components/ui';
+import { Alert, FormInput, FormTextarea, LoadingSpinner } from '@/components/ui';
 
 const LAST_VISITED_KEY = 'gic.chat.lastVisited';
 
@@ -40,6 +40,7 @@ export default function CommunicationHubPage() {
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [unread, setUnread] = useState<Record<string, number>>({});
   const [active, setActive] = useState<{ user_id: string; full_name: string | null }[]>([]);
+  const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -92,12 +93,15 @@ export default function CommunicationHubPage() {
     };
   }, []);
 
+  const canSubmit = !!title.trim() && !!body.trim() && !submitting;
+
   const submit = async () => {
-    if (!body.trim() || !userId) return;
+    if (!canSubmit || !userId) return;
     setSubmitting(true);
     setError(null);
     const post = await createPost({
       authorUserId: userId,
+      title: title.trim(),
       body,
       channel: activeChannel,
     });
@@ -106,8 +110,16 @@ export default function CommunicationHubPage() {
       setError('Failed to post. Are you signed in?');
       return;
     }
+    setTitle('');
     setBody('');
     loadChannel(activeChannel, userId);
+  };
+
+  const handleShortcut = (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      submit();
+    }
   };
 
   const channelMeta = channels.find(c => c.id === activeChannel);
@@ -221,24 +233,29 @@ export default function CommunicationHubPage() {
               {error}
             </Alert>
           )}
+          <FormInput
+            aria-label="Post title"
+            placeholder="Title"
+            required
+            disabled={submitting}
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+            onKeyDown={handleShortcut}
+          />
           <div className="flex gap-2.5">
             <FormTextarea
               aria-label="Channel message"
+              disabled={submitting}
               value={body}
               onChange={e => setBody(e.target.value)}
-              onKeyDown={(e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-                if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-                  e.preventDefault();
-                  submit();
-                }
-              }}
+              onKeyDown={handleShortcut}
               placeholder={`Post to ${channelMeta?.name}… (⌘↵ to send)`}
               rows={2}
-              className="flex-1"
+              className="min-w-0 flex-1 md:max-w-none lg:max-w-none"
             />
             <button
               onClick={submit}
-              disabled={!body.trim() || submitting}
+              disabled={!canSubmit}
               className="btn-brand self-end"
             >
               {submitting ? '…' : 'Post'}

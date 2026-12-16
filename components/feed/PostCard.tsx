@@ -25,6 +25,8 @@ export default function PostCard({ post, currentUserId, isAdmin, onChanged }: Pr
   const [optimisticReactions, setOptimisticReactions] = useState(post.reactions);
 
   const canEdit = post.author_user_id === currentUserId || isAdmin;
+  const title = post.title?.trim();
+  const body = <div className="text-foreground whitespace-pre-wrap leading-relaxed">{post.body}</div>;
   const author = post.author_name || 'Member';
   const initial = (author[0] || 'M').toUpperCase();
   const created = new Date(post.created_at);
@@ -76,29 +78,40 @@ export default function PostCard({ post, currentUserId, isAdmin, onChanged }: Pr
   };
 
   return (
-    <article className={`card p-5 ${post.is_pinned ? 'ring-1 ring-primary/30' : ''}`}>
-      {/* Header */}
-      <header className="flex items-start gap-3 mb-3">
-        <div className="w-10 h-10 rounded-full bg-primary-subtle text-primary flex items-center justify-center font-semibold shrink-0">
-          {initial}
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium text-foreground">{author}</span>
-            {post.is_announcement && (
-              <span className="badge badge-primary">
-                <Megaphone className="w-3 h-3" /> Announcement
-              </span>
-            )}
-            {post.is_pinned && (
-              <span className="badge">
-                <Pin className="w-3 h-3" /> Pinned
-              </span>
-            )}
+    <article className={`card p-5 wrap-anywhere ${post.is_pinned ? 'ring-1 ring-primary/30' : ''}`}>
+      <header className="flex items-start gap-3">
+        <div className="flex-1 min-w-0 space-y-2">
+          {title ? (
+            <h2 className="text-lg font-semibold leading-snug text-foreground">{title}</h2>
+          ) : body}
+          <div className="flex items-start gap-2 text-xs text-foreground-subtle">
+            <span
+              aria-hidden="true"
+              className="w-6 h-6 rounded-full bg-primary-subtle text-primary flex items-center justify-center font-semibold shrink-0"
+            >
+              {initial}
+            </span>
+            <div className="flex flex-wrap items-center min-h-6 min-w-0 gap-x-2 gap-y-1">
+              <span className="text-sm font-medium text-foreground-muted">{author}</span>
+              <time dateTime={post.created_at}>
+                {created.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+              </time>
+              {(post.is_announcement || post.is_pinned) && (
+                <div className="flex flex-wrap gap-1.5">
+                  {post.is_announcement && (
+                    <span className="badge badge-primary">
+                      <Megaphone className="w-3 h-3" /> Announcement
+                    </span>
+                  )}
+                  {post.is_pinned && (
+                    <span className="badge">
+                      <Pin className="w-3 h-3" /> Pinned
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
-          <time className="text-xs text-foreground-subtle" dateTime={post.created_at}>
-            {created.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
-          </time>
         </div>
         {canEdit && (
           <button
@@ -115,11 +128,7 @@ export default function PostCard({ post, currentUserId, isAdmin, onChanged }: Pr
         )}
       </header>
 
-      {/* Body */}
-      {post.title && (
-        <h3 className="text-lg font-semibold text-foreground mb-2">{post.title}</h3>
-      )}
-      <div className="text-foreground whitespace-pre-wrap leading-relaxed">{post.body}</div>
+      {title && <div className="mt-3">{body}</div>}
 
       {/* Linked event */}
       {post.event && (
