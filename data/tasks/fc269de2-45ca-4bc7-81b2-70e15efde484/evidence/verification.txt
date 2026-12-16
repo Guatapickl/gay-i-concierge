@@ -1,0 +1,105 @@
+Internal QA for fc269de2-45ca-4bc7-81b2-70e15efde484 | 2026-12-16
+Baseline ff8bf9fa7e4b8a787fb8e3af1ea28873a0b3a05d | Implementation 47b09b003f02ca8d23dbb36504af1dba59587afc
+Screenshots and selected command output from the isolated task worktree.
+
+Chromium on localhost. Fresh demo Auth and Firestore, fixture members and posts only.
+$ env CI=1 FIREBASE_CLI_DISABLE_USAGE=1 NO_UPDATE_NOTIFIER=1 NEXT_TELEMETRY_DISABLED=1 firebase emulators:exec --project demo-gayiclub --only auth,firestore 'node /tmp/fc269de2-hub/browser.cjs'
+PASS Signed-out /chat has no composer or posts. Signed in as Sam Rivera using loopback Auth.
+PASS Blank title and blank body rejected by Post, Ctrl+Enter and Cmd+Enter. Zero new records.
+PASS Post button, cleared both fields, /chat reload and Firestore: {"id":"4aDq331SGWIYslAUFf0Z","channel":"general","title":"Favorite tools for diagrams?"}
+PASS Ctrl+Enter, cleared both fields, /chat reload, channel isolation and Firestore: {"id":"l4nqEbx7awwbPg4V3Wup","channel":"events","title":"Show and tell this Thursday"}
+PASS /feed reload: both topics each rendered once in h2 above avatar, name, time and body.
+PASS Untitled post begins with its original body once, then Lee Chen. Old comment visible, Reply added a title-free child to old.
+PASS Reaction count 1 to 2, reload, back to 1. Picker persisted a second emoji.
+PASS Announcement, pin and feed filters preserved. Event link opened /events/demos with heading Workshop night.
+PASS Non-owner has no Delete. Standard /feed composer has a single optional title and no admin flags. Owner cancelled then confirmed delete on an untitled feed post.
+PASS chat-1440-dark.png {"overflow":[],"inside":true,"pageOverflow":false,"headingHeight":25,"timeHeight":16}
+PASS chat-1440-light.png {"overflow":[],"inside":true,"pageOverflow":false,"headingHeight":25,"timeHeight":16}
+PASS chat-390-dark.png {"overflow":[],"inside":true,"pageOverflow":false,"headingHeight":74,"timeHeight":16}
+PASS chat-390-light.png {"overflow":[],"inside":true,"pageOverflow":false,"headingHeight":74,"timeHeight":16}
+PASS feed-1440-dark.png {"overflow":[],"inside":true,"pageOverflow":false,"headingHeight":25,"timeHeight":16}
+PASS feed-1440-light.png {"overflow":[],"inside":true,"pageOverflow":false,"headingHeight":25,"timeHeight":16}
+PASS feed-390-dark.png {"overflow":[],"inside":true,"pageOverflow":false,"headingHeight":74,"timeHeight":16}
+PASS feed-390-light.png {"overflow":[],"inside":true,"pageOverflow":false,"headingHeight":74,"timeHeight":16}
+PASS Unbroken 156-character heading and 108-character author fit without horizontal overflow at 320, 390, 820 and 1440 pixels.
+PASS Permission-denied write after another tab signed out: error visible, exact draft retained, Post enabled, no saved post.
+PASS Organizer deleted another member’s post via confirmation. Firestore verified removal.
+Blocked external resources: ["https://vibeshiftai.com/feedback/widget.js"]
+PASS Browser flow complete, no uncaught page errors. Auth and Firestore used demo-gayiclub on loopback only.
+✔  Script exited successfully (code 0)
+
+Final local checks
+$ npm run test:type
+> tsc --noEmit
+Exit 0
+$ npm run test:unit -- tests/hub-posts.test.tsx
+✓ tests/hub-posts.test.tsx (8 tests) 97ms
+Tests  8 passed (8)
+$ npm run test:unit
+✓ tests/hub-posts.test.tsx (8 tests) 110ms
+✓ tests/meeting-reminder-composer.test.tsx (9 tests) 68ms
+Test Files  66 passed | 8 skipped (74)
+Tests  515 passed | 29 skipped (544)
+The following run includes all 29 opt-in emulator cases.
+$ env CI=1 FIREBASE_CLI_DISABLE_USAGE=1 NO_UPDATE_NOTIFIER=1 NEXT_TELEMETRY_DISABLED=1 firebase emulators:exec --project demo-gayiclub --only auth,firestore 'RUN_FIREBASE_RULES_TESTS=1 npm run test:unit'
+✓ real Firestore: date picking starts itself, reminds, ranks and books > closing books the top day once at 6:30 pm in the saved place and emails Robert and members once  3210ms
+Test Files  74 passed (74)
+Tests  544 passed (544)
+✔  Script exited successfully (code 0)
+$ env NEXT_PUBLIC_FIREBASE_USE_EMULATOR=1 NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-gayiclub NEXT_PUBLIC_FIREBASE_API_KEY=demo-key NEXT_PUBLIC_FIREBASE_APP_ID=demo-app NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=localhost NEXT_PUBLIC_SITE_URL=http://127.0.0.1:32377 FIREBASE_SERVICE_ACCOUNT_JSON= RESEND_API_KEY= NEXT_TELEMETRY_DISABLED=1 NEXT_FONT_GOOGLE_MOCKED_RESPONSES=/tmp/fc269de2-hub/fonts.json FIRESTORE_EMULATOR_HOST=127.0.0.1:1 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:1 npm run build
+Next used the cached Space Grotesk and IBM Plex Mono font files offline.
+✓ Compiled successfully in 2.9s
+✓ Generating static pages using 15 workers (49/49) in 623.1ms
+├ ○ /chat
+├ ○ /feed
+
+Comparison runs
+Baseline ff8bf9fa7e4b, npm run test:unit with the supplied dependencies, exit 1 before the jsdom suite could start.
+Error: Cannot find package 'jsdom' imported from /Volumes/Projects/.praxis-worktrees/fc269de2-45ca-4bc7-81b2-70e15efde484/gay-i-concierge/node_modules/vitest/dist/chunks/index.CmSc2RE5.js
+Tests  498 passed | 29 skipped (527)
+Errors  1 error
+Used a worktree-only install from package-lock.json, including jsdom 26.1.0. Shared dependencies unchanged.
+$ npm ci --offline --prefix .firebase/fc269de2/install --ignore-scripts --no-audit --no-fund
+Baseline ff8bf9fa7e4b, npm run test:unit after installing the locked dependencies
+✓ tests/meeting-reminder-composer.test.tsx (9 tests) 67ms
+Test Files  65 passed | 8 skipped (73)
+Tests  507 passed | 29 skipped (536)
+First run of the new regressions on the unmodified UI
+$ npm run test:unit -- tests/hub-posts.test.tsx
+× saves a channel topic via button and reloads it on the feed 42ms
+× saves a channel topic via ctrlKey and reloads it on the feed 7ms
+× saves a channel topic via metaKey and reloads it on the feed 6ms
+× blocks empty and whitespace-only titles and an empty body through both submission paths 5ms
+× retains the original draft on a failed write and allows retry 5ms
+× leads with the original content once for title null 11ms
+× leads with the original content once for title undefined 2ms
+× leads with the original content once for title "   " 3ms
+Tests  8 failed (8)
+
+Additional emulator runs, same command and assertions in each run
+$ env CI=1 FIREBASE_CLI_DISABLE_USAGE=1 NO_UPDATE_NOTIFIER=1 NEXT_TELEMETRY_DISABLED=1 firebase emulators:exec --project demo-gayiclub --only auth,firestore 'RUN_FIREBASE_RULES_TESTS=1 npm run test:unit'
+First implementation run
+FAIL  tests/date-picking-organizer.emulator.test.ts > real Firestore: date picking starts itself, reminds, ranks and books > closing books the top day once at 6:30 pm in the saved place and emails Robert and members once
++     "error": "3 INVALID_ARGUMENT: Transaction is invalid or closed.",
+Tests  1 failed | 543 passed (544)
+⚠  Script exited unsuccessfully (code 1)
+Baseline ff8bf9fa7e4b from git archive
+✓ real Firestore: date picking starts itself, reminds, ranks and books > closing books the top day once at 6:30 pm in the saved place and emails Robert and members once  3296ms
+Tests  536 passed (536)
+✔  Script exited successfully (code 0)
+Implementation rerun before the final byline spacing adjustment
+✓ real Firestore: date picking starts itself, reminds, ranks and books > closing books the top day once at 6:30 pm in the saved place and emails Robert and members once  2841ms
+Tests  544 passed (544)
+✔  Script exited successfully (code 0)
+
+ESLint reported the same two Date.now() purity warnings on both revisions.
+Baseline ff8bf9fa7e4b
+$ node_modules/.bin/eslint app/chat/page.tsx components/feed/PostCard.tsx
+49:56  warning  Error: Cannot call impure function during render
+51:28  warning  Error: Cannot call impure function during render
+✖ 2 problems (0 errors, 2 warnings)
+Implementation 47b09b0
+$ node_modules/.bin/eslint app/chat/page.tsx components/feed/PostCard.tsx tests/hub-posts.test.tsx
+50:56  warning  Error: Cannot call impure function during render
+52:28  warning  Error: Cannot call impure function during render
+✖ 2 problems (0 errors, 2 warnings)
