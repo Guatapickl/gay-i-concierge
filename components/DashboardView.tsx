@@ -11,8 +11,10 @@ import { getNewsItems, relativeTime } from '@/lib/news';
 import { formatPollDeadline, isPollOpen } from '@/lib/poll-scheduling';
 import { PENDING_DEADLINE } from '@/lib/date-picking-client';
 import { datePickingPath, isMonth, isScheduledMeeting } from '@/lib/date-picking-days';
-import { getChatChannels, getFeed } from '@/lib/posts';
-import type { NewsItem, ChatChannel, FeedPost } from '@/types/supabase';
+import { getFeed } from '@/lib/posts';
+import { plainText } from '@/lib/post-format';
+import { memberDisplayName } from '@/lib/memberName';
+import type { NewsItem, FeedPost } from '@/types/supabase';
 import MyRsvps from '@/components/MyRsvps';
 import { Alert, LoadingSpinner } from '@/components/ui';
 
@@ -26,7 +28,6 @@ export default function DashboardView() {
   const poll = schedule?.cycles.filter(p => isMonth(p.target_month) && isPollOpen(p, now))
     .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
   const [news, setNews] = useState<NewsItem[]>([]);
-  const [channels, setChannels] = useState<ChatChannel[]>([]);
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -37,14 +38,14 @@ export default function DashboardView() {
     (async () => {
       try {
         const user = await currentUser();
-        const [articles, channelList, feed, profile, adminRow] = await Promise.all([
-          getNewsItems(4), getChatChannels(), getFeed(user?.uid || null, 3), user ? getRow<{ full_name?: string }>('user_profiles', user.uid) : null,
+        const [articles, feed, profile, adminRow] = await Promise.all([
+          getNewsItems(4), getFeed(user?.uid || null, 3), user ? getRow<{ full_name?: string }>('user_profiles', user.uid) : null,
           user ? getRow('app_admins', user.uid) : null,
         ]);
         if (!active) return;
         setName(profile?.full_name?.split(' ')[0] || user?.displayName?.split(' ')[0] || '');
         setNews(articles);
-        setChannels(channelList); setPosts(feed); setIsAdmin(adminRow !== null);
+        setPosts(feed); setIsAdmin(adminRow !== null);
       } catch { if (active) setError(true); }
       finally { if (active) setLoading(false); }
     })();
@@ -74,8 +75,7 @@ export default function DashboardView() {
           <section className="card p-6"><PanelHeader title="Your RSVPs" href="/events" label="All events" /><div className="mt-4"><MyRsvps /></div></section>
         </div>
         <div className="space-y-6">
-          <section className="card p-6"><PanelHeader title="Communication hub" href="/chat" label="Open" /><div className="mt-4 divide-y divide-border">{channels.length ? channels.slice(0, 6).map(channel => <Link key={channel.id} href="/chat" className="block py-3 text-sm text-foreground-muted hover:text-primary">{channel.name.startsWith('#') ? channel.name : `# ${channel.name}`}</Link>) : <p className="py-4 text-sm text-foreground-muted">Join the conversation in the communication hub.</p>}</div></section>
-          <section className="card p-6"><PanelHeader title="Community feed" href="/feed" label="Open" /><div className="divide-y divide-border mt-3">{posts.length ? posts.map(post => <Link key={post.id} href="/feed" className="block py-4"><p className="text-sm line-clamp-3">{post.body}</p><p className="text-xs font-mono text-foreground-muted mt-2">{relativeTime(post.created_at)}</p></Link>) : <p className="py-5 text-sm text-foreground-muted">No community updates yet. Share something with the club.</p>}</div></section>
+          <section className="card p-6"><PanelHeader title="Show and tell" href="/show-and-tell" label="Open" /><div className="divide-y divide-border mt-3">{posts.length ? posts.map(post => <Link key={post.id} href={`/show-and-tell/${post.id}`} className="block py-4 group"><p className={`text-sm line-clamp-3 group-hover:text-primary ${post.title?.trim() ? 'font-medium' : ''}`}>{post.title?.trim() || plainText(post.body)}</p><p className="text-xs font-mono text-foreground-muted mt-2">{memberDisplayName(post.author_name)} · {relativeTime(post.created_at)}</p></Link>) : <p className="py-5 text-sm text-foreground-muted">Nothing shared yet. Share something with the club.</p>}</div></section>
           <div className="flex flex-wrap gap-x-5 gap-y-3 text-xs font-mono text-foreground-muted">{isAdmin && <Link href="/dates/manage">Manage date picking →</Link>}<Link href="/agenda">Agenda maker →</Link><Link href="/robot">Robot showcase →</Link><Link href="/community">Member directory →</Link></div>
         </div>
       </div>

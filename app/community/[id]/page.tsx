@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -10,11 +10,16 @@ import {
   Zap,
   User,
   Clock,
+  MessageSquare,
 } from 'lucide-react';
 import { currentUser } from '@/lib/firebase/authClient';
+import { getRow } from '@/lib/firebase/db';
 import { LoadingSpinner } from '@/components/ui';
 import { getMemberProfile, type DirectoryMember } from '@/lib/directory';
 import { memberDisplayName } from '@/lib/memberName';
+import { getPostsByAuthor } from '@/lib/posts';
+import PostCard from '@/components/feed/PostCard';
+import type { FeedPost } from '@/types/supabase';
 
 const EXPERIENCE_CONFIG: Record<string, { label: string; description: string; color: string; icon: React.ReactNode }> = {
   none: {
@@ -80,6 +85,12 @@ export default function MemberProfilePage() {
   const [member, setMember] = useState<DirectoryMember | null>(null);
   const [loading, setLoading] = useState(true);
   const [isOwnProfile, setIsOwnProfile] = useState(false);
+  const [viewer, setViewer] = useState<{ id: string; isAdmin: boolean } | null>(null);
+  const [posts, setPosts] = useState<FeedPost[]>([]);
+
+  const reloadPosts = useCallback(async () => {
+    if (viewer) setPosts(await getPostsByAuthor(memberId, viewer.id));
+  }, [memberId, viewer]);
 
   useEffect(() => {
     if (!memberId) return;
@@ -93,6 +104,9 @@ export default function MemberProfilePage() {
       }
 
       setIsOwnProfile(user.uid === memberId);
+      // Their Show and tell posts load alongside the profile.
+      const postsLoad = getPostsByAuthor(memberId, user.uid);
+      const adminLoad = getRow('app_admins', user.uid).then(row => row !== null, () => false);
 
       // Fetch the allowlisted profile through the authenticated directory API;
       // Firestore rules only let a member read their own user_profiles document.
@@ -104,6 +118,8 @@ export default function MemberProfilePage() {
       }
 
       setMember(data);
+      setViewer({ id: user.uid, isAdmin: await adminLoad });
+      setPosts(await postsLoad);
       setLoading(false);
     })();
   }, [memberId, router]);
@@ -316,6 +332,23 @@ export default function MemberProfilePage() {
           </p>
         </div>
       )}
+
+      {/* Their Show and tell posts */}
+      <section aria-labelledby="member-posts" className="space-y-4">
+        <h2 id="member-posts" className="text-xs font-bold text-foreground-faint tracking-[0.12em] uppercase font-mono flex items-center gap-2">
+          <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
+          Show and tell
+        </h2>
+        {posts.length === 0 || !viewer ? (
+          <div className="card p-6 text-center">
+            <p className="text-foreground-muted text-sm">Nothing shared yet.</p>
+          </div>
+        ) : (
+          posts.map(post => (
+            <PostCard key={post.id} post={post} currentUserId={viewer.id} isAdmin={viewer.isAdmin} heading="h3" onChanged={reloadPosts} />
+          ))
+        )}
+      </section>
     </div>
   );
 }

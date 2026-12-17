@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 const features = [
-  ['01', 'Communication Hub', 'Discussions across channels about model releases, new research papers, personal projects, and sometimes NYC-specific topics'],
+  ['01', 'Show and tell', 'Links, write-ups, photos and screenshots of what members are building, reading and trying, with the tools behind them.'],
   ['02', 'Meeting Calendar', 'Member-polled meeting dates with reminders, agendas, RSVPs, and calendar export.'],
   ['03', 'News Feed', 'Daily AI news from trusted sources. Save stories, share links, and bring ideas to our next meeting.'],
 ];

@@ -447,3 +447,34 @@ a{transition:color .15s}a:hover{color:var(--color-primary)}
 }
 
 @media(max-width:480px){.landing-actions{flex-direction:column}.landing-actions a{width:100%}.site-footer{padding-bottom:90px}}
+
+/* Show and tell: post text, picture placeholders and the filter row. Sizes and
+   spacing reuse the card, badge and chat-markdown values above. */
+.rich-text{line-height:1.65;color:var(--color-foreground);overflow-wrap:anywhere}
+.rich-text>*+*{margin-top:.75rem}
+.rich-text a{color:var(--color-primary);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--color-primary) 45%,transparent);text-underline-offset:3px}
+.rich-text a:hover{text-decoration-color:var(--color-primary)}
+.rich-text h3{font-size:1.05rem;font-weight:600;line-height:1.35}
+.rich-text h4,.rich-text h5{font-size:.95rem;font-weight:600;line-height:1.35}
+.rich-text ul{list-style:disc;padding-left:1.25rem}
+.rich-text ol{list-style:decimal;padding-left:1.25rem}
+.rich-text li+li{margin-top:.25rem}
+.rich-text blockquote{border-left:2px solid var(--color-border-strong);padding-left:.875rem;color:var(--color-foreground-muted)}
+.rich-text code{font-family:var(--font-mono);font-size:.875em;background:var(--color-surface-elevated);border:1px solid var(--color-border);border-radius:5px;padding:.05rem .3rem}
+.rich-text pre{font-family:var(--font-mono);font-size:.8125rem;line-height:1.55;background:var(--color-surface-elevated);border:1px solid var(--color-border);border-radius:8px;padding:.75rem .875rem;overflow-x:auto;overflow-wrap:normal}
+.rich-text pre code{background:none;border:0;padding:0;font-size:inherit}
+.picture-loading{background:linear-gradient(100deg,var(--color-surface-elevated) 40%,var(--color-surface-hover) 50%,var(--color-surface-elevated) 60%);background-size:200% 100%;animation:picture-shimmer 1.2s linear infinite}
+@keyframes picture-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+.filter-row{display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-chip{display:inline-flex;align-items:center;gap:.375rem;white-space:nowrap;padding:.4rem .85rem;border-radius:99px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-foreground-muted);font-size:.8125rem;min-height:36px;transition:color .15s,border-color .15s,background-color .15s}
+.filter-chip:hover{color:var(--color-foreground);border-color:var(--color-border-strong)}
+.filter-chip[aria-pressed="true"],.filter-chip.is-on{background:var(--color-primary-subtle);border-color:color-mix(in srgb,var(--color-primary) 45%,transparent);color:var(--color-primary)}
+/* The tool tag box shows the site's focus outline around the box, not on the bare input inside it. */
+.tag-box:has(input:focus-visible){outline:2px solid var(--color-primary);outline-offset:4px}
+.tag-box input:focus-visible{outline:none}
+/* Chrome sets its suggestion arrow's display with an inline style on its own part (seen in Chrome 159), so only !important hides it. */
+.tag-box input::-webkit-calendar-picker-indicator{display:none!important}
+@media(max-width:800px){.filter-chip{min-height:44px}}
+/* Above the site's 800px phone breakpoint every chip stays in view; phones swipe the row. */
+@media(min-width:801px){.filter-row{flex-wrap:wrap;overflow-x:visible}}
