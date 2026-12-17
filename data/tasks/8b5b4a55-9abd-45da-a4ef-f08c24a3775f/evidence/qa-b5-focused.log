@@ -1,0 +1,17 @@
+
+ RUN  v3.2.4 /Volumes/Projects/.praxis-worktrees/8b5b4a55-9abd-45da-a4ef-f08c24a3775f/gay-i-concierge
+
+ ✓ tests/picture-files.test.ts (31 tests) 11ms
+ ✓ tests/link-safety.test.ts (88 tests) 19ms
+ ✓ tests/link-preview.test.ts (16 tests) 31ms
+ ✓ tests/show-and-tell.routes.test.ts (17 tests) 12ms
+ ✓ tests/member-profile-posts.test.tsx (2 tests) 72ms
+ ✓ tests/post-format.test.ts (53 tests) 1822ms
+   ✓ long hostile bodies > still finds the links in a full-size body  421ms
+ ✓ tests/hub-posts.test.tsx (27 tests) 1009ms
+
+ Test Files  7 passed (7)
+      Tests  234 passed (234)
+   Start at  17:53:02
+   Duration  2.23s (transform 369ms, setup 0ms, collect 1.26s, tests 2.98s, environment 1.04s, prepare 352ms)
+
