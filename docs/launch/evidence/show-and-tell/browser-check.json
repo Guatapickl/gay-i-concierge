@@ -1,0 +1,735 @@
+{
+  "base": "http://localhost:4193",
+  "startedAt": "2026-12-17T22:33:39.276Z",
+  "previewResponses": [
+    {
+      "url": "https://github.com/firebase/firebase-js-sdk/releases",
+      "status": 200,
+      "at": "2026-12-17T22:33:43.470Z"
+    },
+    {
+      "url": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200,
+      "at": "2026-12-17T22:33:46.061Z"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-17T22:33:49.698Z"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-17T22:33:55.514Z"
+    },
+    {
+      "url": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200,
+      "at": "2026-12-17T22:33:56.227Z"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-17T22:33:56.228Z"
+    },
+    {
+      "url": "https://github.com/firebase/firebase-js-sdk/releases",
+      "status": 200,
+      "at": "2026-12-17T22:33:56.229Z"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-17T22:33:57.153Z"
+    },
+    {
+      "url": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200,
+      "at": "2026-12-17T22:33:57.153Z"
+    },
+    {
+      "url": "https://github.com/firebase/firebase-js-sdk/releases",
+      "status": 200,
+      "at": "2026-12-17T22:33:57.154Z"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-17T22:33:59.087Z"
+    },
+    {
+      "url": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200,
+      "at": "2026-12-17T22:33:59.096Z"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-17T22:34:03.421Z"
+    },
+    {
+      "url": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200,
+      "at": "2026-12-17T22:34:06.555Z"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-17T22:34:06.556Z"
+    },
+    {
+      "url": "https://github.com/firebase/firebase-js-sdk/releases",
+      "status": 200,
+      "at": "2026-12-17T22:34:06.556Z"
+    }
+  ],
+  "console": [],
+  "steps": [
+    {
+      "step": "seed",
+      "legacy": {
+        "hubWithAddress": "DNQPoHsJrgvxtle39a8N",
+        "hubPlain": "xENUatVCLqp51CFpAirF",
+        "feedRecap": "NzutaIQmQqwkSSxMPHGE",
+        "announcement": "I27tEMQAOwZQeekPGxuj"
+      },
+      "upcomingEventId": "GudffeEUgBY8f9ufmrr2"
+    },
+    {
+      "step": "old-pages-signed-out",
+      "/chat": {
+        "status": 307,
+        "location": "/show-and-tell"
+      },
+      "/chat/general": {
+        "status": 307,
+        "location": "/show-and-tell"
+      },
+      "/feed": {
+        "status": 307,
+        "location": "/show-and-tell"
+      },
+      "/announcements": {
+        "status": 307,
+        "location": "/show-and-tell?filter=announcements"
+      },
+      "/announcements/old-id": {
+        "status": 307,
+        "location": "/show-and-tell?filter=announcements"
+      }
+    },
+    {
+      "step": "stream-signed-out",
+      "stream": {
+        "status": 307,
+        "location": "/auth/sign-in?next=%2Fshow-and-tell"
+      },
+      "post": {
+        "status": 307,
+        "location": "/auth/sign-in?next=%2Fshow-and-tell%2FxENUatVCLqp51CFpAirF"
+      }
+    },
+    {
+      "step": "firestore-signed-out",
+      "posts": 403,
+      "post": 403,
+      "comments": 403,
+      "reactions": 403
+    },
+    {
+      "step": "old-address-in-browser",
+      "landedOn": "/auth/sign-in?next=%2Fshow-and-tell"
+    },
+    {
+      "step": "existing-posts",
+      "count": 4,
+      "order": [
+        "I27tEMQAOwZQeekPGxuj",
+        "DNQPoHsJrgvxtle39a8N",
+        "xENUatVCLqp51CFpAirF",
+        "NzutaIQmQqwkSSxMPHGE"
+      ],
+      "first": {
+        "id": "I27tEMQAOwZQeekPGxuj",
+        "heading": {
+          "level": "h2",
+          "text": "Welcome to the club"
+        },
+        "text": "Welcome to the clubRRiley OrganizerNov 12AnnouncementPinnedIntroduce yourself and tell us what you are building.0 comments",
+        "badges": [
+          "Announcement",
+          "Pinned"
+        ],
+        "preview": null,
+        "bodyLinks": [],
+        "pictures": [],
+        "eventLink": null,
+        "commentsButton": "0 comments",
+        "reactions": [],
+        "canPin": false
+      },
+      "hubWithAddress": {
+        "id": "DNQPoHsJrgvxtle39a8N",
+        "heading": null,
+        "text": "Has anyone tried running the new open-weight coding models locally? The release notes are at https://github.com/firebase/firebase-js-sdk/releases and I would lo",
+        "badges": [
+          "New"
+        ],
+        "preview": {
+          "kind": "plain",
+          "href": "https://github.com/firebase/firebase-js-sdk/releases",
+          "target": "_blank",
+          "rel": "noopener noreferrer nofollow ugc",
+          "text": "github.com/firebase/firebase-js-sdk/releases",
+          "picture": false
+        },
+        "bodyLinks": [
+          {
+            "href": "https://github.com/firebase/firebase-js-sdk/releases",
+            "target": "_blank",
+            "rel": "noopener noreferrer nofollow ugc",
+            "text": "https://github.com/firebase/firebase-js-sdk/releases"
+          }
+        ],
+        "pictures": [],
+        "eventLink": null,
+        "commentsButton": "1 comment",
+        "reactions": [
+          "👍 1"
+        ],
+        "canPin": false
+      }
+    },
+    {
+      "step": "old-comment-link",
+      "target": "_blank",
+      "rel": "noopener noreferrer nofollow ugc"
+    },
+    {
+      "step": "screenshot",
+      "name": "desktop-1-existing-posts"
+    },
+    {
+      "step": "link-composer",
+      "fetchedTitle": "GitHub - firebase/firebase-js-sdk: Firebase Javascript SDK",
+      "memberControls": {
+        "announcement": false,
+        "pin": false,
+        "event": true
+      }
+    },
+    {
+      "step": "screenshot",
+      "name": "desktop-2-link-post-composer"
+    },
+    {
+      "step": "link-post",
+      "id": "AD0sxU9elpRYKP9Tcv21",
+      "heading": {
+        "level": "h2",
+        "text": "GitHub - firebase/firebase-js-sdk: Firebase Javascript SDK"
+      },
+      "badges": [
+        "Asking for advice",
+        "#Firebase",
+        "#TypeScript"
+      ],
+      "preview": {
+        "kind": "card",
+        "href": "https://github.com/firebase/firebase-js-sdk",
+        "target": "_blank",
+        "rel": "noopener noreferrer nofollow ugc",
+        "text": "GitHub - firebase/firebase-js-sdk: Firebase Javascript SDKFirebase Javascript SDK. Contribute to firebase/firebase-js-sdk development by creating an account on ",
+        "picture": true
+      },
+      "text": "GitHub - firebase/firebase-js-sdk: Firebase Javascript SDKAAvery Testerjust nowAsking for adviceHow they keep offline writes in order is worth a look before we ",
+      "secondsToAppear": 0.156
+    },
+    {
+      "step": "picture-refusals",
+      "messages": [
+        "“notes.txt” is not a photo or screenshot. Choose a JPEG, PNG, GIF or WebP picture.“drawing.svg” is not a photo or screenshot. Choose a JPEG, PNG, GIF or WebP picture.“huge.png” is 6.2 MB. Pictures can be up to 5 MB each."
+      ]
+    },
+    {
+      "step": "tool-box",
+      "focused": true,
+      "suggestionArrowDisplay": "none"
+    },
+    {
+      "step": "screenshot",
+      "name": "mobile-1-picture-refusals"
+    },
+    {
+      "step": "written-post",
+      "id": "VHPIg0sagz2MGuY6Xlmn",
+      "heading": {
+        "level": "h2",
+        "text": "Kitchen inventory bot, week two"
+      },
+      "badges": [
+        "Asking for advice",
+        "Could demo",
+        "#Claude",
+        "#Python"
+      ],
+      "pictures": [
+        {
+          "alt": "Picture from Kitchen inventory bot, week two",
+          "blob": true
+        }
+      ],
+      "bodyLinks": [
+        {
+          "href": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+          "target": "_blank",
+          "rel": "noopener noreferrer nofollow ugc",
+          "text": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+        }
+      ],
+      "preview": {
+        "kind": "plain",
+        "href": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+        "target": "_blank",
+        "rel": "noopener noreferrer nofollow ugc",
+        "text": "rfc-editor.org/rfc/rfc9110.txt",
+        "picture": false
+      },
+      "previewAnswer": [
+        {
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+          "status": 200,
+          "at": "2026-12-17T22:33:49.698Z"
+        }
+      ]
+    },
+    {
+      "step": "comment-link",
+      "target": "_blank",
+      "rel": "noopener noreferrer nofollow ugc",
+      "text": "https://firebase.google.com/docs/storage/security"
+    },
+    {
+      "step": "screenshot",
+      "name": "desktop-3-new-posts"
+    },
+    {
+      "step": "filters",
+      "advice": [
+        "VHPIg0sagz2MGuY6Xlmn",
+        "AD0sxU9elpRYKP9Tcv21"
+      ],
+      "demos": [
+        "VHPIg0sagz2MGuY6Xlmn"
+      ],
+      "announcements": [
+        "I27tEMQAOwZQeekPGxuj"
+      ],
+      "recaps": [
+        "NzutaIQmQqwkSSxMPHGE"
+      ],
+      "toolFirebase": [
+        "AD0sxU9elpRYKP9Tcv21"
+      ]
+    },
+    {
+      "step": "old-addresses-signed-in",
+      "/chat": {
+        "landedOn": "/show-and-tell",
+        "pressed": [
+          "All"
+        ],
+        "posts": 6
+      },
+      "/feed": {
+        "landedOn": "/show-and-tell",
+        "pressed": [
+          "All"
+        ],
+        "posts": 6
+      },
+      "/announcements": {
+        "landedOn": "/show-and-tell?filter=announcements",
+        "pressed": [
+          "Announcements"
+        ],
+        "posts": 1
+      }
+    },
+    {
+      "step": "profile",
+      "heading": "Show and tell",
+      "posts": [
+        {
+          "id": "VHPIg0sagz2MGuY6Xlmn",
+          "heading": {
+            "level": "h3",
+            "text": "Kitchen inventory bot, week two"
+          },
+          "preview": "plain"
+        },
+        {
+          "id": "AD0sxU9elpRYKP9Tcv21",
+          "heading": {
+            "level": "h3",
+            "text": "GitHub - firebase/firebase-js-sdk: Firebase Javascript SDK"
+          },
+          "preview": "card"
+        },
+        {
+          "id": "xENUatVCLqp51CFpAirF",
+          "heading": null,
+          "preview": null
+        }
+      ]
+    },
+    {
+      "step": "screenshot",
+      "name": "desktop-4-profile"
+    },
+    {
+      "step": "screenshot",
+      "name": "mobile-2-profile"
+    },
+    {
+      "step": "profile-mobile",
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "step": "post-page",
+      "path": "/show-and-tell/VHPIg0sagz2MGuY6Xlmn",
+      "heading": "Kitchen inventory bot, week two"
+    },
+    {
+      "step": "stored-posts",
+      "count": 6,
+      "link": {
+        "id": "AD0sxU9elpRYKP9Tcv21",
+        "author_user_id": "vpmjc6eubuA0QFdxyVbUPPL7bpzU",
+        "title": "GitHub - firebase/firebase-js-sdk: Firebase Javascript SDK",
+        "kind": "link",
+        "link_url": "https://github.com/firebase/firebase-js-sdk",
+        "tools": [
+          "Firebase",
+          "TypeScript"
+        ],
+        "wants_advice": true,
+        "can_demo": false,
+        "images": [],
+        "event_id": null,
+        "is_announcement": false,
+        "is_pinned": false,
+        "channel": null,
+        "created_at_type": "Timestamp",
+        "fields": [
+          "author_user_id",
+          "body",
+          "can_demo",
+          "created_at",
+          "event_id",
+          "images",
+          "is_announcement",
+          "is_pinned",
+          "kind",
+          "link_url",
+          "title",
+          "tools",
+          "updated_at",
+          "wants_advice"
+        ]
+      },
+      "written": {
+        "id": "VHPIg0sagz2MGuY6Xlmn",
+        "author_user_id": "vpmjc6eubuA0QFdxyVbUPPL7bpzU",
+        "title": "Kitchen inventory bot, week two",
+        "kind": "write",
+        "link_url": null,
+        "tools": [
+          "Claude",
+          "Python"
+        ],
+        "wants_advice": true,
+        "can_demo": true,
+        "images": [
+          {
+            "name": "1.png",
+            "width": 640,
+            "height": 360
+          }
+        ],
+        "event_id": null,
+        "is_announcement": false,
+        "is_pinned": false,
+        "channel": null,
+        "created_at_type": "Timestamp",
+        "fields": [
+          "author_user_id",
+          "body",
+          "can_demo",
+          "created_at",
+          "event_id",
+          "images",
+          "is_announcement",
+          "is_pinned",
+          "kind",
+          "link_url",
+          "title",
+          "tools",
+          "updated_at",
+          "wants_advice"
+        ]
+      }
+    },
+    {
+      "step": "stored-files",
+      "files": [
+        {
+          "name": "post-images/vpmjc6eubuA0QFdxyVbUPPL7bpzU/VHPIg0sagz2MGuY6Xlmn/1.png",
+          "size": 31661,
+          "contentType": "image/png",
+          "signature": "89504e470d0a1a0a",
+          "containsMarker": false
+        }
+      ],
+      "uploadedFrom": 31716
+    },
+    {
+      "step": "stored-previews",
+      "previews": [
+        {
+          "key": "7f187e9263fde32b53b9dd58f9fb913e601d2ffa6ed6315cb1fa5af48b96521c",
+          "status": "ok",
+          "url": "https://github.com/firebase/firebase-js-sdk/releases",
+          "title": "Releases · firebase/firebase-js-sdk",
+          "description_start": "Firebase Javascript SDK. Contribute to firebase/firebase-js-sdk development by c",
+          "site_name": "GitHub",
+          "image_path": "link-previews/7f187e9263fde32b53b9dd58f9fb913e601d2ffa6ed6315cb1fa5af48b96521c.png"
+        },
+        {
+          "key": "b0a7ba3817a5518b609f59cf294e1f585487af51d71ceb697ee2a722cd448b00",
+          "status": "none",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+          "title": null,
+          "description_start": null,
+          "site_name": null,
+          "image_path": null
+        },
+        {
+          "key": "f19b60007d810b98d1fcc5ab40c82d5ca840af12d06dde2fca26dbfc1fbaf3f8",
+          "status": "ok",
+          "url": "https://github.com/firebase/firebase-js-sdk",
+          "title": "GitHub - firebase/firebase-js-sdk: Firebase Javascript SDK",
+          "description_start": "Firebase Javascript SDK. Contribute to firebase/firebase-js-sdk development by c",
+          "site_name": "GitHub",
+          "image_path": "link-previews/f19b60007d810b98d1fcc5ab40c82d5ca840af12d06dde2fca26dbfc1fbaf3f8.png"
+        }
+      ]
+    },
+    {
+      "step": "picture-access",
+      "photoSignedOut": 403,
+      "photoMember": {
+        "status": 200,
+        "png": true
+      },
+      "previewPictureSignedOut": 403,
+      "previewPictureMember": 200,
+      "listSignedOut": 403,
+      "listMember": 403
+    },
+    {
+      "step": "preview-service",
+      "signedOut": {
+        "status": 401,
+        "cacheControl": "private, no-store",
+        "reason": null,
+        "previewTitle": null
+      },
+      "sessionCookieOnly": {
+        "status": 401,
+        "cacheControl": "private, no-store",
+        "reason": null,
+        "previewTitle": null
+      },
+      "signedInMember": {
+        "status": 200,
+        "cacheControl": "private, no-store",
+        "reason": null,
+        "previewTitle": "GitHub - firebase/firebase-js-sdk: Firebase Javascript SDK"
+      },
+      "refused": [
+        {
+          "what": "name that resolves to loopback",
+          "url": "http://localtest.me/",
+          "status": 422,
+          "cacheControl": "private, no-store",
+          "reason": "blocked_address",
+          "previewTitle": null
+        },
+        {
+          "what": "loopback",
+          "url": "http://127.0.0.1/",
+          "status": 422,
+          "cacheControl": "private, no-store",
+          "reason": "blocked_address",
+          "previewTitle": null
+        },
+        {
+          "what": "IPv6 loopback",
+          "url": "http://[::1]/",
+          "status": 422,
+          "cacheControl": "private, no-store",
+          "reason": "blocked_address",
+          "previewTitle": null
+        },
+        {
+          "what": "localhost",
+          "url": "http://localhost/",
+          "status": 422,
+          "cacheControl": "private, no-store",
+          "reason": "blocked_name",
+          "previewTitle": null
+        },
+        {
+          "what": "private network",
+          "url": "http://10.0.0.1/",
+          "status": 422,
+          "cacheControl": "private, no-store",
+          "reason": "blocked_address",
+          "previewTitle": null
+        },
+        {
+          "what": "cloud metadata address",
+          "url": "http://169.254.169.254/latest/meta-data/",
+          "status": 422,
+          "cacheControl": "private, no-store",
+          "reason": "blocked_address",
+          "previewTitle": null
+        },
+        {
+          "what": "cloud metadata name",
+          "url": "http://metadata.google.internal/computeMetadata/v1/",
+          "status": 422,
+          "cacheControl": "private, no-store",
+          "reason": "blocked_name",
+          "previewTitle": null
+        },
+        {
+          "what": "name that resolves to the metadata address",
+          "url": "http://169.254.169.254.nip.io/latest/meta-data/",
+          "status": 422,
+          "cacheControl": "private, no-store",
+          "reason": "blocked_address",
+          "previewTitle": null
+        },
+        {
+          "what": "redirect to the metadata address",
+          "url": "https://postman-echo.com/redirect-to?url=http%3A%2F%2F169.254.169.254%2Flatest%2Fmeta-data%2F",
+          "status": 422,
+          "cacheControl": "private, no-store",
+          "reason": "blocked_address",
+          "previewTitle": null
+        },
+        {
+          "what": "redirect to a name that resolves to loopback",
+          "url": "https://postman-echo.com/redirect-to?url=http%3A%2F%2Flocaltest.me%2F",
+          "status": 422,
+          "cacheControl": "private, no-store",
+          "reason": "blocked_address",
+          "previewTitle": null
+        },
+        {
+          "what": "redirect to loopback",
+          "url": "https://postman-echo.com/redirect-to?url=http%3A%2F%2F127.0.0.1%2F",
+          "status": 422,
+          "cacheControl": "private, no-store",
+          "reason": "blocked_address",
+          "previewTitle": null
+        },
+        {
+          "what": "this app on a non-web port",
+          "url": "http://localhost:4193/robots.txt",
+          "status": 422,
+          "cacheControl": "private, no-store",
+          "reason": "port",
+          "previewTitle": null
+        },
+        {
+          "what": "another scheme",
+          "url": "file:///etc/passwd",
+          "status": 422,
+          "cacheControl": "private, no-store",
+          "reason": "unsupported_scheme",
+          "previewTitle": null
+        }
+      ],
+      "canary": {
+        "control": 200,
+        "controlConnections": 1,
+        "connectionsDuringRefusals": 0,
+        "requests": []
+      }
+    },
+    {
+      "step": "organizer",
+      "first": {
+        "id": "np8Lq3Yaxmi3KS7eCk9v",
+        "heading": {
+          "level": "h2",
+          "text": "Doors open at 6:30 for the January meetup"
+        },
+        "text": "Doors open at 6:30 for the January meetupRRiley Organizerjust nowAnnouncementPinnedBring a laptop if you want to demo.January meetupJan 6, 20270 comments",
+        "badges": [
+          "Announcement",
+          "Pinned"
+        ],
+        "preview": null,
+        "bodyLinks": [],
+        "pictures": [],
+        "eventLink": "/events/GudffeEUgBY8f9ufmrr2",
+        "commentsButton": "0 comments",
+        "reactions": [],
+        "canPin": true
+      },
+      "canPinEverywhere": true
+    },
+    {
+      "step": "screenshot",
+      "name": "desktop-5-organizer-announcement"
+    },
+    {
+      "step": "mobile-stream",
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "step": "screenshot",
+      "name": "mobile-3-stream-top-dark"
+    },
+    {
+      "step": "screenshot",
+      "name": "mobile-4-photo-post-dark"
+    },
+    {
+      "step": "screenshot",
+      "name": "mobile-5-link-post-dark"
+    },
+    {
+      "step": "screenshot",
+      "name": "mobile-6-photo-post-light"
+    },
+    {
+      "step": "screenshot",
+      "name": "desktop-6-stream-light"
+    },
+    {
+      "step": "organizer-removal",
+      "postStored": false,
+      "files": []
+    }
+  ],
+  "result": "pass",
+  "serverLogTail": "   ▲ Next.js 16.0.10\n   - Local:         http://localhost:4193\n   - Network:       http://127.0.2.2:4193\n\n ✓ Starting...\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`\n ✓ Ready in 354ms\n",
+  "finishedAt": "2026-12-17T22:34:19.980Z"
+}
