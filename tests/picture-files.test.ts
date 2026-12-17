@@ -182,9 +182,37 @@ describe('stripping metadata', () => {
     for (const secret of ['40.7128', 'Taken at home']) expect(has(stripped, secret)).toBe(false);
   });
 
-  it('keeps a GIF as it is', () => {
+  it('keeps a GIF with nothing to remove as it is', () => {
     const gif = bytes('GIF89a', [1, 0, 1, 0, 0, 0, 0], ';');
     expect(Buffer.from(stripPictureMetadata('image/gif', gif)!)).toEqual(gif);
+  });
+
+  // GIF pieces: a 1x1 screen with a two-colour table, and extensions made of sub-blocks.
+  const GIF_START = bytes('GIF89a', [1, 0, 1, 0, 0x80, 0, 0], [0, 0, 0, 0xff, 0xff, 0xff]);
+  const extension = (label: number, ...blocks: Buffer[]) => bytes([0x21, label], ...blocks.map(block => bytes([block.length], block)), [0]);
+  const application = (name: string, data: string) => extension(0xff, bytes(name), bytes(data));
+  const LOOP = application('NETSCAPE2.0', '\x01\x00\x00');
+  const TIMING = extension(0xf9, Buffer.from([0, 10, 0, 0]));
+  const DRAWN_TEXT = extension(0x01, Buffer.alloc(12), bytes('Hello'));
+  const FRAME = bytes([0x2c, 0, 0, 0, 0, 1, 0, 1, 0, 0x80], [1, 2, 3, 4, 5, 6], [2], [2, 0x44, 0x01], [0]);
+
+  it('drops comments and metadata blocks from a GIF, keeps its frames, timing and looping, and stops at its end', () => {
+    const original = bytes(
+      GIF_START, LOOP,
+      extension(0xfe, bytes('Taken at home')),
+      application('XMP DataXMP', '<x:xmpmeta>40.7128 N</x:xmpmeta>'),
+      TIMING, FRAME, DRAWN_TEXT, TIMING, FRAME, ';', 'appended after the end',
+    );
+    const stripped = stripPictureMetadata('image/gif', original)!;
+    expect(Buffer.from(stripped)).toEqual(bytes(GIF_START, LOOP, TIMING, FRAME, DRAWN_TEXT, TIMING, FRAME, ';'));
+    for (const secret of ['Taken at home', '40.7128', 'appended']) expect(has(stripped, secret)).toBe(false);
+  });
+
+  it('refuses a GIF whose blocks cannot be followed', () => {
+    expect(stripPictureMetadata('image/gif', bytes(GIF_START, FRAME))).toBeNull(); // no trailer
+    expect(stripPictureMetadata('image/gif', bytes(GIF_START, [0x00], FRAME, ';'))).toBeNull(); // not a block
+    expect(stripPictureMetadata('image/gif', bytes(GIF_START, [0x21, 0xfe, 40], 'short', ';'))).toBeNull(); // sub-block past the end
+    expect(stripPictureMetadata('image/gif', bytes('GIF89a', [1, 0, 1, 0, 0x87, 0, 0], [0, 0, 0], ';'))).toBeNull(); // colour table past the end
   });
 });
 

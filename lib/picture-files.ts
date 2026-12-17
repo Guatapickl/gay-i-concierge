@@ -80,16 +80,16 @@ export function checkPicture(name: string, bytes: Uint8Array): PictureCheck {
 /**
  * Remove metadata that can identify where or with what a picture was taken
  * (EXIF with GPS, XMP, IPTC, comments and text chunks), keeping everything
- * needed to draw it the same way: colour profiles and the EXIF orientation.
- * Data after the end of the picture (such as the extra images some phones
- * append to a JPEG) is dropped too. Returns null when the file's structure
- * cannot be followed.
+ * needed to draw it the same way: colour profiles, the EXIF orientation and
+ * a GIF's looping. Data after the end of the picture (such as the extra
+ * images some phones append to a JPEG) is dropped too. Returns null when the
+ * file's structure cannot be followed.
  */
 export function stripPictureMetadata(type: PictureType, bytes: Uint8Array): Uint8Array | null {
   if (type === 'image/jpeg') return stripJpeg(bytes);
   if (type === 'image/png') return stripPng(bytes);
   if (type === 'image/webp') return stripWebp(bytes);
-  return bytes; // GIF has no EXIF or GPS block
+  return stripGif(bytes);
 }
 
 function ascii(b: Uint8Array, start: number, length: number): string {
@@ -218,6 +218,54 @@ function stripPng(b: Uint8Array): Uint8Array | null {
     if (type === 'IEND') { sawEnd = true; break; }
   }
   return sawEnd ? concat(kept) : null;
+}
+
+// ---- GIF: header, screen descriptor and colour table, then blocks: extensions
+// (0x21, label, sub-blocks), images (0x2C) and the trailer (0x3B). Sub-blocks are
+// a size byte and that many bytes, ending with a zero size.
+
+// Application blocks kept: looping (NETSCAPE2.0, ANIMEXTS1.0) and colour profiles (ICCRGBG1012).
+const GIF_KEPT_APPLICATIONS = new Set(['NETSCAPE2.0', 'ANIMEXTS1.0', 'ICCRGBG1012']);
+const GIF_EXTENSION = 0x21, GIF_IMAGE = 0x2c, GIF_TRAILER = 0x3b, GIF_COMMENT = 0xfe, GIF_APPLICATION = 0xff;
+
+function stripGif(b: Uint8Array): Uint8Array | null {
+  if (sniffPictureType(b) !== 'image/gif' || b.length < 13) return null;
+  const colourTable = (flags: number) => (flags & 0x80 ? 3 * 2 ** ((flags & 0x07) + 1) : 0);
+  /** Just past the zero size that ends a run of sub-blocks starting at `at`, or -1. */
+  const subBlocksEnd = (at: number) => {
+    while (at < b.length) {
+      if (b[at] === 0) return at + 1;
+      at += 1 + b[at];
+    }
+    return -1;
+  };
+  let i = 13 + colourTable(b[10]);
+  if (i > b.length) return null;
+  const kept: Uint8Array[] = [b.subarray(0, i)];
+  while (i < b.length) {
+    const block = b[i];
+    if (block === GIF_TRAILER) { kept.push(b.subarray(i, i + 1)); return concat(kept); } // anything after the end is dropped
+    let end: number;
+    if (block === GIF_IMAGE) {
+      // 10-byte descriptor, its own colour table if any, the LZW code size, then the image data.
+      if (i + 10 > b.length) return null;
+      end = subBlocksEnd(i + 10 + colourTable(b[i + 9]) + 1);
+      if (end < 0) return null;
+      kept.push(b.subarray(i, end));
+    } else if (block === GIF_EXTENSION && i + 1 < b.length) {
+      const label = b[i + 1];
+      end = subBlocksEnd(i + 2);
+      if (end < 0) return null;
+      const application = label === GIF_APPLICATION && b[i + 2] === 11 ? ascii(b, i + 3, 11) : null;
+      // Comments and other application blocks (XMP among them) are dropped.
+      const dropped = label === GIF_COMMENT || (label === GIF_APPLICATION && !GIF_KEPT_APPLICATIONS.has(application ?? ''));
+      if (!dropped) kept.push(b.subarray(i, end));
+    } else {
+      return null;
+    }
+    i = end;
+  }
+  return null; // no trailer
 }
 
 // ---- WebP: RIFF container; metadata lives in EXIF and "XMP " chunks flagged in VP8X.
