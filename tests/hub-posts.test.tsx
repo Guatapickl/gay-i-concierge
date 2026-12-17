@@ -13,6 +13,7 @@ import { serverTimestamp, Timestamp, type FieldValue } from 'firebase/firestore'
 import ShowAndTell from '@/app/show-and-tell/page';
 import { MEMBER_LINK_REL } from '@/components/feed/RichText';
 import { FEED_PAGE_SIZE } from '@/lib/posts';
+import { MAX_PICTURES_PER_POST } from '@/lib/picture-files';
 import { resetStandIn, store, write, writesTo } from './_clientFirestore';
 
 type Row = Record<string, unknown>;
@@ -308,6 +309,66 @@ describe('posting', () => {
     expect(postWrites()[0]).toEqual(expect.objectContaining({ images: [{ name: '1.png', width: 1, height: 1 }] }));
     await until(() => !!card('My setup')?.querySelector('img'));
     expect(card('My setup')!.querySelector('img')?.getAttribute('src')).toBe('blob:stored/post-images/reader/new-1/1.png');
+  });
+
+  it('keeps to the picture limit when two adds overlap, as a paste and a drop can', async () => {
+    const { title } = await compose();
+    await fill(title, 'Screenshots');
+    const input = document.querySelector<HTMLInputElement>('input[type=file]')!;
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]);
+    const batch = (first: number) => Array.from({ length: 6 }, (_, n) => new NodeFile([png], `shot-${first + n}.png`, { type: 'image/png' }));
+    // Both adds start before either has finished checking its files.
+    await act(async () => {
+      for (const files of [batch(1), batch(7)]) {
+        Object.defineProperty(input, 'files', { value: files, configurable: true });
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    const shown = () => document.querySelectorAll('[aria-label="Pictures"] img').length;
+    await until(() => shown() >= MAX_PICTURES_PER_POST && !!document.querySelector('[role=alert]'));
+    for (let tick = 0; tick < 5; tick++) await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
+    expect(shown()).toBe(MAX_PICTURES_PER_POST);
+    expect(document.querySelector('[role=alert]')?.textContent).toBe(`A post can have up to ${MAX_PICTURES_PER_POST} pictures.`);
+  });
+
+  it('drops a late preview once the link has changed or the draft has closed', async () => {
+    const answers: ((preview: unknown) => void)[] = [];
+    fetchPreview.mockImplementation(() => new Promise<Response>(resolve => {
+      answers.push(preview => resolve(new Response(JSON.stringify({ preview }))));
+    }));
+    const page = (n: number) => ({ url: `https://late${n}.example.com/`, title: `Late page ${n}`, description: null, siteName: null, imagePath: null, imageAlt: null });
+    const settle = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
+    const { title } = await compose('Share a link');
+    const link = labelled<HTMLInputElement>('Link');
+    const leave = () => act(async () => { link.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); });
+
+    // The member changes the link while the first preview is on its way.
+    await fill(link, 'https://late1.example.com/');
+    await leave();
+    await until(() => answers.length === 1);
+    await fill(link, 'https://late2.example.com/');
+    await act(async () => answers[0](page(1)));
+    await settle();
+    expect(title.value).toBe('');
+    expect(document.querySelector('[data-link-preview="card"]')).toBeNull();
+
+    // The new link's own preview still fills the title, and changing the link clears that title.
+    await leave();
+    await until(() => answers.length === 2);
+    await act(async () => answers[1](page(2)));
+    await until(() => title.value === 'Late page 2');
+    await fill(link, 'https://late3.example.com/');
+    expect(title.value).toBe('');
+
+    // The draft closes while a preview is on its way; the next draft starts empty.
+    await leave();
+    await until(() => answers.length === 3);
+    await click(labelled('Close'));
+    await act(async () => answers[2](page(3)));
+    await settle();
+    await click(labelled('Share a link'));
+    expect(labelled<HTMLInputElement>('Post title').value).toBe('');
+    expect(labelled<HTMLInputElement>('Link').value).toBe('');
   });
 
   it('lets organizers announce, pin and link an event, and keeps those switches from members', async () => {

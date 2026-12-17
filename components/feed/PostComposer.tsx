@@ -51,6 +51,17 @@ export default function PostComposer({ userId, authorName, isAdmin, upcomingEven
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const firstField = useRef<HTMLInputElement>(null);
+  // The link whose preview may still arrive and fill the title; null once the
+  // link changes or the draft closes, so a late answer for an old link is dropped.
+  const previewFor = useRef<string | null>(null);
+  // Pictures change through setDraftPictures only, which keeps this copy current
+  // between renders. With the count of files still being checked, it lets two
+  // quick adds (a paste, then a drop) never pass MAX_PICTURES_PER_POST together.
+  const picturesNow = useRef<DraftPicture[]>([]);
+  const checking = useRef(0);
+  // Counts drafts, so a picture check that ends after its draft closed adds nothing.
+  const draftNumber = useRef(0);
+  const pictureNumber = useRef(0);
 
   useEffect(() => {
     if (open) firstField.current?.focus();
@@ -60,59 +71,92 @@ export default function PostComposer({ userId, authorName, isAdmin, upcomingEven
   const allTools = normalizeTools(toolDraft.trim() ? [...tools, toolDraft] : tools);
   const canSubmit = !!title.trim() && (mode === 'link' ? !!linkHref : !!body.trim()) && !submitting;
 
+  /** Drop the preview, and a title it filled, once they no longer match the link. */
+  const forgetPreview = () => {
+    previewFor.current = null;
+    setPreview(null);
+    setTitleField(current => (current.fromPreview ? { text: '', fromPreview: false } : current));
+  };
+
   const askForPreview = (raw: string) => {
     const href = safeHref(raw);
-    if (!href) { setPreview(null); return; }
-    if (preview?.href === href) return;
+    if (!href) { forgetPreview(); return; }
+    if (previewFor.current === href) return;
+    forgetPreview();
+    previewFor.current = href;
     setPreview({ href, result: 'loading' });
     fetchLinkPreview(href).then(result => {
-      setPreview(current => (current?.href === href ? { href, result } : current));
+      if (previewFor.current !== href) return;
+      setPreview({ href, result });
       const found = result?.title;
       if (found) setTitleField(current => (!current.text.trim() || current.fromPreview ? { text: found, fromPreview: true } : current));
     });
   };
 
+  const changeLink = (value: string) => {
+    setLink(value);
+    if (previewFor.current && safeHref(value) !== previewFor.current) forgetPreview();
+  };
+
+  const setDraftPictures = (next: DraftPicture[]) => {
+    picturesNow.current = next;
+    setPictures(next);
+  };
+
   const reset = () => {
-    pictures.forEach(p => URL.revokeObjectURL(p.url));
+    picturesNow.current.forEach(p => URL.revokeObjectURL(p.url));
+    draftNumber.current += 1;
+    previewFor.current = null;
     setLink(''); setPreview(null); setTitleField({ text: '', fromPreview: false }); setBody('');
     setTools([]); setToolDraft(''); setWantsAdvice(false); setCanDemo(false); setEventId('');
-    setIsAnnouncement(false); setIsPinned(false); setPictures([]); setPictureProblems([]);
+    setIsAnnouncement(false); setIsPinned(false); setDraftPictures([]); setPictureProblems([]);
     setError(null); setProgress(null); setOpen(false);
   };
 
   const addFiles = async (files: File[]) => {
     if (files.length === 0) return;
-    const problems: string[] = [];
-    const ready: DraftPicture[] = [];
+    const draft = draftNumber.current;
+    // A fresh add clears earlier problems; adds that overlap report together.
+    if (checking.current === 0) setPictureProblems([]);
+    const report = (message: string) => {
+      if (draft === draftNumber.current) setPictureProblems(current => (current.includes(message) ? current : [...current, message]));
+    };
     for (const file of files) {
-      if (pictures.length + ready.length >= MAX_PICTURES_PER_POST) {
-        problems.push(`A post can have up to ${MAX_PICTURES_PER_POST} pictures.`);
+      if (picturesNow.current.length + checking.current >= MAX_PICTURES_PER_POST) {
+        report(`A post can have up to ${MAX_PICTURES_PER_POST} pictures.`);
         break;
       }
-      // Look at the first bytes before reading a whole file that is not a picture at all.
-      const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-      const check = sniffPictureType(head) ? checkPicture(file.name, new Uint8Array(await file.arrayBuffer())) : checkPicture(file.name, head);
-      if (!check.ok) { problems.push(check.message); continue; }
-      const size = await measurePicture(check.type, check.bytes);
-      ready.push({
-        key: `${Date.now()}-${ready.length}-${file.name}`,
-        name: file.name,
-        type: check.type,
-        bytes: check.bytes,
-        ...size,
-        url: URL.createObjectURL(new Blob([check.bytes as BlobPart], { type: check.type })),
-      });
+      checking.current += 1;
+      let picture: DraftPicture;
+      try {
+        // Look at the first bytes before reading a whole file that is not a picture at all.
+        const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+        const check = sniffPictureType(head) ? checkPicture(file.name, new Uint8Array(await file.arrayBuffer())) : checkPicture(file.name, head);
+        if (!check.ok) { report(check.message); continue; }
+        const size = await measurePicture(check.type, check.bytes);
+        picture = {
+          key: `picture-${++pictureNumber.current}`,
+          name: file.name,
+          type: check.type,
+          bytes: check.bytes,
+          ...size,
+          url: URL.createObjectURL(new Blob([check.bytes as BlobPart], { type: check.type })),
+        };
+      } catch {
+        report(`“${file.name}” could not be read. Try choosing it again.`);
+        continue;
+      } finally {
+        checking.current -= 1;
+      }
+      if (draft !== draftNumber.current) { URL.revokeObjectURL(picture.url); return; }
+      setDraftPictures([...picturesNow.current, picture]);
     }
-    setPictureProblems(problems);
-    if (ready.length) setPictures(current => [...current, ...ready]);
   };
 
   const removePicture = (key: string) => {
-    setPictures(current => {
-      const gone = current.find(p => p.key === key);
-      if (gone) URL.revokeObjectURL(gone.url);
-      return current.filter(p => p.key !== key);
-    });
+    const gone = picturesNow.current.find(p => p.key === key);
+    if (gone) URL.revokeObjectURL(gone.url);
+    setDraftPictures(picturesNow.current.filter(p => p.key !== key));
   };
 
   const commitTool = () => {
@@ -244,7 +288,7 @@ export default function PostComposer({ userId, authorName, isAdmin, upcomingEven
               placeholder="Paste a link"
               value={link}
               disabled={submitting}
-              onChange={e => setLink(e.target.value)}
+              onChange={e => changeLink(e.target.value)}
               onPaste={e => { const text = e.clipboardData.getData('text'); if (text) askForPreview(text); }}
               onBlur={() => askForPreview(link)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); askForPreview(link); } else shortcut(e); }}
