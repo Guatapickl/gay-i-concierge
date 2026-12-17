@@ -250,7 +250,8 @@ function ShowAndTell() {
       </div>
 
       {visible.length === 0 ? (
-        <div className="card p-10 text-center text-foreground-muted">Nothing here yet.</div>
+        // Filters look at the posts loaded so far; older ones may still match.
+        <div className="card p-10 text-center text-foreground-muted">{hasMore ? 'Nothing here in the newest posts.' : 'Nothing here yet.'}</div>
       ) : (
         <div className="space-y-4">
           {visible.map(post => (

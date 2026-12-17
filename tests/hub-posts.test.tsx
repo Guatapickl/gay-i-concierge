@@ -559,4 +559,20 @@ describe('the stream', () => {
     expect(cards().at(-1)?.dataset.postId).toBe(`p${FEED_PAGE_SIZE}`);
     expect(document.body.textContent).not.toContain('Show older posts');
   });
+
+  it('says when the newest posts have nothing for a filter, and finds an older announcement on request', async () => {
+    for (let n = 0; n < FEED_PAGE_SIZE; n++) {
+      seed(`p${n}`, { title: `Post ${n}`, created_at: Timestamp.fromMillis(Date.parse('2026-12-01T00:00:00Z') - n * 60_000) });
+    }
+    seed('old-news', { title: 'Club news from last year', is_announcement: true, created_at: at('2025-12-01T12:00:00Z') });
+    await open();
+    await click(button('Announcements'));
+    await until(() => document.body.textContent?.includes('Nothing here in the newest posts.') ?? false);
+    expect(cards()).toHaveLength(0);
+    await click(button('Show older posts'));
+    await until(() => !!card('Club news from last year'));
+    expect(cards()).toHaveLength(1);
+    expect(document.body.textContent).not.toContain('Nothing here');
+    expect(document.body.textContent).not.toContain('Show older posts');
+  });
 });
