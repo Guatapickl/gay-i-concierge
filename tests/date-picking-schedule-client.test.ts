@@ -39,7 +39,8 @@ describe('live calendar reading for signed-in pages', () => {
 
     const meeting = { id: 'next', event_datetime: '2026-12-27T23:30:00Z' };
     send('events', [unrelated, meeting]);
-    expect(read()).toMatchObject({ closes_at: '2026-12-31T05:00:00.000Z', deadline_event_id: 'next' });
+    expect(read()).toMatchObject({ closes_at: '2026-12-31T05:00:00.000Z', deadline_event_id: 'next',
+      reminder_due_at: '2026-12-28T01:30:00.000Z' });
     expect(Object.keys(calendarOptions('2027-01', january.id, read().closes_at))[0]).toBe('2027-01-07');
     const saved = { preferredOptionIds: [january.id + '-2027-01-07'], unavailableOptionIds: [] };
     send('events', [unrelated, { ...meeting, event_datetime: '2026-12-31T23:30:00Z' }]);

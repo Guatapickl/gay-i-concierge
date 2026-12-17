@@ -166,7 +166,7 @@ export type EmailReminder = {
   subject: string;
   body_html: string;
   body_text: string | null;
-  send_at: string;
+  send_at: string | null;
   sent_at: string | null;
   status: 'awaiting_club_sender' | 'awaiting_meeting' | 'pending' | 'sending' | 'sent' | 'failed' | 'skipped' | 'cancelled';
   error: string | null;

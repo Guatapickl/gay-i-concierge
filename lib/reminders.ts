@@ -13,7 +13,7 @@ import {
 } from './date-picking';
 import { DATE_PICKING_KIND, datePickingPollId, isMonth } from './date-picking-days';
 import { readDatePickingDeadline } from './date-picking-deadline';
-import { isPollOpen } from './poll-scheduling';
+import { isPollOpen, newYorkDate } from './poll-scheduling';
 import { sendEmail } from './email';
 import { listUnsubscribedEmails } from './meetingReminders';
 import { isAttending, rsvpStatusOf, type RsvpStatus } from './rsvpStatus';
@@ -61,7 +61,8 @@ async function prepareVotingMail(row: ClaimedMail) {
     }
     const cycle = adminRowOf<MeetingPoll>(poll);
     if (cycle.kind !== DATE_PICKING_KIND || cycle.status !== 'open' || poll.data()?.results_queued_at
-      || !isMonth(cycle.target_month) || datePickingPollId(cycle.target_month) !== pollId) {
+      || !isMonth(cycle.target_month) || datePickingPollId(cycle.target_month) !== pollId
+      || cycle.target_month < newYorkDate(new Date().toISOString()).slice(0, 7)) {
       return cancel('Date picking is no longer open.');
     }
     const { closesAt, reminderAt } = await readDatePickingDeadline(tx, db, cycle.target_month, cycle);
@@ -92,6 +93,8 @@ async function prepareVotingMail(row: ClaimedMail) {
         return cancel('The initial invitation covers this reminder.');
       }
     }
+    // The ballot and invitation reads can span midnight.
+    if (!isPollOpen({ status: cycle.status, closes_at: closesAt })) return cancel('Date picking is no longer open.');
     const render = reminder ? datePickingReminderEmail : datePickingInviteEmail;
     const prepared = render({ target_month: cycle.target_month, closes_at: closesAt });
     tx.update(ref, { subject: prepared.subject, body_html: prepared.html, body_text: prepared.text });
@@ -310,7 +313,7 @@ export async function processDueReminders(limit = 50, batchId?: string): Promise
       if (!snap.exists) return null;
       const current = adminRowOf<ClaimedMail>(snap);
       if (batchId && current.batch_id !== batchId) return null;
-      const sendAt = Date.parse(current.send_at);
+      const sendAt = current.send_at ? Date.parse(current.send_at) : NaN;
       if (current.status !== 'pending' || !Number.isFinite(sendAt) || sendAt > Date.now()) return null;
       if (current.kind === LEGACY_DATE_REMINDER_KIND) {
         if (!current.sent_at) tx.update(docRef, { status: 'cancelled', error: 'Retired day-four reminder.' });

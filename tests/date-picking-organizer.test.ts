@@ -142,6 +142,18 @@ describe('the automatic start (D1)', () => {
     expect(memory.paths('email_reminders')).toEqual(queueBefore);
   });
 
+  it('does not backfill a meeting moved to yesterday between discovery and opening', async () => {
+    const now = new Date('2026-12-10T15:00:00Z');
+    memory.afterReads = async () => {
+      memory.afterReads = null;
+      memory.put('events/' + MEETING.id, { ...MEETING, event_datetime: '2026-12-09T23:30:00Z' });
+    };
+    const result = await runDatePicking(db, auth, now);
+    expect(result.started).toEqual([]);
+    expect(memory.paths('meeting_polls')).toEqual([]);
+    expect(memory.paths('email_reminders')).toEqual([]);
+  });
+
   it('fires once when two scheduler runs overlap', async () => {
     const [a, b] = await Promise.all([runDatePicking(db, auth, firstTick), runDatePicking(db, auth, firstTick)]);
     expect([...a.started, ...b.started].filter(s => s.created)).toHaveLength(1);

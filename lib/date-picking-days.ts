@@ -83,6 +83,8 @@ export type CalendarMeeting = {
   source_poll_id?: string | null;
 };
 export type DeadlineAnchor = {
+  deadline_event_id?: string | null;
+  reminder_due_at?: string | null;
   source_event_id?: string | null;
   event_id?: string | null;
   opened_at?: string | null;
@@ -124,7 +126,10 @@ export function resolveDatePickingDeadline(events: CalendarMeeting[], month: str
   const candidates = events.filter(isScheduledMeeting).filter(event =>
     event.source_poll_id !== pollId && event.id !== anchor.event_id &&
     followingMonth(newYorkDate(event.event_datetime)) === month);
-  const source = candidates.find(event => event.id === anchor.source_event_id);
+  // A manual opening or replacement can acquire an association later.
+  // Legacy deadline IDs may refer to the obsolete next-meeting search.
+  const source = candidates.find(event => event.id === anchor.source_event_id)
+    ?? candidates.find(event => anchor.reminder_due_at && event.id === anchor.deadline_event_id);
   // Do not attach a manually opened vote to a meeting whose vote window
   // was already over when the organizer opened it without a schedule.
   const opened = anchor.opened_at ? Date.parse(anchor.opened_at) : NaN;

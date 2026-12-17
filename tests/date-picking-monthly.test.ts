@@ -161,7 +161,6 @@ it('keeps April open without a March meeting, follows a move across DST, and cle
 });
 
 it('lets an organizer open a vote with no meetings and uses the first subsequently scheduled meeting', async () => {
-  const { sendDatePickingNow } = await import('@/lib/date-picking-organizer');
   const memory = new MemoryFirestore();
   const db = memory as unknown as Firestore;
   state.db = memory;
@@ -347,6 +346,7 @@ it('records the replacement meeting if the designated opener is cancelled during
     return transact(callback);
   };
   await runDatePickingCloses(db, auth, new Date('2027-03-17T04:00:00Z'));
+  expect(adminToIso((await cycle.get()).data()?.reminder_due_at)).toBe('2027-03-13T22:00:00.000Z');
   expect((await cycle.get()).data()).toMatchObject({ status: 'closed', deadline_event_id: 'replacement' });
 });
 
@@ -396,7 +396,7 @@ it('carries forward February ballots, legacy markers and receipts while retiring
   }
   expect(memory.get(pending)?.status).toBe('cancelled');
   expect((await datePickingOverview(db, new Date(legacy))).nextMonthCycle).toMatchObject({
-    status: 'open', closesAt: '2027-01-13T05:00:00.000Z', reminderQueuedAt: null,
+    status: 'open', closesAt: '2027-01-13T05:00:00.000Z', reminderQueuedAt: null, reminderDueAt: '2027-01-10T01:30:00.000Z',
   });
   memory.put('alerts_subscribers/optout', { email: ' M4@EXAMPLE.TEST ', email_opt_in: false });
   const end = '2027-01-10T01:30:00.000Z';
@@ -437,7 +437,10 @@ it('rechecks the meeting in the reminder transaction, including end-only edits a
   await runDatePicking(db, auth, new Date('2027-01-10T03:10:00Z'));
   const notices = () => ids.map(p => memory.get(p)!).filter(r => r.kind === 'date_picking_meeting_end');
   expect(notices().map(r => r.status)).toEqual(['awaiting_meeting', 'awaiting_meeting']);
+  const overview = async () => (await datePickingOverview(db, new Date('2027-01-10T03:10:00Z'))).cycles.find(c => c.month === '2027-02');
+  expect(await overview()).toMatchObject({ closesAt: null, reminderDueAt: null, remindersCount: 2 });
   memory.put('events/source', { event_datetime: '2027-01-11T23:30:00Z' });
+  expect(await overview()).toMatchObject({ closesAt: '2027-01-15T05:00:00.000Z', reminderDueAt: '2027-01-12T01:30:00.000Z', remindersCount: 2 });
   await runDatePicking(db, auth, new Date('2027-01-12T01:35:00Z'));
   expect(memory.paths('email_reminders')).toEqual(ids);
   for (const row of notices()) {
@@ -445,4 +448,60 @@ it('rechecks the meeting in the reminder transaction, including end-only edits a
     expect(adminToIso(row.send_at)).toBe('2027-01-12T01:30:00.000Z');
     expect(row.body_html).toContain('January 15');
   }
+});
+
+it('does not resume missing invitation or booking markers for historical months', async () => {
+  const archived = { kind: 'date_picking', status: 'closed', target_month: '2026-10',
+    event_id: 'old', closes_at: '2026-09-19T04:00:00Z', results_queued_at: '2026-09-19T04:03:00Z' };
+  const memory = new MemoryFirestore({
+    'meeting_polls/date-picking-2026-10': archived,
+    'events/old': { title: 'Past meeting', event_datetime: '2026-10-12T23:30:00Z' },
+    'meeting_polls/date-picking-2026-09': { kind: 'date_picking', status: 'open', target_month: '2026-09',
+      opened_at: '2026-08-01T14:00:00Z', closes_at: null },
+  });
+  const result = await runDatePicking(memory as unknown as Firestore, auth, new Date('2026-12-17T16:00:00Z'));
+  expect(result.errors).toEqual([]);
+  expect(memory.paths('email_reminders')).toEqual([]);
+  expect(memory.get('meeting_polls/date-picking-2026-10')).toEqual(archived);
+});
+
+it('keeps a manual vote associated with its scheduled meeting when an earlier event is added', async () => {
+  const memory = new MemoryFirestore();
+  const db = memory as unknown as Firestore;
+  const now = new Date('2026-12-17T16:00:00Z');
+  await sendDatePickingNow(db, auth, '2027-02', 'organizer', now);
+  memory.put('events/club', { event_datetime: '2027-01-09T23:30:00Z' });
+  await runDatePicking(db, auth, now);
+  memory.put('events/earlier', { event_datetime: '2027-01-03T22:00:00Z' });
+  memory.put('events/club', { event_datetime: '2027-01-10T23:30:00Z' });
+  const summary = (await datePickingOverview(db, now)).nextMonthCycle;
+  expect(summary?.closesAt).toBe('2027-01-14T05:00:00.000Z');
+  expect((await runDatePicking(db, auth, new Date('2027-01-04T00:00:00Z'))).reminders?.queued).toBe(0);
+});
+
+it('recognizes a committed reminder batch or close after a lost acknowledgement and reports uncommitted failures', async () => {
+  const { runDatePickingReminders, runDatePickingCloses } = await import('@/lib/date-picking-organizer');
+  const memory = new MemoryFirestore({
+    'events/january': { event_datetime: '2027-01-09T23:30:00Z' },
+    'meeting_automation_config/default': { ownerUid: 'organizer' },
+  });
+  const db = memory as unknown as Firestore;
+  await runDatePicking(db, auth, new Date('2026-12-17T16:00:00Z'));
+  const transact = memory.runTransaction.bind(memory);
+  const remind = () => runDatePickingReminders(db, auth, new Date('2027-01-10T01:30:00Z'));
+  const close = () => runDatePickingCloses(db, auth, new Date('2027-01-13T05:00:00Z'));
+  for (const run of [remind, close]) {
+    memory.runTransaction = async () => { throw new Error('write failed'); };
+    expect((await run()).failures).toEqual([{ pollId: 'date-picking-2027-02', error: 'write failed' }]);
+    memory.runTransaction = async callback => {
+      await transact(callback);
+      throw new Error('lost acknowledgement');
+    };
+    expect((await run()).failures).toEqual([]);
+    memory.runTransaction = transact;
+    expect((await run()).failures).toEqual([]);
+  }
+  const mail = memory.paths('email_reminders').map(p => memory.get(p)!.kind);
+  expect(mail.filter(kind => kind === 'date_picking_meeting_end')).toHaveLength(2);
+  expect(mail.filter(kind => kind === 'date_picking_results')).toHaveLength(1);
 });

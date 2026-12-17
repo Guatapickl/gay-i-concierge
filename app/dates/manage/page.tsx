@@ -20,7 +20,17 @@ function cycleLine(cycle: CycleSummary): string {
   if (cycle.status === 'open') {
     const deadline = cycle.closesAt ? `Open until ${formatPollDeadline(cycle.closesAt)}.` : `Open. ${PENDING_DEADLINE}`;
     const invitations = cycle.invitesCount !== null ? `Invitations queued for ${cycle.invitesCount}.` : '';
-    return [deadline, invitations, cycle.reminderQueuedAt && 'Reminder queued.'].filter(Boolean).join(' ');
+    let reminder = '';
+    if (cycle.reminderQueuedAt) {
+      if (cycle.remindersCount === 0) reminder = 'No reminders were needed.';
+      else if (!cycle.reminderDueAt) reminder = 'Unsent reminders are on hold.';
+      else if (Date.parse(cycle.reminderDueAt) > Date.parse(cycle.reminderQueuedAt)) {
+        reminder = `Unsent reminders will wait until ${formatPollDeadline(cycle.reminderDueAt)}.`;
+      } else reminder = `Reminders queued for ${cycle.remindersCount}.`;
+    } else if (cycle.reminderDueAt && cycle.openedAt && Date.parse(cycle.openedAt) < Date.parse(cycle.reminderDueAt)) {
+      reminder = `Reminder due ${formatPollDeadline(cycle.reminderDueAt)}.`;
+    }
+    return [deadline, invitations, reminder].filter(Boolean).join(' ');
   }
   if (cycle.eventId) return 'Closed, top day booked';
   if (cycle.resultsQueuedAt) return 'Closed, nothing booked';

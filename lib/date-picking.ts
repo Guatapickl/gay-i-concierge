@@ -79,6 +79,9 @@ export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs):
     }
     const meetings = events.docs.map(d => adminRowOf<ScheduledMeeting>(d));
     const selected = scheduledMeetings(meetings).get(args.month);
+    if (!poll && args.startedBy === 'automatic' && (!selected || newYorkDate(selected.event_datetime) < newYorkDate(opened))) {
+      throw new PollActionError('The preceding meeting is no longer scheduled for today or later.', 409);
+    }
     if (!poll && args.sourceEventId && selected?.id !== args.sourceEventId) throw new PollActionError('The meeting changed. Refresh the schedule.', 409);
     // Preserve the opening identity on reschedule or removal. Legacy cycles may lack an explicit anchor.
     const { closesAt, eventId, reminderAt } = resolveDatePickingDeadline(meetings, args.month, poll ?? { source_event_id: selected?.id });

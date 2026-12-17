@@ -1,3 +1,5 @@
+import type { Auth } from 'firebase-admin/auth';
+import { runDatePicking } from '@/lib/date-picking-organizer';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initializeApp, deleteApp, type App } from 'firebase-admin/app';
@@ -35,6 +37,7 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('Firestore deliver
   });
   beforeEach(async () => {
     state.disabled = false;
+    await db.collection('meeting_polls').doc(cycleId).delete();
     vi.setSystemTime(new Date('2035-12-01T12:00:00Z'));
     await db.collection('events').doc('opening-meeting').set(adminPayloadOf({
       title: 'Gay I Club Meeting', event_datetime: '2035-12-01T23:30:00Z', status: 'draft',
@@ -199,6 +202,43 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('Firestore deliver
       }
     },
   );
+
+  it('delivers the meeting-end notice once after a legacy send, cancellation and reschedule', async () => {
+    const email = 'mail-test@example.test';
+    const uid = 'test-member';
+    const auth = { listUsers: async () => ({ users: [{ uid, email }] }) } as unknown as Auth;
+    const tick = async (instant: string) => {
+      vi.setSystemTime(new Date(instant));
+      const result = await runDatePicking(db, auth, new Date());
+      expect(result.errors).toEqual([]);
+      await processDueReminders();
+    };
+    vi.mocked(sendEmail).mockClear();
+    const poll = db.collection('meeting_polls').doc(cycleId);
+    const legacy = db.collection('email_reminders').doc(datePickingQueueId(cycleId, 'date_picking_reminder', email));
+    const receipt = adminPayloadOf({ kind: 'date_picking_reminder', status: 'sent', sent_at: '2035-11-30T15:10:00Z',
+      recipient_email: email, recipient_user_id: uid, poll_id: cycleId });
+    await legacy.set(receipt);
+    await setCycle('open', null);
+    await poll.update({ reminder_queued_at: '2035-11-30T15:03:00Z', opened_at: '2035-11-27T05:03:00Z' });
+    await scheduleNextMeeting('2035-12-15T23:30:00Z');
+    await tick('2035-12-01T12:00:00Z');
+    vi.setSystemTime(new Date('2035-12-16T01:30:00Z'));
+    expect((await runDatePicking(db, auth, new Date())).reminders?.queued).toBe(1);
+    await db.collection('events').doc('next-meeting').update({ status: 'cancelled' });
+    await processDueReminders();
+    await scheduleNextMeeting('2035-12-18T23:30:00Z');
+    await tick('2035-12-19T01:29:59.999Z');
+    expect(sendEmail).not.toHaveBeenCalled();
+    await tick('2035-12-19T01:30:00Z');
+    await scheduleNextMeeting('2035-12-20T23:30:00Z');
+    await tick('2035-12-21T01:35:00Z');
+    expect(sendEmail).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      to: email, text: expect.stringContaining('December 22'),
+      idempotencyKey: 'email-reminder/' + datePickingQueueId(cycleId, 'date_picking_meeting_end', email),
+    }));
+    expect((await legacy.get()).data()).toEqual(receipt);
+  });
 
   it.each(kinds)('only an explicitly marked test-inbox %s can use its queued body without a cycle', async kind => {
     const testCycle = 'test-inbox-date-picking-2036-01-1';

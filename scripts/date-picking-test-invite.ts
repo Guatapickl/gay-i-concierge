@@ -26,7 +26,8 @@
  * an inbox that already received an earlier test.
  */
 /* eslint-disable no-console -- command line report */
-export {}; // a module, so its top-level names stay out of the other scripts' scope
+import type { MeetingPoll } from '@/types/supabase';
+
 const args = process.argv.slice(2);
 const flag = (name: string) => { const i = args.indexOf(`--${name}`); return i === -1 ? undefined : args[i + 1]; };
 const apply = args.includes('--apply');
@@ -45,9 +46,9 @@ async function main() {
   // Import after the project id is settled: adminApp() reads it at init.
   const { adminAuth, adminDb } = await import('@/lib/firebase/admin');
   const { listAccountEmails } = await import('@/lib/meetingReminders');
-  const { DATE_PICKING_INVITE_KIND, datePickingInviteQueueId, queueDatePickingInvites, scheduledMeetings } = await import('@/lib/date-picking');
+  const { DATE_PICKING_INVITE_KIND, datePickingInviteQueueId, queueDatePickingInvites } = await import('@/lib/date-picking');
   const { datePickingPollId, isMonth, resolveDatePickingDeadline } = await import('@/lib/date-picking-days');
-  const { adminRowOf, adminToIso } = await import('@/lib/firebase/adminDb');
+  const { adminRowOf } = await import('@/lib/firebase/adminDb');
   const { newYorkDate } = await import('@/lib/poll-scheduling');
   const db = adminDb();
 
@@ -99,9 +100,9 @@ async function main() {
       tx.get(db.collection('meeting_polls').doc(datePickingPollId(month))), tx.get(db.collection('events')),
     ]);
     const meetings = events.docs.map(doc => adminRowOf<{ id: string; event_datetime: string }>(doc));
-    const saved = cycle.data();
-    const source = saved && 'source_event_id' in saved ? saved.source_event_id : scheduledMeetings(meetings).get(month)?.id;
-    return resolveDatePickingDeadline(meetings, month, { ...saved, source_event_id: source, opened_at: adminToIso(saved?.opened_at) });
+    const saved = adminRowOf<MeetingPoll>(cycle);
+    if (saved.status === 'closed') return { closesAt: saved.closes_at };
+    return resolveDatePickingDeadline(meetings, month, saved);
   });
   const result = await queueDatePickingInvites(db, { id: cycleId, target_month: month, closes_at: closesAt }, recipients.map(email => ({ email, user_id: null })), now, { testInbox: true });
   const all = await db.collection('email_reminders').where('kind', '==', DATE_PICKING_INVITE_KIND).get();
