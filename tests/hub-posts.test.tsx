@@ -9,7 +9,7 @@ import { File as NodeFile } from 'node:buffer';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Timestamp } from 'firebase/firestore';
+import { serverTimestamp, Timestamp, type FieldValue } from 'firebase/firestore';
 import ShowAndTell from '@/app/show-and-tell/page';
 import { MEMBER_LINK_REL } from '@/components/feed/RichText';
 import { FEED_PAGE_SIZE } from '@/lib/posts';
@@ -147,6 +147,8 @@ describe('posting', () => {
       title: 'Demo night', body: 'Bring a demo.', author_user_id: 'reader', kind: 'write', link_url: null,
       is_announcement: false, is_pinned: false,
     }));
+    // Dated by the server's clock, the only time firestore.rules accepts.
+    for (const field of ['created_at', 'updated_at']) expect((postWrites()[0][field] as FieldValue).isEqual(serverTimestamp())).toBe(true);
     await until(() => !!card('Demo night'));
     expect(document.querySelector('[aria-label="Post title"]')).toBeNull();
     await click(labelled('Write it here'));

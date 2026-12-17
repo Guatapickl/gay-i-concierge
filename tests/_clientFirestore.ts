@@ -3,7 +3,8 @@
  * (through lib/firebase/db.ts and lib/posts.ts). It keeps the query rules
  * those pages rely on: equality, "in" and range filters, ordering that
  * leaves out documents without the ordered field (as Firestore does),
- * cursors and limits.
+ * cursors and limits. A serverTimestamp() field is saved as the time of the
+ * write, as Firestore does; setDoc's recorded calls keep what was sent.
  *
  *   vi.mock('firebase/firestore', async importOriginal =>
  *     (await import('./_clientFirestore')).firestoreStandIn(await importOriginal()));
@@ -34,11 +35,13 @@ export const store = {
 /** setDoc and deleteDoc, so tests can see writes and make one fail. */
 export const write = vi.fn();
 export const remove = vi.fn();
+/** A row as Firestore keeps it: serverTimestamp() becomes the time of the write. */
+let asSaved = (row: Row) => row;
 
 export function resetStandIn() {
   tables.clear();
   ids = 0;
-  write.mockReset().mockImplementation(async (ref: Ref, row: Row) => { store.table(ref.name).set(ref.id, row); });
+  write.mockReset().mockImplementation(async (ref: Ref, row: Row) => { store.table(ref.name).set(ref.id, asSaved(row)); });
   remove.mockReset().mockImplementation(async (ref: Ref) => { store.table(ref.name).delete(ref.id); });
 }
 
@@ -51,6 +54,8 @@ export function firestoreStandIn(real: typeof import('firebase/firestore')) {
     const [x, y] = [plain(a), plain(b)] as [number, number];
     return x === y ? 0 : x < y ? -1 : 1;
   };
+  const serverTime = (v: unknown) => v instanceof real.FieldValue && v.isEqual(real.serverTimestamp());
+  asSaved = row => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, serverTime(v) ? real.Timestamp.now() : v]));
   return {
     ...real,
     collection: (_db: unknown, name: string) => ({ name }),
@@ -64,13 +69,13 @@ export function firestoreStandIn(real: typeof import('firebase/firestore')) {
     setDoc: write,
     addDoc: async (collection: { name: string }, row: Row) => {
       const id = `auto-${++ids}`;
-      store.table(collection.name).set(id, row);
+      store.table(collection.name).set(id, asSaved(row));
       return { id };
     },
     deleteDoc: remove,
     updateDoc: async (ref: Ref, patch: Row) => {
       const rows = store.table(ref.name);
-      rows.set(ref.id, { ...rows.get(ref.id), ...patch });
+      rows.set(ref.id, { ...rows.get(ref.id), ...asSaved(patch) });
     },
     where: (field: string, op: string, value: unknown) => ({ kind: 'where', field, op, value }),
     orderBy: (field: string, dir: 'asc' | 'desc' = 'asc') => ({ kind: 'orderBy', field, dir }),

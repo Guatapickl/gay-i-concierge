@@ -99,12 +99,17 @@ service cloud.firestore {
       return data.get('link_url', null) == null
         || (data.link_url is string && data.link_url.matches('https?://[^\\s]+'));
     }
+    // The server's clock dates a new post or comment (lib/posts.ts writes
+    // serverTimestamp()), so no one can date one ahead to keep it at the top
+    // of the stream or of "Active this week".
     function validNewPost(data) {
       return data.title is string && data.title.trim().size() > 0
         && data.body is string
         && data.get('kind', 'write') in ['link', 'write']
         && data.get('wants_advice', false) is bool
         && data.get('can_demo', false) is bool
+        && data.created_at == request.time
+        && data.updated_at == request.time
         && linkIsWeb(data)
         && postListsWithinLimits(data);
     }
@@ -125,7 +130,7 @@ service cloud.firestore {
     match /link_previews/{id} { allow read, write: if false; }
     match /post_comments/{id} {
       allow read: if signedIn();
-      allow create: if willOwn('author_user_id');
+      allow create: if willOwn('author_user_id') && request.resource.data.created_at == request.time;
       allow update, delete: if owns('author_user_id') || isAdmin();
     }
     match /post_reactions/{id} {          // doc id = `${post_id}_${user_id}_${emoji}`

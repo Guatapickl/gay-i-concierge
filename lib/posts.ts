@@ -1,4 +1,4 @@
-import { addDoc, deleteDoc, doc, getDoc, getDocs, limit as qLimit, orderBy, query, setDoc, startAfter, Timestamp, updateDoc, where, type QueryConstraint } from 'firebase/firestore';
+import { addDoc, deleteDoc, doc, getDoc, getDocs, limit as qLimit, orderBy, query, serverTimestamp, setDoc, startAfter, Timestamp, updateDoc, where, type QueryConstraint } from 'firebase/firestore';
 import { chunk, col, getRow, listRows, nowIso, payloadOf, ref, rowOf, toIso } from './firebase/db';
 import { getMemberProfile } from './directory';
 import type { Post, PostComment, PostImage, PostKind, FeedPost, Event } from '@/types/supabase';
@@ -273,7 +273,9 @@ export async function createPost(args: {
   };
   try {
     const id = args.id || newPostId();
-    await setDoc(ref('posts', id), payloadOf(row));
+    // The server's clock dates the post; firestore.rules refuses any other time.
+    // The row handed back keeps this device's time until the stream reloads.
+    await setDoc(ref('posts', id), { ...payloadOf(row), created_at: serverTimestamp(), updated_at: serverTimestamp() });
     return { id, ...row };
   } catch (err) {
     console.error('Failed to create post:', (err as Error).message);
@@ -348,7 +350,8 @@ export async function createComment(args: {
     created_at: nowIso(),
   };
   try {
-    const d = await addDoc(col('post_comments'), payloadOf(row));
+    // The server's clock dates the comment, as it does a post (firestore.rules).
+    const d = await addDoc(col('post_comments'), { ...payloadOf(row), created_at: serverTimestamp() });
     return { id: d.id, ...row };
   } catch (err) {
     console.error('Failed to create comment:', (err as Error).message);

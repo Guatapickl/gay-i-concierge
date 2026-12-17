@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app';
 import { connectAuthEmulator, deleteUser, getAuth, signInAnonymously } from 'firebase/auth';
 import {
-  addDoc, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, setDoc, terminate, Timestamp, updateDoc,
+  addDoc, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, serverTimestamp, setDoc, terminate, Timestamp, updateDoc,
   type Firestore,
 } from 'firebase/firestore';
 import { connectStorageEmulator, deleteObject, getBytes, getStorage, listAll, ref, uploadBytes, type FirebaseStorage } from 'firebase/storage';
@@ -44,15 +44,17 @@ async function client(name: keyof typeof clients, signIn: boolean): Promise<Clie
   return { app, db, storage, uid };
 }
 
-/** A post as lib/posts.ts createPost stores it. */
+/** A post as lib/posts.ts createPost stores it, dated by the server's clock. */
 function postRow(author: string, extra: Record<string, unknown> = {}) {
-  const now = Timestamp.now();
   return {
     author_user_id: author, title: 'Agent kit', body: 'Worth a look.', kind: 'link', link_url: 'https://tools.example.com/agent',
     tools: ['Claude'], wants_advice: true, can_demo: false, images: [], event_id: null,
-    is_announcement: false, is_pinned: false, created_at: now, updated_at: now, ...extra,
+    is_announcement: false, is_pinned: false, created_at: serverTimestamp(), updated_at: serverTimestamp(), ...extra,
   };
 }
+const later = () => Timestamp.fromDate(new Date('2030-01-01T00:00:00Z'));
+const earlier = () => Timestamp.fromMillis(Date.now() - 60_000);
+const without = (row: Record<string, unknown>, field: string) => Object.fromEntries(Object.entries(row).filter(([key]) => key !== field));
 let ids = 0;
 const newId = () => `rules-${run}-${++ids}`;
 async function post(as: Client, row: Record<string, unknown>, id = newId()) {
@@ -107,7 +109,7 @@ describe.skipIf(!RUN)('Show and tell rules on the emulators', () => {
     it('keeps posts, comments, reactions and previews from signed-out visitors', async () => {
       const { author, visitor } = clients;
       const id = await post(author, postRow(author.uid!));
-      const comment = await addDoc(collection(author.db, 'post_comments'), { post_id: id, author_user_id: author.uid, body: 'First', created_at: Timestamp.now() });
+      const comment = await addDoc(collection(author.db, 'post_comments'), { post_id: id, author_user_id: author.uid, body: 'First', created_at: serverTimestamp() });
       createdDocs.push(`post_comments/${comment.id}`);
       await expect(getDoc(doc(visitor.db, 'posts', id))).rejects.toMatchObject(denied);
       await expect(getDocs(collection(visitor.db, 'posts'))).rejects.toMatchObject(denied);
@@ -134,6 +136,11 @@ describe.skipIf(!RUN)('Show and tell rules on the emulators', () => {
         postRow(me, { tools: Array.from({ length: MAX_TOOLS_PER_POST + 1 }, (_, n) => `tool${n}`) }),
         postRow(me, { images: Array.from({ length: MAX_PICTURES_PER_POST + 1 }, (_, n) => ({ name: `${n + 1}.png`, width: 1, height: 1 })) }),
         postRow(me, { tools: 'Claude' }),
+        // Only the server's clock dates a post: not a date ahead, not a device's own time, not none.
+        postRow(me, { created_at: later() }),
+        postRow(me, { updated_at: later() }),
+        postRow(me, { created_at: earlier(), updated_at: earlier() }),
+        without(postRow(me), 'created_at'),
       ];
       for (const row of refused) await expect(setDoc(doc(member.db, 'posts', newId()), row)).rejects.toMatchObject(denied);
       // The limits themselves are allowed.
@@ -180,8 +187,11 @@ describe.skipIf(!RUN)('Show and tell rules on the emulators', () => {
     it('keeps comments and reactions to their writers, and previews to the server', async () => {
       const { author, member } = clients;
       const id = await post(author, postRow(author.uid!));
-      await expect(addDoc(collection(member.db, 'post_comments'), { post_id: id, author_user_id: author.uid, body: 'As you', created_at: Timestamp.now() })).rejects.toMatchObject(denied);
-      const comment = await addDoc(collection(member.db, 'post_comments'), { post_id: id, author_user_id: member.uid, body: 'Nice', created_at: Timestamp.now() });
+      await expect(addDoc(collection(member.db, 'post_comments'), { post_id: id, author_user_id: author.uid, body: 'As you', created_at: serverTimestamp() })).rejects.toMatchObject(denied);
+      for (const created_at of [later(), earlier()]) {
+        await expect(addDoc(collection(member.db, 'post_comments'), { post_id: id, author_user_id: member.uid, body: 'Dated by me', created_at })).rejects.toMatchObject(denied);
+      }
+      const comment = await addDoc(collection(member.db, 'post_comments'), { post_id: id, author_user_id: member.uid, body: 'Nice', created_at: serverTimestamp() });
       createdDocs.push(`post_comments/${comment.id}`);
       const reaction = `${id}_${member.uid}_🎉`;
       createdDocs.push(`post_reactions/${reaction}`);
