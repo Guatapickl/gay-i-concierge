@@ -19,6 +19,7 @@ export type Event = {
   title: string;
   description: string | null;
   event_datetime: string;
+  end_datetime?: string | null;
   location: string | null;
   /** Optional structured agenda as JSON (stored in DB as jsonb) */
   agenda?: AgendaItem[] | null;
@@ -205,7 +206,7 @@ export type MeetingPoll = {
   /** `YYYY-MM`, the month a date picking cycle or an automated poll is choosing a day in. */
   target_month?: string;
   source_event_id?: string | null;
-  /** Use this cycle’s opening meeting as its cutoff while that meeting is scheduled. */
+  /** Historical override retained on older cycles. */
   deadline_from_opening_meeting?: boolean;
   deadline_event_id?: string | null;
   auto_schedule?: boolean;

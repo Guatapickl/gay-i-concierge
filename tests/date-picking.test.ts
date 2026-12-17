@@ -24,13 +24,13 @@ const day = (n: number) => datePickingOptionId(POLL, `${MONTH}-${String(n).padSt
 let memory: MemoryFirestore;
 let db: Firestore;
 beforeEach(() => {
-  memory = new MemoryFirestore({ 'events/opener': { event_datetime: '2026-12-01T23:30:00Z' }, 'events/meeting': { event_datetime: '2026-12-21T23:30:00Z' } });
+  memory = new MemoryFirestore({ 'events/opener': { event_datetime: '2026-11-01T23:30:00Z' }, 'events/meeting': { event_datetime: '2026-12-18T23:30:00Z' } });
   db = memory as unknown as Firestore;
   mocks.db = memory;
 });
 
 describe('opening a month', () => {
-  it('creates one cycle with one option per offered day, closing at midnight after the meeting', async () => {
+  it('creates one cycle with one option per offered day, closing at midnight after three more voting days', async () => {
     const result = await openDatePicking(db, { month: MONTH, openedAt: opened, createdBy: 'organizer' });
     expect(result).toEqual({ pollId: POLL, created: true, held: false, days: monthDays(MONTH), closesAt: '2026-12-22T05:00:00.000Z' });
     const poll = memory.get(`meeting_polls/${POLL}`)!;
@@ -46,15 +46,15 @@ describe('opening a month', () => {
   });
 
   it('does not offer days inside the lead time after closing', async () => {
-    // December 31 meeting closes at the start of January 1. Seven days of room notice excludes January 1–7.
+    // December 31 meeting closes at the start of January 4. Seven days of room notice excludes January 1 through 10.
     memory.put('events/meeting', { event_datetime: '2026-12-31T23:30:00Z' });
     const result = await openDatePicking(db, { month: MONTH, openedAt: new Date('2026-12-28T17:00:00Z'), createdBy: null });
-    expect(result.days[0]).toBe('2027-01-08');
-    expect(memory.paths('meeting_poll_options')).toHaveLength(24);
-    expect(memory.get(`meeting_poll_options/${day(7)}`)).toBeUndefined();
-    expect(memory.get(`meeting_poll_options/${day(8)}`)).toBeDefined();
+    expect(result.days[0]).toBe('2027-01-11');
+    expect(memory.paths('meeting_poll_options')).toHaveLength(21);
+    expect(memory.get(`meeting_poll_options/${day(10)}`)).toBeUndefined();
+    expect(memory.get(`meeting_poll_options/${day(11)}`)).toBeDefined();
     // A hidden day cannot be saved either.
-    await expect(savePollBallot(POLL, 'member', { unavailableOptionIds: [], preferredOptionIds: [day(7)] }, new Date('2026-12-29T12:00:00Z'))).rejects.toMatchObject({ status: 400 });
+    await expect(savePollBallot(POLL, 'member', { unavailableOptionIds: [], preferredOptionIds: [day(10)] }, new Date('2026-12-29T12:00:00Z'))).rejects.toMatchObject({ status: 400 });
   });
 
   it('fires once: a second start changes nothing and reports the first cycle', async () => {

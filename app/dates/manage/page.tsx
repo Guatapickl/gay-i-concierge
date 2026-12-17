@@ -71,7 +71,7 @@ export default function DatePickingManagePage() {
         <p className="eyebrow mb-2">Organizer</p>
         <h1 className="page-heading">Date picking</h1>
         <p className="text-foreground-muted mt-2">
-          Scheduling a meeting opens voting for the following month. Voting stays open until the end of the next scheduled meeting day, at midnight in New York. Members who have not saved get one reminder on day four if voting is still open. At closing, you get the results and the top eligible day is booked.
+          Scheduling a meeting opens voting for the following month. When that meeting ends, members who have not saved their dates get a reminder. Voting stays open through the third day after the meeting, New York time. At closing, you get the results and the top eligible day is booked.
         </p>
       </header>
 
@@ -90,7 +90,7 @@ export default function DatePickingManagePage() {
             <p className="text-sm text-foreground" data-testid="next-month-status">
               {data.nextMonthHeld
                 ? 'On hold. It will not start by itself.'
-                : data.scheduledCutoff ? `Voting deadline: ${formatPollDeadline(data.scheduledCutoff)}.` : 'The deadline will be set when the next meeting is scheduled.'}
+                : data.scheduledCutoff ? `Voting deadline: ${formatPollDeadline(data.scheduledCutoff)}.` : PENDING_DEADLINE}
             </p>
             <div className="flex flex-wrap gap-3">
               <Button variant="primary" onClick={sendNow} disabled={busy}>Send it now</Button>

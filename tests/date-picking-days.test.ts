@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   DAY_STATE_CYCLE, DAY_STATE_LABEL, ROOM_BOOKING_LEAD_DAYS, addDays, ballotFromStates, closesAtFor,
   datePickingOptionId, datePickingPath, datePickingPollId, dayStates, firstOfferedDate, isMonth, monthDays, monthGrid,
-  nextDayState, offeredDays,
+  nextDayState, offeredDays, resolveDatePickingDeadline,
 } from '@/lib/date-picking-days';
 
 describe('which days are offered', () => {
   it('offers the whole month when voting closes well before it', () => {
-    // December meeting day ends at the start of December 14.
+    // Voting through December 16 ends at the start of December 17.
     const closesAt = closesAtFor('2026-12-13T23:30:00Z');
-    expect(closesAt).toBe('2026-12-14T05:00:00.000Z');
+    expect(closesAt).toBe('2026-12-17T05:00:00.000Z');
     expect(offeredDays('2027-01', closesAt)).toEqual(monthDays('2027-01'));
     expect(monthDays('2027-01')).toHaveLength(31);
   });
@@ -43,7 +43,7 @@ describe('which days are offered', () => {
   });
 
   it('closes after the local meeting date even when the UTC date differs', () => {
-    expect(closesAtFor('2027-07-31T02:30:00Z')).toBe('2027-07-31T04:00:00.000Z');
+    expect(closesAtFor('2027-07-31T02:30:00Z')).toBe('2027-08-03T04:00:00.000Z');
   });
 
   it('handles month lengths and rejects malformed input', () => {
@@ -96,5 +96,38 @@ describe('the three states of a day', () => {
     const ids = monthDays('2027-01');
     const all = Object.fromEntries(ids.map(id => [id, 'preferred' as const]));
     expect(ballotFromStates(all)).toEqual({ unavailableOptionIds: [], preferredOptionIds: ids });
+  });
+});
+
+describe('one preceding New York meeting for both deadlines', () => {
+  const jan = { id: 'jan', event_datetime: '2027-01-09T23:30:00Z' };
+  const other = { id: 'other', event_datetime: '2027-01-02T12:00:00Z' };
+  const wrongMonth = { id: 'feb', event_datetime: '2027-02-01T05:00:00Z' };
+  const schedule = (events: (typeof jan & { status?: string; source_poll_id?: string; end_datetime?: string })[]) =>
+    resolveDatePickingDeadline(events, '2027-02', { source_event_id: 'jan' });
+
+  it('keeps the associated meeting even if another meeting appears earlier', () => {
+    expect(schedule([other, wrongMonth, jan])).toEqual({
+      eventId: 'jan', reminderAt: '2027-01-10T01:30:00.000Z', closesAt: '2027-01-13T05:00:00.000Z',
+    });
+    expect(schedule([{ ...jan, event_datetime: '2027-02-01T04:00:00Z', end_datetime: '2027-02-01T07:45:00Z' }]))
+      .toEqual({ eventId: 'jan', reminderAt: '2027-02-01T07:45:00.000Z', closesAt: '2027-02-04T05:00:00.000Z' });
+  });
+
+  it('uses a scheduled replacement in January only, excluding its own booking', () => {
+    const cancelled = { ...jan, status: 'cancelled' };
+    expect(schedule([cancelled, wrongMonth, other]).eventId).toBe('other');
+    expect(schedule([cancelled, wrongMonth, { ...other, source_poll_id: 'date-picking-2027-02' }]))
+      .toEqual({ eventId: null, reminderAt: null, closesAt: null });
+    expect(schedule([{ ...wrongMonth, id: 'jan' }]).closesAt).toBeNull();
+  });
+
+  it.each([
+    ['2027-03-14T06:30:00Z', '2027-04', '2027-03-14T08:30:00.000Z', '2027-03-18T04:00:00.000Z'],
+    ['2027-11-07T05:30:00Z', '2027-12', '2027-11-07T07:30:00.000Z', '2027-11-11T05:00:00.000Z'],
+    ['2026-12-31T23:30:00Z', '2027-01', '2027-01-01T01:30:00.000Z', '2027-01-04T05:00:00.000Z'],
+  ])('counts elapsed meeting hours and local voting days from %s', (event_datetime, month, reminderAt, closesAt) => {
+    expect(resolveDatePickingDeadline([{ id: 'club', event_datetime }], month, {}))
+      .toEqual({ eventId: 'club', reminderAt, closesAt });
   });
 });

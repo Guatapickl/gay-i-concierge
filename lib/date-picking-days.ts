@@ -19,18 +19,15 @@ import { newYorkDate, newYorkMeetingTime } from './poll-scheduling';
  */
 export const ROOM_BOOKING_LEAD_DAYS = 7;
 
-/**
- * The reminder goes on day four of voting, counting the day the
- * invitation went out as day one, at 10 am New York time.
- * Source: the plan's section 4, "One email at 10 am on day four, only to
- * members who have not saved their dates. Never a second one."
- */
-export const REMINDER_DAY = 4;
-export const REMINDER_TIME = '10:00';
+// Plan D1 (docs/plans/2026-11-25-streamlined-site-plan.md), in elapsed milliseconds.
+const DEFAULT_MEETING_MS = 2 * 3_600_000;
+// Robert's December 17 timing decision. The meeting day itself is day zero.
+const VOTING_DAYS_AFTER_MEETING = 3;
 
-/** When the reminder for a cycle opened at `openedAt` is due. */
-export function reminderDueAt(openedAt: string): string {
-  return newYorkMeetingTime(addDays(newYorkDate(openedAt), REMINDER_DAY - 1), REMINDER_TIME);
+export function reminderDueAt(startAt: string, endAt?: string | null): string {
+  const start = Date.parse(startAt);
+  const end = endAt ? Date.parse(endAt) : NaN;
+  return new Date(end > start ? end : start + DEFAULT_MEETING_MS).toISOString();
 }
 
 export const DATE_PICKING_KIND = 'date_picking';
@@ -72,33 +69,41 @@ export function monthDays(month: string): string[] {
   return Array.from({ length: count }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
 }
 
-/** Robert's November 30 decision: midnight ending the next scheduled meeting's New York date. */
+/** Exclusive midnight immediately after the last local voting day. */
 export function closesAtFor(meetingAt: string | Date): string {
-  return newYorkMeetingTime(addDays(newYorkDate(meetingAt instanceof Date ? meetingAt.toISOString() : meetingAt), 1), '00:00');
+  const day = newYorkDate(meetingAt instanceof Date ? meetingAt.toISOString() : meetingAt);
+  return newYorkMeetingTime(addDays(day, VOTING_DAYS_AFTER_MEETING + 1), '00:00');
 }
 
-export type CalendarMeeting = { id: string; event_datetime?: string | null; status?: string | null; source_poll_id?: string | null };
+export type CalendarMeeting = {
+  id: string;
+  event_datetime?: string | null;
+  end_datetime?: string | null;
+  status?: string | null;
+  source_poll_id?: string | null;
+};
 export type DeadlineAnchor = {
   source_event_id?: string | null;
+  event_id?: string | null;
   opened_at?: string | null;
-  deadline_from_opening_meeting?: boolean;
 };
-export type VoteDeadline = { eventId: string | null; closesAt: string | null };
+export type VoteDeadline = { eventId: string | null; reminderAt: string | null; closesAt: string | null };
 
 /** Only scheduled events can open a vote or set its deadline. Undated drafts and cancelled meetings cannot. */
 export function isScheduledMeeting(event: CalendarMeeting): event is CalendarMeeting & { event_datetime: string } {
   return !!event.event_datetime && Number.isFinite(Date.parse(event.event_datetime))
-    && !['cancelled', 'canceled', 'unscheduled', 'draft'].includes(event.status ?? '');
+    && !['cancelled', 'canceled', 'unscheduled', 'draft'].includes(event.status?.trim().toLowerCase() ?? '');
 }
 
 export type ScheduledMeeting = CalendarMeeting & { event_datetime: string };
 
-/** One monthly vote. If several meetings share a month, the first can open the vote and a later one can set its cutoff. */
+/** One vote per month. Break ties by document ID so all readers pick the same meeting. */
 export function scheduledMeetings(events: CalendarMeeting[]): Map<string, ScheduledMeeting> {
   const meetings = new Map<string, ScheduledMeeting>();
   for (const event of events) {
     if (!isScheduledMeeting(event)) continue;
     const month = followingMonth(newYorkDate(event.event_datetime));
+    if (event.source_poll_id === datePickingPollId(month)) continue;
     const previous = meetings.get(month);
     if (!previous || Date.parse(event.event_datetime) < Date.parse(previous.event_datetime)
       || (Date.parse(event.event_datetime) === Date.parse(previous.event_datetime) && event.id < previous.id)) {
@@ -108,29 +113,29 @@ export function scheduledMeetings(events: CalendarMeeting[]): Map<string, Schedu
   return meetings;
 }
 
-/** An explicitly designated opener sets its own cycle’s deadline. Otherwise the
- * first distinct meeting after the opener sets it. Without an opener, look forward from
- * the opening instant (legacy cycles without it use their calendar month). */
+/**
+ * Prefer the associated meeting even if another event is added earlier.
+ * On cancellation, deletion or a move across a month boundary, use the
+ * same selection as automatic opening, confined to the preceding month.
+ * A missing anchor leaves voting open with no reminder or finalization.
+ */
 export function resolveDatePickingDeadline(events: CalendarMeeting[], month: string, anchor: DeadlineAnchor): VoteDeadline {
-  const scheduled = events.filter(isScheduledMeeting);
-  // An absent field is a pre-migration cycle. An explicit null records a
-  // manual opening with no opening meeting, which must stay distinct.
-  const { source_event_id: sourceEventId, opened_at: openedAt } = anchor;
-  const source = sourceEventId === undefined ? scheduledMeetings(scheduled).get(month)
-    : scheduled.find(event => event.id === sourceEventId);
   const pollId = datePickingPollId(month);
-  if (anchor.deadline_from_opening_meeting === true && source && source.id === sourceEventId && source.source_poll_id !== pollId) {
-    return { eventId: source.id, closesAt: closesAtFor(source.event_datetime) };
-  }
-  const openingTime = openedAt ? Date.parse(openedAt) : NaN;
-  const next = scheduled.filter(event => {
-    if (event.id === source?.id || event.source_poll_id === pollId) return false;
-    const when = Date.parse(event.event_datetime);
-    if (source) return when > Date.parse(source.event_datetime);
-    if (Number.isFinite(openingTime)) return when >= openingTime;
-    return newYorkDate(event.event_datetime).slice(0, 7) >= month;
-  }).sort((a, b) => Date.parse(a.event_datetime) - Date.parse(b.event_datetime) || a.id.localeCompare(b.id))[0];
-  return next ? { eventId: next.id, closesAt: closesAtFor(next.event_datetime) } : { eventId: null, closesAt: null };
+  const candidates = events.filter(isScheduledMeeting).filter(event =>
+    event.source_poll_id !== pollId && event.id !== anchor.event_id &&
+    followingMonth(newYorkDate(event.event_datetime)) === month);
+  const source = candidates.find(event => event.id === anchor.source_event_id);
+  // Do not attach a manually opened vote to a meeting whose vote window
+  // was already over when the organizer opened it without a schedule.
+  const opened = anchor.opened_at ? Date.parse(anchor.opened_at) : NaN;
+  const meeting = source ?? scheduledMeetings(candidates.filter(event =>
+    !Number.isFinite(opened) || Date.parse(closesAtFor(event.event_datetime)) > opened)).get(month);
+  if (!meeting) return { eventId: null, reminderAt: null, closesAt: null };
+  return {
+    eventId: meeting.id,
+    reminderAt: reminderDueAt(meeting.event_datetime, meeting.end_datetime),
+    closesAt: closesAtFor(meeting.event_datetime),
+  };
 }
 
 /** The first day that leaves the room lead time after voting closes (New York calendar days). */

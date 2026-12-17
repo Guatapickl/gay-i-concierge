@@ -79,10 +79,8 @@ export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs):
     const selected = scheduledMeetings(meetings).get(args.month);
     if (!poll && args.sourceEventId && selected?.id !== args.sourceEventId) throw new PollActionError('The meeting changed. Refresh the schedule.', 409);
     // Preserve the opening identity on reschedule or removal. Legacy cycles may lack an explicit anchor.
-    const sourceId = poll && 'source_event_id' in poll ? poll.source_event_id ?? null : selected?.id ?? null;
-    const { closesAt, eventId } = resolveDatePickingDeadline(meetings, args.month, {
-      source_event_id: sourceId, opened_at: poll ? poll.opened_at : opened, deadline_from_opening_meeting: poll?.deadline_from_opening_meeting,
-    });
+    const { closesAt, eventId } = resolveDatePickingDeadline(meetings, args.month, poll ?? { source_event_id: selected?.id });
+    const sourceId = poll && 'source_event_id' in poll ? poll.source_event_id ?? null : eventId;
     const days = offeredDays(args.month, closesAt);
     const result = { pollId, days, closesAt, created: !poll, held: false };
     if (poll) {

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryFirestore } from './_memoryFirestore';
 import { FakeAdminAuth } from './_fakeAdminDb';
 
@@ -17,7 +17,10 @@ let memory: MemoryFirestore;
 const post = (body: unknown) => new Request('http://localhost/api/dates/organizer', { method: 'POST', body: JSON.stringify(body) });
 const resultsCall = (month: string) => resultsGET(new Request(`http://localhost/api/dates/${month}/results`), { params: Promise.resolve({ month }) });
 
+afterEach(() => vi.useRealTimers());
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-30T14:00:00Z'));
   memory = new MemoryFirestore({
     'events/dec': { event_datetime: '2026-12-13T23:30:00.000Z', title: 'Gay I Club Meeting' },
     'meeting_automation_config/default': { enabled: false, ownerUid: 'robert', defaultMeetingTime: '18:30', defaultMeetingLocation: 'Test room' },
@@ -57,7 +60,7 @@ describe('organizer-only controls', () => {
     expect(await held.json()).toEqual({ month: '2027-01', held: true, alreadyStarted: false });
     expect(memory.get('date_picking_controls/2027-01')).toMatchObject({ held: true, updated_by: 'robert' });
     const overview = await (await overviewGET(new Request('http://localhost/api/dates/organizer'))).json();
-    expect(overview).toMatchObject({ nextMonth: '2027-01', nextMonthHeld: true, nextMonthCycle: null });
+    expect(overview).toMatchObject({ nextMonth: '2027-01', nextMonthHeld: true, nextMonthCycle: null, scheduledCutoff: '2026-12-17T05:00:00.000Z' });
 
     const sent = await organizerPOST(post({ action: 'send_now', month: '2027-01' }));
     expect(sent.status).toBe(200);
@@ -65,7 +68,7 @@ describe('organizer-only controls', () => {
     expect(memory.paths('meeting_polls')).toEqual(['meeting_polls/date-picking-2027-01']);
     const results = await resultsCall('2027-01');
     expect(results.status).toBe(200);
-    expect(await results.json()).toMatchObject({ month: '2027-01', open: true, answered: 0, members: 2, booking: { kind: 'pending' } });
+    expect(await results.json()).toMatchObject({ month: '2027-01', open: true, closesAt: '2026-12-17T05:00:00.000Z', answered: 0, members: 2, booking: { kind: 'pending' } });
   });
 
   it('rejects an unknown action or a bad month', async () => {
@@ -94,6 +97,8 @@ describe('the five-minute scheduler route', () => {
       expect(first.status).toBe(200);
       expect((await first.json()).datePicking.started).toEqual([{ month: '2027-01', created: true, invitesQueued: 2 }]);
       const queue = memory.paths('email_reminders');
+      expect(queue).toHaveLength(2);
+      expect(queue.every(path => memory.get(path)?.kind === 'date_picking_invite')).toBe(true);
       const second = await call();
       expect(second.status).toBe(200);
       expect((await second.json()).datePicking.started).toEqual([]);

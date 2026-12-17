@@ -28,29 +28,30 @@ describe('live calendar reading for signed-in pages', () => {
     const read = () => data!.cycles[0];
     const stop = watchCalendarSchedule(value => { data = value; }, error => { throw error; });
     send('meeting_polls', [january]);
-    send('events', [december], true);
+    const unrelated = { id: 'jan', event_datetime: '2027-01-03T23:30:00Z' };
+    send('events', [unrelated], true);
     expect(data).toBeNull();
-    send('events', [december]);
+    send('events', [unrelated]);
     expect(read()).toMatchObject({ closes_at: null, deadline_event_id: null });
     expect(isPollOpen(read(), Date.parse('2026-12-24'))).toBe(true);
-    expect(PENDING_DEADLINE).toMatch(/pending.*next meeting/);
+    expect(PENDING_DEADLINE).toMatch(/pending.*preceding month/);
     expect(Object.keys(calendarOptions('2027-01', january.id, read().closes_at))).toHaveLength(31);
 
-    const meeting = { id: 'next', event_datetime: '2027-01-03T23:30:00Z' };
-    send('events', [december, meeting]);
-    expect(read()).toMatchObject({ closes_at: '2027-01-04T05:00:00.000Z', deadline_event_id: 'next' });
-    expect(Object.keys(calendarOptions('2027-01', january.id, read().closes_at))[0]).toBe('2027-01-11');
-    const saved = { preferredOptionIds: [january.id + '-2027-01-11'], unavailableOptionIds: [] };
-    send('events', [december, { ...meeting, event_datetime: '2027-01-07T23:30:00Z' }]);
-    expect(read().closes_at).toBe('2027-01-08T05:00:00.000Z');
-    expect(isPollOpen(read(), Date.parse('2027-01-08T05:00:00Z') - 1)).toBe(true);
-    expect(isPollOpen(read(), Date.parse('2027-01-08T05:00:00Z'))).toBe(false);
+    const meeting = { id: 'next', event_datetime: '2026-12-27T23:30:00Z' };
+    send('events', [unrelated, meeting]);
+    expect(read()).toMatchObject({ closes_at: '2026-12-31T05:00:00.000Z', deadline_event_id: 'next' });
+    expect(Object.keys(calendarOptions('2027-01', january.id, read().closes_at))[0]).toBe('2027-01-07');
+    const saved = { preferredOptionIds: [january.id + '-2027-01-07'], unavailableOptionIds: [] };
+    send('events', [unrelated, { ...meeting, event_datetime: '2026-12-31T23:30:00Z' }]);
+    expect(read().closes_at).toBe('2027-01-04T05:00:00.000Z');
+    expect(isPollOpen(read(), Date.parse('2027-01-04T05:00:00Z') - 1)).toBe(true);
+    expect(isPollOpen(read(), Date.parse('2027-01-04T05:00:00Z'))).toBe(false);
     expect(dayStates(Object.values(calendarOptions('2027-01', january.id, read().closes_at)), saved)).not.toHaveProperty(saved.preferredOptionIds[0]);
 
-    send('events', [december, { ...meeting, status: 'cancelled' }]);
+    send('events', [unrelated, { ...meeting, status: 'cancelled' }]);
     expect(read().closes_at).toBeNull();
     expect(dayStates(Object.values(calendarOptions('2027-01', january.id, read().closes_at)), saved)[saved.preferredOptionIds[0]]).toBe('preferred');
-    send('events', [december, meeting]); send('events', [december]);
+    send('events', [unrelated, meeting]); send('events', [unrelated]);
     expect(read().closes_at).toBeNull();
     stop();
     for (const watch of state.watches.values()) expect(watch.stop).toHaveBeenCalledOnce();
@@ -64,7 +65,7 @@ describe('live calendar reading for signed-in pages', () => {
     send('events', [earlier]);
     expect(changed.mock.lastCall![0].cycles[0].closes_at).toBeNull();
     send('events', [earlier, december]);
-    expect(changed.mock.lastCall![0].cycles[0]).toMatchObject({ closes_at: '2026-12-14T05:00:00.000Z', deadline_event_id: 'dec' });
+    expect(changed.mock.lastCall![0].cycles[0]).toMatchObject({ closes_at: '2026-12-17T05:00:00.000Z', deadline_event_id: 'dec' });
     stop();
   });
 
@@ -84,15 +85,15 @@ describe('live calendar reading for signed-in pages', () => {
   });
 });
 
-it('shows midnight after the designated opener on a member’s mounted calendar', () => {
+it('shows midnight after three full days following the designated opener on a member’s mounted calendar', () => {
   let schedule: DatePickingSchedule | null = null;
   const cycle = () => schedule!.cycles[0];
   const stop = watchCalendarSchedule(value => { schedule = value; }, error => { throw error; });
   send('meeting_polls', [{ ...january, deadline_from_opening_meeting: true, closes_at: null }]);
   send('events', [december]);
-  expect(cycle()).toMatchObject({ deadline_event_id: 'dec', closes_at: '2026-12-14T05:00:00.000Z' });
+  expect(cycle()).toMatchObject({ deadline_event_id: 'dec', closes_at: '2026-12-17T05:00:00.000Z' });
   send('events', [{ ...december, event_datetime: '2026-12-15T23:30:00Z' }]);
-  expect(cycle().closes_at).toBe('2026-12-16T05:00:00.000Z');
+  expect(cycle().closes_at).toBe('2026-12-19T05:00:00.000Z');
   send('events', [{ ...december, status: 'cancelled' }]);
   expect(cycle()).toMatchObject({ deadline_event_id: null, closes_at: null });
   stop();

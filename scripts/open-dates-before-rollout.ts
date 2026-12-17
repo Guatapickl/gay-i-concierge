@@ -30,11 +30,11 @@ async function main() {
   };
   const [snapshot, before, audience] = await Promise.all([db.collection('events').get(), state(), datePickingAudience(db, adminAuth())]);
   const events = snapshot.docs.map(doc => adminRowOf<ScheduledMeeting>(doc));
-  const source = before.sourceEventId === undefined ? scheduledMeetings(events).get(month)?.id ?? null : before.sourceEventId;
+  const source = before.status ? before.sourceEventId : scheduledMeetings(events).get(month)?.id;
   if (!before.status && !source) throw new Error('No preceding meeting is scheduled.');
   const deadline = before.status === 'closed' || before.resultsQueued
     ? { eventId: before.deadlineEventId, closesAt: before.closesAt }
-    : resolveDatePickingDeadline(events, month, { source_event_id: source, opened_at: before.openedAt, deadline_from_opening_meeting: before.deadlineFromOpeningMeeting });
+    : resolveDatePickingDeadline(events, month, { source_event_id: source, opened_at: before.openedAt });
   console.log(JSON.stringify({ mode: action ?? 'read-only', project: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
     month, source, deadline, days: offeredDays(month, deadline.closesAt).length, recipients: audience.recipients.length, before }));
   if (action) {

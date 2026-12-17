@@ -41,7 +41,7 @@ export function calendarOptions(month: string, pollId: string, closesAt: string 
   return Object.fromEntries(offeredDays(month, closesAt).map(day => [day, datePickingOptionId(pollId, day)]));
 }
 
-export const PENDING_DEADLINE = 'Deadline pending until the next meeting is scheduled.';
+export const PENDING_DEADLINE = 'Deadline pending until the preceding month’s meeting is scheduled.';
 
 /** Closed cycles display the exact options retained when the results were finalized. */
 export function getFinalCalendarOptions(pollId: string) {

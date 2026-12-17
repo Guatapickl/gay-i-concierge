@@ -349,7 +349,7 @@ export type DatePickingForEmail = { target_month: string; closes_at: string | nu
 const NEW_YORK_WHEN: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' };
 
 function datePickingDeadlineText(closesAt: string | null) {
-  if (!closesAt) return 'The closing date is pending. Voting will close at midnight in New York at the end of the next club meeting day.';
+  if (!closesAt) return 'The closing date is pending. Voting stays open through the third day after the preceding month’s meeting, New York time.';
   return `Open until ${new Date(closesAt).toLocaleString('en-US', NEW_YORK_WHEN)}.`;
 }
 
@@ -380,14 +380,14 @@ ${button('Pick your dates', calendarUrl)}`;
 }
 
 /**
- * The one mid-week reminder, sent only to members with no saved answer.
+ * The meeting-end reminder, sent only to members with no saved answer.
  * Same shell, footer and single button as the invitation.
  */
 export function datePickingReminderEmail(cycle: DatePickingForEmail) {
   const month = monthName(cycle.target_month);
   const calendarUrl = `${SITE_URL}${datePickingPath(cycle.target_month)}`;
   const subject = `Reminder: pick your ${month} dates`;
-  const deadline = `${datePickingDeadlineText(cycle.closes_at)} This is the only reminder.`;
+  const deadline = `${datePickingDeadlineText(cycle.closes_at)} This is the final reminder.`;
   const intro = `You have not saved your days for the ${month} meeting yet. It takes a minute: every day starts as available, so mark only the days you prefer and the days you cannot make, then press Save my dates.`;
   const body = `
 <h1 style="margin:0 0 12px;font-size:22px;">Pick your ${escapeHtml(month)} dates</h1>
