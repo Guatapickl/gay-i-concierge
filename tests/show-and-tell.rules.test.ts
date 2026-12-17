@@ -245,6 +245,11 @@ describe.skipIf(!RUN)('Show and tell rules on the emulators', () => {
         ['1.svg', PNG, 'image/png'],
         ['1.PNG', PNG, 'image/png'],
         ['a.b.png', PNG, 'image/png'],
+        // Names run from 1 to MAX_PICTURES_PER_POST, as the site names them.
+        [`${MAX_PICTURES_PER_POST + 1}.png`, PNG, 'image/png'],
+        ['0.png', PNG, 'image/png'],
+        ['01.png', PNG, 'image/png'],
+        ['photo.png', PNG, 'image/png'],
       ];
       for (const [name, bytes, contentType] of refused) {
         uploads.push(`${folder}/${name}`);
@@ -252,7 +257,21 @@ describe.skipIf(!RUN)('Show and tell rules on the emulators', () => {
       }
       uploads.push(`${folder}/2.png`);
       await uploadBytes(ref(author.storage, `${folder}/2.png`), pngOfSize(MAX_PICTURE_BYTES), { contentType: 'image/png' });
+      uploads.push(`${folder}/${MAX_PICTURES_PER_POST}.webp`);
+      await uploadBytes(ref(author.storage, `${folder}/${MAX_PICTURES_PER_POST}.webp`), PNG, { contentType: 'image/webp' });
+      // A stored file is never replaced in place.
+      await expect(uploadBytes(ref(author.storage, `${folder}/2.png`), PNG, { contentType: 'image/png' })).rejects.toMatchObject(storageDenied);
     }, 20000);
+
+    it("lets an organizer remove a member's pictures, and no other member", async () => {
+      const { author, member, organizer } = clients;
+      const p = path(author.uid!, newId(), '1.png');
+      uploads.push(p);
+      await uploadBytes(ref(author.storage, p), PNG, { contentType: 'image/png' });
+      await expect(deleteObject(ref(member.storage, p))).rejects.toMatchObject(storageDenied);
+      await deleteObject(ref(organizer.storage, p));
+      await expect(getBytes(ref(author.storage, p))).rejects.toMatchObject({ code: 'storage/object-not-found' });
+    });
 
     it("lets signed-in members read the club's copies of preview pictures, and only the server write them", async () => {
       const { member, visitor } = clients;

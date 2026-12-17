@@ -293,17 +293,17 @@ export function postImagePaths(post: Pick<Post, 'id' | 'author_user_id' | 'image
 }
 
 /**
- * Delete a post. The author's own pictures go with it; an organizer removing
- * someone else's post cannot delete that member's files (storage.rules).
+ * Delete a post and its pictures. The author or an organizer may remove both
+ * (firestore.rules, storage.rules).
  */
-export async function deletePost(post: Pick<Post, 'id' | 'author_user_id' | 'images'>, currentUserId: string): Promise<boolean> {
+export async function deletePost(post: Pick<Post, 'id' | 'author_user_id' | 'images'>): Promise<boolean> {
   try {
     await deleteDoc(ref('posts', post.id));
   } catch (err) {
     console.error('Failed to delete post:', (err as Error).message);
     return false;
   }
-  if (post.author_user_id === currentUserId && post.images?.length) {
+  if (post.images?.length) {
     const { removePictures } = await import('./post-pictures');
     await removePictures(postImagePaths(post));
   }

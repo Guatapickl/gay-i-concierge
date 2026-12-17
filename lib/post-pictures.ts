@@ -1,10 +1,12 @@
 /**
  * Photos and screenshots on Show and tell posts, browser side.
  *
- * Files live at post-images/{author uid}/{post id}/{name}. storage.rules lets
- * only the author create or delete there, only JPEG, PNG, GIF or WebP up to
- * MAX_PICTURE_BYTES, and lets only signed-in members read. A post stores just
- * the file names, so its pictures always come from its own author's folder.
+ * Files live at post-images/{author uid}/{post id}/{n}.{type}, n from 1 to
+ * MAX_PICTURES_PER_POST. storage.rules lets only the author add files there,
+ * only JPEG, PNG, GIF or WebP up to MAX_PICTURE_BYTES; the author or an
+ * organizer may remove them, and only signed-in members may read. A post
+ * stores just the file names, so its pictures always come from its own
+ * author's folder.
  *
  * Pictures are shown from blob: URLs made from bytes read through the SDK, so
  * the read rule applies every time, and the bytes are checked again here: a
@@ -74,9 +76,14 @@ export async function uploadPostPictures(
   }
 }
 
-/** Remove pictures by path. Best effort: a file that is already gone is not an error. */
+/**
+ * Remove pictures by path. Best effort: a file that is already gone is not an
+ * error, and any other failure is logged and leaves the file in place.
+ */
 export async function removePictures(paths: string[]): Promise<void> {
-  await Promise.all(paths.map(path => deleteObject(ref(clientStorage(), path)).catch(() => undefined)));
+  await Promise.all(paths.map(path => deleteObject(ref(clientStorage(), path)).catch((err: { code?: string }) => {
+    if (err?.code !== 'storage/object-not-found') console.error('Failed to remove picture:', err?.code ?? String(err));
+  })));
 }
 
 const shown = new Map<string, Promise<string | null>>();

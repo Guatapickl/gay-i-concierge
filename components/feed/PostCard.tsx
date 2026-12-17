@@ -202,7 +202,7 @@ export default function PostCard({ post, currentUserId, isAdmin, onChanged, isNe
                 type="button"
                 onClick={async () => {
                   if (!confirm('Delete this post?')) return;
-                  if (await deletePost(post, currentUserId)) onChanged();
+                  if (await deletePost(post)) onChanged();
                 }}
                 className={`${iconButton} hover:text-danger`}
                 aria-label="Delete post"

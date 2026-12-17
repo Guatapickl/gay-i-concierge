@@ -18,6 +18,7 @@ import { resetStandIn, store, write, writesTo } from './_clientFirestore';
 type Row = Record<string, unknown>;
 
 const upload = vi.hoisted(() => vi.fn());
+const removed = vi.hoisted(() => vi.fn());
 const nav = vi.hoisted(() => {
   let search = '';
   const listeners = new Set<() => void>();
@@ -41,7 +42,7 @@ vi.mock('@/lib/post-pictures', async importOriginal => ({
   ...await importOriginal<typeof import('@/lib/post-pictures')>(),
   measurePicture: async () => ({ width: 1, height: 1 }),
   uploadPostPictures: upload,
-  removePictures: async () => {},
+  removePictures: removed,
   pictureUrl: async (path: string) => `blob:stored/${path}`,
 }));
 vi.mock('next/navigation', async () => {
@@ -82,6 +83,7 @@ beforeEach(() => {
   nav.set('');
   nav.replace = vi.fn();
   upcoming.length = 0;
+  removed.mockReset().mockResolvedValue(undefined);
   upload.mockReset().mockImplementation(async (_author: string, _post: string, pictures: unknown[]) =>
     pictures.map((_, n) => ({ name: `${n + 1}.png`, width: 1, height: 1 })));
   fetchPreview.mockReset().mockResolvedValue(new Response(JSON.stringify({ preview: null })));
@@ -460,8 +462,8 @@ describe('the stream', () => {
     expect([...shown.querySelectorAll('button')].some(b => b.textContent?.startsWith('🎉'))).toBe(false);
   });
 
-  it('lets the author delete a post', async () => {
-    seed('gone', { title: 'Delete me', author_user_id: 'reader' });
+  it('lets the author delete a post, pictures and all', async () => {
+    seed('gone', { title: 'Delete me', author_user_id: 'reader', images: [{ name: '1.png', width: 1, height: 1 }] });
     seed('stays', { title: 'Someone else', created_at: at('2026-11-30T12:00:00Z') });
     await open();
     expect(card('Delete me')!.querySelector('[aria-label="Delete post"]')).not.toBeNull();
@@ -469,7 +471,18 @@ describe('the stream', () => {
     await click(labelled('Delete post', card('Delete me')!));
     await until(() => !card('Delete me'));
     expect(store.table('posts').has('gone')).toBe(false);
+    expect(removed).toHaveBeenCalledWith(['post-images/reader/gone/1.png']);
     expect(card('Someone else')!.querySelector('[aria-label="Delete post"]')).toBeNull();
+  });
+
+  it("lets an organizer delete a member's post and its pictures", async () => {
+    store.table('app_admins').set('reader', { created_at: at('2026-01-01T00:00:00Z') });
+    seed('theirs', { title: 'Off topic', images: [{ name: '1.png', width: 1, height: 1 }, { name: '2.webp', width: 1, height: 1 }] });
+    await open();
+    await click(labelled('Delete post', card('Off topic')!));
+    await until(() => !card('Off topic'));
+    expect(store.table('posts').has('theirs')).toBe(false);
+    expect(removed).toHaveBeenCalledWith(['post-images/other/theirs/1.png', 'post-images/other/theirs/2.webp']);
   });
 
   it('shows older posts on request without repeating any', async () => {

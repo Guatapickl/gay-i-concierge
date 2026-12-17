@@ -5,8 +5,20 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
-    // Photos and screenshots on posts: post-images/{author uid}/{post id}/{file}.
-    // Signed-in members may read them; only the author may add or remove them.
+    // Organizers are the app_admins documents, as in firestore.rules isAdmin().
+    function isOrganizer() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/app_admins/$(request.auth.uid));
+    }
+
+    // Photos and screenshots on posts: post-images/{author uid}/{post id}/{n}.{type}.
+    // Signed-in members may read them; only the author may add them; the author
+    // or an organizer may remove them, as with the post itself.
+    // Files are named 1 to 10, as lib/post-pictures.ts names them: 10 is
+    // lib/picture-files.ts MAX_PICTURES_PER_POST (stated cost), so one post's
+    // folder holds at most 10 files. Storage counts any upload as a create, so
+    // resource == null keeps a stored picture from being swapped after posting
+    // (the site uploads to a new post id on every attempt).
     // 5 * 1024 * 1024 is lib/picture-files.ts MAX_PICTURE_BYTES: the 5 MB image
     // limit from Firebase's own rules guide ("Only allow uploads of any image
     // file that's less than 5MB", firebase.google.com/docs/storage/security/rules-conditions).
@@ -14,10 +26,11 @@ service firebase.storage {
       allow get: if request.auth != null;
       allow create: if request.auth != null
         && request.auth.uid == userId
-        && fileName.matches('[A-Za-z0-9_-]+[.](jpg|png|gif|webp)')
+        && resource == null
+        && fileName.matches('(10|[1-9])[.](jpg|png|gif|webp)')
         && request.resource.size <= 5 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|png|gif|webp)');
-      allow delete: if request.auth != null && request.auth.uid == userId;
+      allow delete: if request.auth != null && (request.auth.uid == userId || isOrganizer());
     }
 
     // The club's copies of pictures from previewed pages. Only the server
