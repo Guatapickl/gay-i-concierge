@@ -39,7 +39,7 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore: d
     app = initializeApp({ projectId: 'demo-gayiclub' }, `date-picking-organizer-${run}`);
     db = getFirestore(app, `organizer-${run.slice(0, 8)}`);
     state.db = db;
-    await db.collection('events').doc('opening-meeting').set({ event_datetime: new Date('2026-12-01T23:30:00Z') });
+    await db.collection('events').doc('opening-meeting').set({ event_datetime: new Date('2026-12-10T23:30:00Z') });
     await db.collection('events').doc('test-meeting').set({ title: 'Gay I Club Meeting', event_datetime: new Date('2026-12-13T23:30:00.000Z'), location: 'Test room' });
     await db.collection('meeting_automation_config').doc('default').set({ enabled: false, ownerUid: 'robert', defaultMeetingTime: '18:30', defaultMeetingLocation: 'Test room' });
   });
@@ -69,11 +69,11 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore: d
   it('the reminder goes once, only to members with no saved ballot', async () => {
     await savePollBallot(POLL, 'robert', { preferredOptionIds: [day(15)], unavailableOptionIds: [day(8)] }, new Date('2026-12-01T12:00:00Z'));
     await savePollBallot(POLL, 'ana', { preferredOptionIds: [day(8), day(20)], unavailableOptionIds: [day(22)] }, new Date('2026-12-01T12:00:00Z'));
-    const at = new Date('2026-12-03T15:00:00Z');
+    const at = new Date('2026-12-11T01:30:00Z');
     const runs = await Promise.all([runDatePicking(db, auth, at), runDatePicking(db, auth, at)]);
     expect(runs.flatMap(r => r.errors)).toEqual([]);
-    await runDatePicking(db, auth, new Date('2026-12-05T15:00:00Z'));
-    const reminders = await db.collection('email_reminders').where('kind', '==', 'date_picking_reminder').get();
+    await runDatePicking(db, auth, new Date('2026-12-12T15:00:00Z'));
+    const reminders = await db.collection('email_reminders').where('kind', '==', 'date_picking_meeting_end').get();
     expect(reminders.docs.map(d => d.data().recipient_email).sort()).toEqual(['ben@example.test', 'cy@example.test']);
     expect(reminders.docs[0].get('body_text')).toMatch(/Monday, December 14.*12:00\sAM EST/);
   }, 60000);
@@ -94,7 +94,7 @@ describe.skipIf(process.env.RUN_FIREBASE_RULES_TESTS !== '1')('real Firestore: d
     expect((await db.collection('events').get()).size).toBe(3);
     const february = await db.collection('meeting_polls').doc('date-picking-2027-02').get();
     expect(february.data()).toMatchObject({ status: 'open', source_event_id: event.id });
-    expect(february.get('closes_at')).toBeNull();
+    expect(february.get('closes_at').toDate().toISOString()).toBe('2027-01-24T05:00:00.000Z');
     const februaryRows = await db.collection('email_reminders').where('poll_id', '==', february.id).get();
     expect(februaryRows.docs.map(row => row.get('kind'))).toEqual(Array(4).fill('date_picking_invite'));
     const results = await db.collection('email_reminders').where('kind', '==', 'date_picking_results').get();

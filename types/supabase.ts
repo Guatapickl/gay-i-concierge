@@ -162,13 +162,13 @@ export type EmailReminder = {
   event_id: string | null;
   recipient_email: string;
   recipient_user_id: string | null;
-  kind: 'event_reminder' | 'rsvp_confirmation' | 'agenda_published' | 'event_cancelled' | 'digest' | 'custom' | 'poll_invite' | 'poll_result' | 'meeting_reminder' | 'date_picking_invite' | 'date_picking_reminder' | 'date_picking_results' | 'date_picking_booked';
+  kind: 'event_reminder' | 'rsvp_confirmation' | 'agenda_published' | 'event_cancelled' | 'digest' | 'custom' | 'poll_invite' | 'poll_result' | 'meeting_reminder' | 'date_picking_invite' | 'date_picking_reminder' | 'date_picking_meeting_end' | 'date_picking_results' | 'date_picking_booked';
   subject: string;
   body_html: string;
   body_text: string | null;
   send_at: string;
   sent_at: string | null;
-  status: 'awaiting_club_sender' | 'pending' | 'sending' | 'sent' | 'failed' | 'skipped' | 'cancelled';
+  status: 'awaiting_club_sender' | 'awaiting_meeting' | 'pending' | 'sending' | 'sent' | 'failed' | 'skipped' | 'cancelled';
   error: string | null;
   attempts: number;
   created_at: string;
@@ -209,6 +209,10 @@ export type MeetingPoll = {
   /** Historical override retained on older cycles. */
   deadline_from_opening_meeting?: boolean;
   deadline_event_id?: string | null;
+  reminder_due_at?: string | null;
+  reminder_needs_sync?: boolean;
+  invites_queued_at?: string | null;
+  meeting_end_queued_at?: string | null;
   auto_schedule?: boolean;
   result_status?: string;
   tie_option_ids?: string[];

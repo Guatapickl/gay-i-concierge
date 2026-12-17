@@ -1,5 +1,5 @@
 /**
- * Date picking, organizer side: what starts a month's cycle, the one mid-week
+ * Date picking, organizer side: what starts a month's cycle, the one meeting-end
  * reminder, closing and ranking, the results email to Robert, and the
  * automatic booking (stage 2 of docs/plans/2026-11-25-streamlined-site-plan.md,
  * section 4 "What starts the cycle" and "How the result reaches you", with
@@ -14,7 +14,7 @@
  *   - one invitation, one reminder and one booking email per cycle and
  *     address: each queue row ID is derived from cycle, kind and address and
  *     created only if absent; a cycle-level marker (`invites_queued_at`,
- *     `reminder_queued_at`, `booking_emails_queued_at`) then stops that step
+ *     `meeting_end_queued_at`, `booking_emails_queued_at`) then stops that step
  *     for good, so a member who joins later is not sent a late copy;
  *   - one close: the results row, the booking and the cycle's
  *     `results_queued_at` marker are written in one transaction that first
@@ -35,7 +35,7 @@ import { clubEmailFrom } from './email';
 import { listUnsubscribedEmails } from './meetingReminders';
 import { memberDisplayName } from './memberName';
 import { DATE_PICKING_CONTROLS, DATE_PICKING_REMINDER_KIND, datePickingQueueId, openDatePicking, scheduledMeetings, queueDatePickingInvites, readDatePickingAnswers, type DatePickingInviteRecipient } from './date-picking';
-import { DATE_PICKING_KIND, reminderDueAt, resolveDatePickingDeadline, isScheduledMeeting, datePickingPollId, dayLabel, isMonth, monthLabel } from './date-picking-days';
+import { DATE_PICKING_KIND, resolveDatePickingDeadline, isScheduledMeeting, datePickingPollId, dayLabel, isMonth, monthLabel } from './date-picking-days';
 import { RESULTS_TOP_DAYS, chooseBooking, rankDatePickingDays, type RankedDay } from './date-picking-ranking';
 import { readDatePickingDeadline } from './date-picking-deadline';
 import { followingMonth } from './meeting-workflow-dates';
@@ -60,11 +60,10 @@ export type DatePickingCycle = MeetingPoll & {
   ballot_revision?: number;
   started_by?: 'automatic' | 'send_now' | null;
   source_event_id?: string | null;
-  invites_queued_at?: string | null;
   invites_count?: number;
   mail_awaiting_sender?: boolean;
   reminder_queued_at?: string | null;
-  reminder_count?: number;
+  meeting_end_count?: number;
   results_queued_at?: string | null;
   booking_emails_queued_at?: string | null;
   booking_emails_count?: number;
@@ -228,7 +227,8 @@ async function readEvents(db: Firestore): Promise<EventRow[]> {
 async function reconcileCycleDeadline(db: Firestore, cycle: DatePickingCycle, events: EventRow[], now: Date) {
   if (cycle.status !== 'open' || cycle.results_queued_at) return cycle;
   const deadline = resolveDatePickingDeadline(events, cycle.target_month!, cycle);
-  if (deadline.closesAt === cycle.closes_at && deadline.eventId === cycle.deadline_event_id && cycle.source_event_id !== undefined) return cycle;
+  if (deadline.closesAt === cycle.closes_at && deadline.eventId === cycle.deadline_event_id && cycle.source_event_id !== undefined
+    && deadline.reminderAt === cycle.reminder_due_at && !cycle.reminder_needs_sync) return cycle;
   const updated = await openDatePicking(db, { month: cycle.target_month!, openedAt: now, createdBy: null });
   return { ...cycle, closes_at: updated.closesAt };
 }
@@ -247,6 +247,7 @@ export async function runAutomaticStarts(db: Firestore, auth: Auth, now: Date) {
   let resumed = 0;
   for (const cycle of cycles) {
     await reconcileCycleDeadline(db, cycle, events, now);
+    if (cycle.status !== 'open' || cycle.results_queued_at) continue;
     if (cycle.mail_awaiting_sender) await releaseStagedMail(db, cycle.id);
     if (!cycle.invites_queued_at) resumed += await queueCycleInvites(db, auth, cycle.id, now);
   }
@@ -263,7 +264,9 @@ async function releaseStagedMail(db: Firestore, pollId: string) {
     if (!poll.data()?.mail_awaiting_sender) return;
     const rows = await tx.get(db.collection('email_reminders').where('poll_id', '==', pollId));
     for (const row of rows.docs) {
-      if (row.data().status === 'awaiting_club_sender') tx.update(row.ref, { status: 'pending' });
+      if (row.data().status === 'awaiting_club_sender' && row.data().kind === 'date_picking_invite' && !row.data().sent_at) {
+        tx.update(row.ref, { status: 'pending' });
+      }
     }
     tx.update(ref, { mail_awaiting_sender: false });
   });
@@ -302,7 +305,7 @@ export type OrganizerOverview = {
   nextMonthLabel: string;
   nextMonthHeld: boolean;
   nextMonthCycle: CycleSummary | null;
-  /** Deadline from the meeting following the opening meeting. */
+  /** Cutoff from the meeting in the preceding month. */
   scheduledCutoff: string | null;
   cycles: CycleSummary[];
 };
@@ -317,7 +320,7 @@ function summarizeCycle(cycle: DatePickingCycle, now: Date): CycleSummary {
     month: cycle.target_month!, label: monthLabel(cycle.target_month!), pollId: cycle.id,
     status: isPollOpen(cycle, now.getTime()) ? 'open' : 'closed', startedBy: cycle.started_by ?? null,
     openedAt: cycle.opened_at ?? null, closesAt: cycle.closes_at, invitesCount: cycle.invites_count ?? null,
-    reminderQueuedAt: cycle.reminder_queued_at ?? null, resultsQueuedAt: cycle.results_queued_at ?? null,
+    reminderQueuedAt: cycle.meeting_end_queued_at ?? (cycle.status === 'closed' ? cycle.reminder_queued_at ?? null : null), resultsQueuedAt: cycle.results_queued_at ?? null,
     resultStatus: cycle.result_status ?? null, eventId: cycle.event_id ?? null,
   };
 }
@@ -329,7 +332,7 @@ export async function datePickingOverview(db: Firestore, now = new Date()): Prom
   const nextMonth = latest ? followingMonth(newYorkDate(latest.event_datetime)) : followingMonth(newYorkDate(now.toISOString()));
   const cycle = cycles.find(c => c.target_month === nextMonth) ?? null;
   const openingMeeting = scheduledMeetings(dated).get(nextMonth);
-  const scheduledCutoff = resolveDatePickingDeadline(events, nextMonth, cycle ?? { source_event_id: openingMeeting?.id }).closesAt;
+  const scheduledCutoff = cycle?.status === 'closed' ? cycle.closes_at : resolveDatePickingDeadline(events, nextMonth, cycle ?? { source_event_id: openingMeeting?.id }).closesAt;
   const summary = (c: DatePickingCycle) => summarizeCycle(c.status === 'open'
     ? { ...c, closes_at: resolveDatePickingDeadline(events, c.target_month!, c).closesAt } : c, now);
   return {
@@ -341,17 +344,52 @@ export async function datePickingOverview(db: Firestore, now = new Date()): Prom
 }
 
 // ---------------------------------------------------------------------------
-// The mid-week reminder
+// The meeting-end reminder
 // ---------------------------------------------------------------------------
 
-/** Members with no saved ballot, among everyone date picking emails. */
-async function nonVoters(db: Firestore, auth: Auth, pollId: string): Promise<DatePickingInviteRecipient[]> {
-  const [{ recipients }, ballots] = await Promise.all([
-    datePickingAudience(db, auth),
-    db.collection('meeting_poll_ballots').where('poll_id', '==', pollId).get(),
-  ]);
-  const saved = new Set(ballots.docs.map(d => String(d.data().user_id)));
-  return recipients.filter(r => !r.user_id || !saved.has(r.user_id));
+function reminderDue(cycle: DatePickingCycle, deadline: ReturnType<typeof resolveDatePickingDeadline>, now: Date) {
+  if (cycle.status !== 'open' || cycle.results_queued_at || cycle.meeting_end_queued_at || cycle.mail_awaiting_sender
+    || !cycle.invites_queued_at || !deadline.reminderAt || !deadline.closesAt) return false;
+  const end = Date.parse(deadline.reminderAt);
+  // A late opening or recovered invitation batch must not also trigger a reminder.
+  return Date.parse(cycle.invites_queued_at) < end && end <= now.getTime() && now.getTime() < Date.parse(deadline.closesAt);
+}
+
+/** Commit the audience and its marker together. A competing tick, ballot,
+ * unsubscribe or schedule edit conflicts with these reads and forces a retry. */
+async function queueMeetingEnd(db: Firestore, auth: Auth, pollId: string, now: Date) {
+  const poll = db.collection('meeting_polls').doc(pollId);
+  const { recipients } = await datePickingAudience(db, auth);
+  return db.runTransaction(async tx => {
+    const snapshot = await tx.get(poll);
+    if (!snapshot.exists) return null;
+    const cycle = adminRowOf<DatePickingCycle>(snapshot);
+    if (cycle.kind !== DATE_PICKING_KIND || !isMonth(cycle.target_month)) return null;
+    const deadline = await readDatePickingDeadline(tx, db, cycle.target_month, cycle);
+    if (!reminderDue(cycle, deadline, now)) return null;
+    const [ballots, unsubscribed, rows] = await Promise.all([
+      tx.get(db.collection('meeting_poll_ballots').where('poll_id', '==', pollId)),
+      listUnsubscribedEmails(db, recipients.map(r => r.email), tx),
+      tx.get(db.collection('email_reminders').where('poll_id', '==', pollId)),
+    ]);
+    const saved = new Set(ballots.docs.map(d => d.data().user_id));
+    const existing = new Set(rows.docs.map(d => d.id));
+    const mail = datePickingReminderEmail({ target_month: cycle.target_month, closes_at: deadline.closesAt });
+    let queued = 0;
+    for (const { email, user_id } of recipients) {
+      if (!user_id || saved.has(user_id) || unsubscribed.has(email)) continue;
+      const id = datePickingQueueId(pollId, DATE_PICKING_REMINDER_KIND, email);
+      if (existing.has(id)) continue;
+      tx.create(db.collection('email_reminders').doc(id), adminPayloadOf({
+        poll_id: pollId, event_id: null, recipient_email: email, recipient_user_id: user_id,
+        kind: DATE_PICKING_REMINDER_KIND, subject: mail.subject, body_html: mail.html, body_text: mail.text,
+        send_at: deadline.reminderAt, sent_at: null, status: 'pending', error: null, attempts: 0, created_at: now,
+      }));
+      queued++;
+    }
+    tx.update(poll, { meeting_end_queued_at: now.toISOString(), meeting_end_count: queued });
+    return queued;
+  });
 }
 
 type CycleFailure = { pollId: string; error: string };
@@ -363,17 +401,12 @@ export async function runDatePickingReminders(db: Firestore, auth: Auth, now: Da
   const out = { cycles: 0, queued: 0, failures: [] as CycleFailure[] };
   const [cycles, events] = await Promise.all([listCycles(db), readEvents(db)]);
   for (const cycle of cycles) {
-    if (cycle.status === 'open') cycle.closes_at = resolveDatePickingDeadline(events, cycle.target_month!, cycle).closesAt;
-    if (!cycle.invites_queued_at || cycle.reminder_queued_at || !cycle.opened_at || !isPollOpen(cycle, now.getTime())) continue;
-    if (Date.parse(reminderDueAt(cycle.opened_at)) > now.getTime()) continue;
-    // One cycle's failure is reported and does not hold up the others.
+    if (!reminderDue(cycle, resolveDatePickingDeadline(events, cycle.target_month!, cycle), now)) continue;
     await perCycle(out.failures, cycle.id, async () => {
-      const recipients = await nonVoters(db, auth, cycle.id);
-      const mail = datePickingReminderEmail({ target_month: cycle.target_month!, closes_at: cycle.closes_at });
-      out.queued += await queueRows(db, cycle.id, DATE_PICKING_REMINDER_KIND, recipients, mail, now);
-      // Never a second one: once marked, this cycle is never reminded again.
-      await db.collection('meeting_polls').doc(cycle.id).update({ reminder_queued_at: now.toISOString(), reminder_count: recipients.length });
-      out.cycles += 1;
+      const queued = await queueMeetingEnd(db, auth, cycle.id, now);
+      if (queued === null) return;
+      out.queued += queued;
+      out.cycles++;
     });
   }
   return out;

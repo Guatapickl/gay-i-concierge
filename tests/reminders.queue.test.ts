@@ -1,13 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 type Row = Record<string, unknown>;
 const state = vi.hoisted(() => ({ rows: new Map<string, Row>(), optedIn: true, subscriberRows: null as null | Record<string, unknown>[], rsvp: { exists: true, status: 'yes' as string | undefined }, remindersEnabled: undefined as boolean | undefined, serial: Promise.resolve(), beforeClaim: null as null | (() => void) }));
-vi.mock('@/lib/firebase/admin', () => ({ adminDb: () => ({
+vi.mock('@/lib/firebase/admin', () => ({ adminAuth: () => ({ getUser: async () => ({ uid: 'member', email: 'member@example.com' }) }), adminDb: () => ({
   collection: (name: string) => {
     const query = {
       where: () => query, orderBy: () => query, limit: () => query,
       get: async () => name === 'alerts_subscribers'
         ? { empty: false, docs: (state.subscriberRows ?? [{ email: 'member@example.com', email_opt_in: state.optedIn }]).map(row => ({ data: () => row })) }
-        : name === 'events' ? { empty: true, docs: [] }
+        : name === 'events' ? { empty: false, docs: [{ id: 'dec', data: () => ({ event_datetime: '2026-12-13T23:30:00Z' }) }] }
+        : name === 'meeting_poll_ballots' ? { docs: [...state.rows.values()].filter(row => row.user_id).map(row => ({ data: () => row })) }
         : { docs: [...state.rows].filter(([, row]) => row.status === 'pending').map(([id, row]) => ({ id, exists: true, data: () => ({ ...row }) })) },
       doc: (id: string) => ({
         id,
@@ -38,7 +39,12 @@ import { sendEmail } from '@/lib/email';
 import { processDueReminders } from '@/lib/reminders';
 import { ballotDocId } from '@/lib/poll-ballots';
 
+import { datePickingQueueId } from '@/lib/date-picking';
+const reminderId = datePickingQueueId('date-picking-2027-01', 'date_picking_meeting_end', 'member@example.com');
+afterEach(() => { vi.useRealTimers(); });
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-14T01:30:00Z'));
   vi.clearAllMocks(); state.rows.clear(); state.optedIn = true; state.subscriberRows = null; state.rsvp = { exists: true, status: 'yes' }; state.remindersEnabled = undefined; state.serial = Promise.resolve(); state.beforeClaim = null;
   state.rows.set('date-picking-2027-01', { kind: 'date_picking', status: 'open', target_month: '2027-01', closes_at: '2099-01-01T00:00:00Z' });
   state.rows.set('queue-1', { status: 'pending', kind: 'date_picking_invite', poll_id: 'date-picking-2027-01', send_at: '2020-01-01T00:00:00Z', attempts: 0, recipient_email: 'member@example.com', subject: 'Vote', body_html: '<p>Vote</p>' });
@@ -76,25 +82,37 @@ describe('reminder delivery claims', () => {
     expect(sendEmail).toHaveBeenCalledTimes(1);
     expect(state.rows.get('queue-1')?.status).toBe('sent');
   });
-  it.each(['date_picking_reminder', 'date_picking_booked'])('honors an opt-out made after a %s row was queued', async kind => {
-    state.rows.set('queue-1', { ...state.rows.get('queue-1'), kind, poll_id: 'date-picking-2027-01', recipient_user_id: 'member' });
+  it.each(['date_picking_meeting_end', 'date_picking_booked'])('honors an opt-out made after a %s row was queued', async kind => {
+    const base = state.rows.get('queue-1');
+    state.rows.delete('queue-1');
+    state.rows.set(reminderId, { ...base, kind, poll_id: 'date-picking-2027-01', recipient_user_id: 'member' });
     state.optedIn = false;
     await processDueReminders();
     expect(sendEmail).not.toHaveBeenCalled();
-    expect(state.rows.get('queue-1')?.status).toBe('cancelled');
+    expect(state.rows.get(reminderId)?.status).toBe('cancelled');
   });
   it('does not send the date picking reminder to a member who saved after it was queued', async () => {
-    state.rows.set('queue-1', { ...state.rows.get('queue-1'), kind: 'date_picking_reminder', poll_id: 'date-picking-2027-01', recipient_user_id: 'member' });
+    const base = state.rows.get('queue-1');
+    state.rows.delete('queue-1');
+    state.rows.set(reminderId, { ...base, kind: 'date_picking_meeting_end', poll_id: 'date-picking-2027-01', recipient_user_id: 'member' });
     state.rows.set(ballotDocId('date-picking-2027-01', 'member'), { poll_id: 'date-picking-2027-01', user_id: 'member' });
     await processDueReminders();
     expect(sendEmail).not.toHaveBeenCalled();
-    expect(state.rows.get('queue-1')).toMatchObject({ status: 'cancelled', error: expect.stringContaining('saved their dates') });
+    expect(state.rows.get(reminderId)).toMatchObject({ status: 'cancelled', error: expect.stringContaining('saved their dates') });
   });
   it('sends the date picking reminder to a member who still has not saved', async () => {
-    state.rows.set('queue-1', { ...state.rows.get('queue-1'), kind: 'date_picking_reminder', poll_id: 'date-picking-2027-01', recipient_user_id: 'member' });
+    const base = state.rows.get('queue-1');
+    state.rows.delete('queue-1');
+    state.rows.set(reminderId, { ...base, kind: 'date_picking_meeting_end', poll_id: 'date-picking-2027-01', recipient_user_id: 'member' });
     await processDueReminders();
     expect(sendEmail).toHaveBeenCalledTimes(1);
-    expect(state.rows.get('queue-1')?.status).toBe('sent');
+    expect(state.rows.get(reminderId)?.status).toBe('sent');
+  });
+  it('retires an old day-four retry even without scheduler reconciliation', async () => {
+    state.rows.set('queue-1', { ...state.rows.get('queue-1'), kind: 'date_picking_reminder', attempts: 1 });
+    await processDueReminders();
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(state.rows.get('queue-1')).toMatchObject({ status: 'cancelled', attempts: 1 });
   });
   it('honors a poll invitation opt-out after it was queued', async () => {
     state.optedIn = false;

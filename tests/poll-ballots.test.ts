@@ -46,7 +46,8 @@ const prior = {
 let store: ReturnType<typeof memoryDb>;
 beforeEach(() => {
   store = memoryDb({
-    'events/opening': { event_datetime: '2026-09-01T18:00:00Z' },
+    // September 8 plus three full days gives the fixture's September 12 cutoff.
+    'events/opening': { event_datetime: '2026-09-08T18:00:00Z' },
     'events/next': { event_datetime: '2026-09-11T18:00:00Z' },
     'meeting_polls/p': { target_month: '2026-10', source_event_id: 'opening', kind: 'date_picking', status: 'open', closes_at: Timestamp.fromDate(new Date('2026-09-12T04:00:00.000Z')), ballot_revision: 4 },
     'meeting_poll_options/a': { poll_id: 'p' }, 'meeting_poll_options/b': { poll_id: 'p' },

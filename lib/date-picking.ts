@@ -21,7 +21,7 @@ import { isPollOpen, newYorkDate } from './poll-scheduling';
 import { dateLabel, pollDateTimestamp } from './meeting-workflow-dates';
 import {
   DATE_PICKING_KIND, ROOM_BOOKING_LEAD_DAYS, isScheduledMeeting, resolveDatePickingDeadline, scheduledMeetings, type ScheduledMeeting, datePickingOptionId, datePickingPollId,
-  isMonth, monthLabel, offeredDays, reminderDueAt,
+  isMonth, monthLabel, offeredDays,
 } from './date-picking-days';
 import type { MeetingPoll, MeetingPollBallot, MeetingPollOption } from '@/types/supabase';
 
@@ -29,7 +29,9 @@ export const DATE_PICKING_INVITE_KIND = 'date_picking_invite';
 /** Organizer controls per month (`held`), server-only: no Firestore rule matches it, so browsers are denied. */
 export const DATE_PICKING_CONTROLS = 'date_picking_controls';
 
-export const DATE_PICKING_REMINDER_KIND = 'date_picking_reminder';
+// A new purpose gets its own queue and provider identities. Old receipts stay intact.
+export const LEGACY_DATE_REMINDER_KIND = 'date_picking_reminder';
+export const DATE_PICKING_REMINDER_KIND = 'date_picking_meeting_end';
 /** One queue row per cycle, kind and address, ever. */
 export function datePickingQueueId(pollId: string, kind: string, email: string): string {
   return createHash('sha256').update(`${pollId}:${kind}:${email.trim().toLowerCase()}`).digest('hex');
@@ -79,12 +81,13 @@ export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs):
     const selected = scheduledMeetings(meetings).get(args.month);
     if (!poll && args.sourceEventId && selected?.id !== args.sourceEventId) throw new PollActionError('The meeting changed. Refresh the schedule.', 409);
     // Preserve the opening identity on reschedule or removal. Legacy cycles may lack an explicit anchor.
-    const { closesAt, eventId } = resolveDatePickingDeadline(meetings, args.month, poll ?? { source_event_id: selected?.id });
+    const { closesAt, eventId, reminderAt } = resolveDatePickingDeadline(meetings, args.month, poll ?? { source_event_id: selected?.id });
     const sourceId = poll && 'source_event_id' in poll ? poll.source_event_id ?? null : eventId;
     const days = offeredDays(args.month, closesAt);
     const result = { pollId, days, closesAt, created: !poll, held: false };
     if (poll) {
-      if (poll.closes_at === closesAt && poll.source_event_id === sourceId && poll.deadline_event_id === eventId) return result;
+      if (poll.closes_at === closesAt && poll.source_event_id === sourceId && poll.deadline_event_id === eventId
+        && poll.reminder_due_at === reminderAt && !poll.reminder_needs_sync) return result;
       // A reschedule or an open Build 2 cycle. Keep every saved ballot, invitation
       // marker and result identity. Only the eligible options and deadline change.
       const [oldOptions, mail] = await Promise.all([
@@ -92,16 +95,25 @@ export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs):
         tx.get(db.collection('email_reminders').where('poll_id', '==', pollId)),
       ]);
       for (const row of mail.docs) {
-        const { status, kind } = row.data();
-        if (status !== 'pending' && status !== 'awaiting_club_sender') continue;
-        const cycle = { id: pollId, target_month: args.month, closes_at: closesAt };
+        const { status, kind, sent_at } = row.data();
+        if (sent_at || !['pending', 'awaiting_club_sender', 'awaiting_meeting'].includes(status)) continue;
+        if (kind === LEGACY_DATE_REMINDER_KIND) {
+          tx.update(row.ref, { status: 'cancelled', error: 'Retired day-four reminder.' });
+          continue;
+        }
+        const cycle = { target_month: args.month, closes_at: closesAt };
+        const reminder = kind === DATE_PICKING_REMINDER_KIND;
         const message = kind === DATE_PICKING_INVITE_KIND ? datePickingInviteEmail(cycle)
-          : kind === DATE_PICKING_REMINDER_KIND ? datePickingReminderEmail(cycle) : null;
-        if (message) tx.update(row.ref, { subject: message.subject, body_html: message.html, body_text: message.text });
+          : reminder ? datePickingReminderEmail(cycle) : null;
+        if (!message) continue;
+        tx.update(row.ref, adminPayloadOf({
+          subject: message.subject, body_html: message.html, body_text: message.text,
+          ...(reminder ? { status: reminderAt ? 'pending' : 'awaiting_meeting', send_at: reminderAt } : {}),
+        }));
       }
       const wanted = new Set(days.map(date => datePickingOptionId(pollId, date)));
       for (const option of oldOptions.docs) if (!wanted.has(option.id)) tx.delete(option.ref);
-      tx.update(pollRef, adminPayloadOf({ closes_at: closesAt, source_event_id: sourceId, deadline_event_id: eventId, updated_at: opened,
+      tx.update(pollRef, adminPayloadOf({ closes_at: closesAt, reminder_due_at: reminderAt, reminder_needs_sync: false, source_event_id: sourceId, deadline_event_id: eventId, updated_at: opened,
         ballot_revision: Number(existing.data()?.ballot_revision || 0) + 1 }));
     } else {
       // A newly opened month needs at least one day that could still satisfy D4,
@@ -112,29 +124,22 @@ export async function openDatePicking(db: Firestore, args: OpenDatePickingArgs):
         throw new PollActionError('A meeting is already booked for this month.', 409);
       }
       if (hold?.data()?.held === true) return { ...result, created: false, held: true };
-      // The launch batch is atomic with the calendar. Old builds see both queue
-      // markers and cannot send a second invitation or an early reminder.
+      // Only invitations are staged. Resolve the reminder audience at meeting end.
       const batch = args.stagedAudience;
-      const reminderAt = reminderDueAt(opened);
-      const stageReminder = !closesAt || Date.parse(reminderAt) < Date.parse(closesAt);
       if (batch) {
-        const cycle = { id: pollId, target_month: args.month, closes_at: closesAt };
-        const messages = [{ kind: DATE_PICKING_INVITE_KIND, sendAt: opened, mail: datePickingInviteEmail(cycle) }];
-        if (stageReminder) messages.push({ kind: DATE_PICKING_REMINDER_KIND, sendAt: reminderAt, mail: datePickingReminderEmail(cycle) });
-        for (const { kind, sendAt, mail } of messages) {
-          for (const recipient of batch) {
-            const ref = db.collection('email_reminders').doc(datePickingQueueId(pollId, kind, recipient.email));
-            tx.create(ref, adminPayloadOf({
-              poll_id: pollId, event_id: null, recipient_email: recipient.email, recipient_user_id: recipient.user_id,
-              kind, subject: mail.subject, body_html: mail.html, body_text: mail.text,
-              send_at: sendAt, sent_at: null, status: 'awaiting_club_sender', error: null, attempts: 0, created_at: opened,
-            }));
-          }
+        const mail = datePickingInviteEmail({ target_month: args.month, closes_at: closesAt });
+        for (const recipient of batch) {
+          const ref = db.collection('email_reminders').doc(datePickingInviteQueueId(pollId, recipient.email));
+          tx.create(ref, adminPayloadOf({
+            poll_id: pollId, event_id: null, recipient_email: recipient.email, recipient_user_id: recipient.user_id,
+            kind: DATE_PICKING_INVITE_KIND, subject: mail.subject, body_html: mail.html, body_text: mail.text,
+            send_at: opened, sent_at: null, status: 'awaiting_club_sender', error: null, attempts: 0, created_at: opened,
+          }));
         }
       }
       tx.create(pollRef, adminPayloadOf({
-        ...(batch ? { invites_queued_at: opened, invites_count: batch.length, mail_awaiting_sender: true,
-          ...(stageReminder ? { reminder_queued_at: opened, reminder_count: batch.length } : {}) } : {}),
+        ...(batch ? { invites_queued_at: opened, invites_count: batch.length, mail_awaiting_sender: true } : {}),
+        reminder_due_at: reminderAt,
         kind: DATE_PICKING_KIND, title: `${monthLabel(args.month)} meeting dates`,
         description: 'Every day starts as available. Mark the days you prefer and the days you cannot make, then save.',
         status: 'open', event_id: null, date_only: true, target_month: args.month, auto_schedule: false,

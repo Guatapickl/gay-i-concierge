@@ -5,8 +5,8 @@
  * How: the real scheduler code (`runDatePicking` in
  * lib/date-picking-organizer.ts) runs a whole month against an IN-MEMORY
  * database whose only accounts are the test inboxes: a meeting is scheduled, the
- * cycle opens and invites, one test member saves, the day-four reminder goes
- * to the one who has not, the organizer saves, voting closes, the top day is
+ * cycle opens and invites, one test member saves, the meeting-end reminder goes
+ * to members who have not, the organizer saves, voting closes, the top day is
  * booked and the results and booking emails are queued. The rows that run
  * produced are then copied, unchanged apart from their IDs, into the live
  * `email_reminders` queue, where the deployed ten-minute sender delivers them.
@@ -33,7 +33,7 @@
 export {}; // a module, so its top-level names stay out of the other scripts' scope
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { DeadlineAnchor } from '@/lib/date-picking-days';
+import type { MeetingPoll } from '@/types/supabase';
 
 const args = process.argv.slice(2);
 const flag = (name: string) => { const i = args.indexOf(`--${name}`); return i === -1 ? undefined : args[i + 1]; };
@@ -57,9 +57,9 @@ const MEETING_AT = '2026-12-13T23:30:00.000Z';
 const STEPS = {
   meetingScheduled: new Date('2026-11-30T14:00:00Z'),
   saverSaves: new Date('2026-12-01T12:00:00Z'),
-  reminderDue: new Date('2026-12-03T15:00:00Z'),
-  organizerSaves: new Date('2026-12-04T12:00:00Z'),
-  votingClosed: new Date('2026-12-21T05:00:00Z'),
+  reminderDue: new Date('2026-12-14T01:30:00Z'),
+  organizerSaves: new Date('2026-12-15T12:00:00Z'),
+  votingClosed: new Date('2026-12-17T05:00:00Z'),
 };
 const LOCATION = 'LGBTQ center, 208 W 13th St, room 304';
 
@@ -90,10 +90,9 @@ async function simulate() {
   });
   const log: Record<string, unknown>[] = [];
   const tick = async (label: string, at: Date) => { const result = await runDatePicking(db, auth as unknown as Auth, at); log.push({ step: label, at: at.toISOString(), result }); if (result.errors.length) throw new Error(`${label}: ${JSON.stringify(result.errors)}`); };
-  await tick('opening meeting scheduled; deadline pending', STEPS.meetingScheduled);
-  memory.put('events/next-meeting', { title: 'Gay I Club Meeting', event_datetime: '2026-12-20T23:30:00.000Z', location: LOCATION });
+  await tick('preceding meeting scheduled', STEPS.meetingScheduled);
   save('test-saver', [8, 20], [22], STEPS.saverSaves);
-  await tick('day four, 10 am', STEPS.reminderDue);
+  await tick('scheduled meeting end', STEPS.reminderDue);
   save('test-organizer', [20], [8], STEPS.organizerSaves);
   await tick('voting closed', STEPS.votingClosed);
   const rows = memory.paths('email_reminders').map((path): Record<string, unknown> & { id: string } => ({ ...memory.get(path)!, id: path.split('/')[1] })).filter(row => row.poll_id === poll);
@@ -114,15 +113,18 @@ async function main() {
     const now = new Date();
     const [events, cycles, holds] = await Promise.all([db.collection('events').get(), db.collection('meeting_polls').where('kind', '==', 'date_picking').get(), db.collection('date_picking_controls').get()]);
     const rows = events.docs.map(d => adminRowOf<{ id: string; event_datetime: string; status?: string; source_poll_id?: string }>(d));
-    const anchors = new Map(cycles.docs.map(d => [d.get('target_month'), adminRowOf<DeadlineAnchor>(d)]));
+    const anchors = new Map(cycles.docs.map(d => [d.get('target_month'), adminRowOf<MeetingPoll>(d)]));
     const plan = planAutomaticStarts({ events: rows, cycleMonths: new Set(cycles.docs.map(d => String(d.data().target_month))), heldMonths: new Set(holds.docs.filter(d => d.data().held === true).map(d => d.id)), now });
     const config = (await db.collection('meeting_automation_config').doc('default').get()).data() || {};
     console.log(JSON.stringify({
       mode: 'live-plan (read-only)', project, checkedAt: now.toISOString(),
       meetings: rows.filter(isScheduledMeeting).map(meeting => {
         const month = followingMonth(newYorkDate(meeting.event_datetime));
-        const deadline = resolveDatePickingDeadline(rows, month, anchors.get(month) ?? { source_event_id: meeting.id });
-        return { id: meeting.id, start: meeting.event_datetime, votingCutoff: deadline.closesAt, deadlineEventId: deadline.eventId };
+        const cycle = anchors.get(month);
+        const deadline = cycle?.status === 'closed'
+          ? { eventId: cycle.deadline_event_id, closesAt: cycle.closes_at, reminderAt: cycle.reminder_due_at }
+          : resolveDatePickingDeadline(rows, month, cycle ?? {});
+        return { id: meeting.id, start: meeting.event_datetime, reminderDue: deadline.reminderAt, votingCutoff: deadline.closesAt, deadlineEventId: deadline.eventId };
       }).sort((a, b) => a.start.localeCompare(b.start)),
       dateCycles: cycles.docs.map(d => d.id), holds: holds.docs.map(d => ({ month: d.id, held: d.data().held === true })),
       wouldStartNow: plan.start, skipped: plan.skipped,

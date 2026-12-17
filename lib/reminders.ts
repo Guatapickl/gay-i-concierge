@@ -5,15 +5,17 @@
  */
 
 import { Timestamp } from 'firebase-admin/firestore';
-import { adminDb } from './firebase/admin';
+import { adminAuth, adminDb } from './firebase/admin';
 import { adminPayloadOf, adminRowOf, adminToIso } from './firebase/adminDb';
 import { clubUnsubscribeUrl, datePickingInviteEmail, datePickingReminderEmail, eventReminderEmail, rsvpConfirmationEmail } from './emailTemplates';
-import { DATE_PICKING_KIND, isMonth } from './date-picking-days';
+import {
+  DATE_PICKING_INVITE_KIND, DATE_PICKING_REMINDER_KIND, LEGACY_DATE_REMINDER_KIND, datePickingInviteQueueId, datePickingQueueId,
+} from './date-picking';
+import { DATE_PICKING_KIND, datePickingPollId, isMonth } from './date-picking-days';
 import { readDatePickingDeadline } from './date-picking-deadline';
 import { isPollOpen } from './poll-scheduling';
 import { sendEmail } from './email';
 import { listUnsubscribedEmails } from './meetingReminders';
-import { ballotDocId } from './poll-ballots';
 import { isAttending, rsvpStatusOf, type RsvpStatus } from './rsvpStatus';
 import type { Event, EmailReminder, MeetingPoll } from '@/types/supabase';
 
@@ -21,8 +23,81 @@ const REMINDER_OFFSETS_HOURS = [24, 1] as const;
 
 const RETIRED_POLL_MAIL = new Set(['poll_invite', 'admin_poll_invite', 'poll_result', 'poll_owner_report']);
 
-/** Recheck membership-wide date picking mail for opt-outs at delivery. */
-const CLUB_WIDE_DATE_PICKING_KINDS = new Set(['date_picking_invite', 'date_picking_reminder', 'date_picking_booked']);
+type ClaimedMail = Omit<EmailReminder, 'kind'> & { kind: string };
+
+async function stillEligible(uid: string, email: string) {
+  try {
+    const account = await adminAuth().getUser(uid);
+    return !account.disabled && account.email?.trim().toLowerCase() === email;
+  } catch (error) {
+    if ((error as { code?: string }).code === 'auth/user-not-found') return false;
+    throw error;
+  }
+}
+
+/** Final delivery check. Only the owner of the current claim may render or
+ * defer it. A schedule edit, new ballot or opt-out conflicts with these reads. */
+async function prepareVotingMail(row: ClaimedMail) {
+  const db = adminDb();
+  const ref = db.collection('email_reminders').doc(row.id);
+  const reminder = row.kind === DATE_PICKING_REMINDER_KIND;
+  const email = row.recipient_email.trim().toLowerCase();
+  const eligible = !reminder || (row.recipient_user_id && await stillEligible(row.recipient_user_id, email));
+  return db.runTransaction(async tx => {
+    const current = (await tx.get(ref)).data();
+    if (current?.status !== 'sending' || current.attempts !== row.attempts || current.sent_at) return null;
+    const cancel = (error: string) => {
+      tx.update(ref, { status: 'cancelled', error });
+      return null;
+    };
+    const unsubscribed = await listUnsubscribedEmails(db, [email], tx);
+    if (unsubscribed.has(email)) return cancel('Recipient unsubscribed from club email.');
+    const pollId = row.poll_id;
+    if (!pollId) return cancel('Missing date picking cycle.');
+    const poll = await tx.get(db.collection('meeting_polls').doc(pollId));
+    // The dedicated test-inbox scripts use synthetic cycles with no member ID.
+    if (!poll.exists && row.test_inbox === true && row.recipient_user_id === null && pollId.startsWith('test-inbox-date-picking-')) {
+      return { subject: row.subject, html: row.body_html, text: row.body_text };
+    }
+    const cycle = adminRowOf<MeetingPoll>(poll);
+    if (cycle.kind !== DATE_PICKING_KIND || cycle.status !== 'open' || poll.data()?.results_queued_at
+      || !isMonth(cycle.target_month) || datePickingPollId(cycle.target_month) !== pollId) {
+      return cancel('Date picking is no longer open.');
+    }
+    const { closesAt, reminderAt } = await readDatePickingDeadline(tx, db, cycle.target_month, cycle);
+    if (!isPollOpen({ status: cycle.status, closes_at: closesAt })) return cancel('Date picking is no longer open.');
+    if (reminder) {
+      if (!eligible || row.id !== datePickingQueueId(pollId, row.kind, email)) return cancel('Ineligible meeting-end reminder.');
+      if (!reminderAt || Date.parse(reminderAt) > Date.now()) {
+        // No provider attempt. Reconcile even if the schedule changes back
+        // before the scheduler next sees it.
+        tx.update(ref, adminPayloadOf({
+          status: reminderAt ? 'pending' : 'awaiting_meeting', send_at: reminderAt, attempts: row.attempts - 1,
+        }));
+        tx.update(poll.ref, { reminder_needs_sync: true });
+        return null;
+      }
+      const [ballots, invitation] = await Promise.all([
+        tx.get(db.collection('meeting_poll_ballots').where('poll_id', '==', pollId)),
+        tx.get(db.collection('email_reminders').doc(datePickingInviteQueueId(pollId, email))),
+      ]);
+      if (ballots.docs.some(d => d.data().user_id === row.recipient_user_id)) {
+        return cancel('Reminder cancelled: member saved their dates after it was queued.');
+      }
+      const invite = invitation.data();
+      const invited = adminToIso(invite?.sent_at);
+      if ((invite && ['awaiting_club_sender', 'pending', 'sending'].includes(invite.status))
+        || (invited && Date.parse(invited) >= Date.parse(reminderAt))
+        || (cycle.invites_queued_at && Date.parse(cycle.invites_queued_at) >= Date.parse(reminderAt))) {
+        return cancel('The initial invitation covers this reminder.');
+      }
+    }
+    const render = reminder ? datePickingReminderEmail : datePickingInviteEmail;
+    const prepared = render({ target_month: cycle.target_month, closes_at: closesAt });
+    tx.update(ref, { subject: prepared.subject, body_html: prepared.html, body_text: prepared.text });
+    return prepared;
+  });
+}
 
 /**
  * Organizer switch for the automatic 24h/1h event reminders, stored in
@@ -233,10 +308,15 @@ export async function processDueReminders(limit = 50, batchId?: string): Promise
     const row = await db.runTransaction(async tx => {
       const snap = await tx.get(docRef);
       if (!snap.exists) return null;
-      const current = adminRowOf<Omit<EmailReminder, 'kind'> & { kind: string }>(snap);
+      const current = adminRowOf<ClaimedMail>(snap);
       if (batchId && current.batch_id !== batchId) return null;
       const sendAt = Date.parse(current.send_at);
       if (current.status !== 'pending' || !Number.isFinite(sendAt) || sendAt > Date.now()) return null;
+      if (current.kind === LEGACY_DATE_REMINDER_KIND) {
+        if (!current.sent_at) tx.update(docRef, { status: 'cancelled', error: 'Retired day-four reminder.' });
+        return null;
+      }
+      if (current.kind === DATE_PICKING_REMINDER_KIND && current.sent_at) return null;
       if (RETIRED_POLL_MAIL.has(current.kind)) {
         tx.update(docRef, { status: 'cancelled', error: 'Ranked date polls have been retired.' });
         return null;
@@ -249,19 +329,10 @@ export async function processDueReminders(limit = 50, batchId?: string): Promise
     attempted += 1;
 
     try {
-      if (CLUB_WIDE_DATE_PICKING_KINDS.has(row.kind)) {
+      if (row.kind === 'date_picking_booked') {
         const unsubscribed = await listUnsubscribedEmails(db, [row.recipient_email]);
         if (unsubscribed.has(row.recipient_email.trim().toLowerCase())) {
           await docRef.update({ status: 'cancelled', error: 'Invitation cancelled: recipient unsubscribed from club email.' });
-          continue;
-        }
-      }
-      // The date picking reminder is only for members with no saved answer:
-      // a member who saved after it was queued is not reminded.
-      if (row.kind === 'date_picking_reminder' && row.poll_id && row.recipient_user_id) {
-        const ballot = await db.collection('meeting_poll_ballots').doc(ballotDocId(row.poll_id, row.recipient_user_id)).get();
-        if (ballot.exists) {
-          await docRef.update({ status: 'cancelled', error: 'Reminder cancelled: member saved their dates after it was queued.' });
           continue;
         }
       }
@@ -289,26 +360,8 @@ export async function processDueReminders(limit = 50, batchId?: string): Promise
         }
       }
       let votingMail;
-      if (row.kind === 'date_picking_invite' || row.kind === 'date_picking_reminder') {
-        const render = row.kind === 'date_picking_invite' ? datePickingInviteEmail : datePickingReminderEmail;
-        votingMail = await db.runTransaction(async tx => {
-          const snap = row.poll_id ? await tx.get(db.collection('meeting_polls').doc(row.poll_id)) : null;
-          const cycle = snap?.exists ? adminRowOf<MeetingPoll>(snap) : null;
-          // Dedicated test-inbox scripts verify these synthetic recipients have no club accounts.
-          if (!cycle && row.test_inbox === true && row.recipient_user_id === null && row.poll_id?.startsWith('test-inbox-date-picking-')) {
-            return { subject: row.subject, html: row.body_html, text: row.body_text ?? null };
-          }
-          if (cycle?.kind === DATE_PICKING_KIND && cycle.status === 'open' && isMonth(cycle.target_month)) {
-            const { closesAt } = await readDatePickingDeadline(tx, db, cycle.target_month, { ...cycle, opened_at: adminToIso(cycle.opened_at) });
-            if (isPollOpen({ status: cycle.status, closes_at: closesAt })) {
-              const prepared = render({ target_month: cycle.target_month, closes_at: closesAt });
-              tx.update(docRef, { subject: prepared.subject, body_html: prepared.html, body_text: prepared.text });
-              return prepared;
-            }
-          }
-          tx.update(docRef, { status: 'cancelled', error: 'Date picking is no longer open.' });
-          return null;
-        });
+      if (row.kind === DATE_PICKING_INVITE_KIND || row.kind === DATE_PICKING_REMINDER_KIND) {
+        votingMail = await prepareVotingMail(row);
         if (!votingMail) continue;
       }
       const result = await sendEmail({

@@ -14,7 +14,7 @@
  */
 
 import { createHash, randomUUID } from 'node:crypto';
-import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+import { Timestamp, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import type { Auth } from 'firebase-admin/auth';
 import { adminAuth, adminDb } from './firebase/admin';
 import { adminPayloadOf, adminRowOf } from './firebase/adminDb';
@@ -132,12 +132,13 @@ export async function listAccountEmails(auth: Auth): Promise<{ byEmail: Map<stri
 }
 
 /** Emails with an explicit club-email unsubscribe on file. */
-export async function listUnsubscribedEmails(db: Firestore, emails: string[]): Promise<Set<string>> {
+export async function listUnsubscribedEmails(db: Firestore, emails: string[], tx?: Transaction): Promise<Set<string>> {
   const out = new Set<string>();
   if (emails.length === 0) return out;
   const candidates = new Set(emails.map(email => email.trim().toLowerCase()));
   // Match legacy mixed-case addresses as well as normalized subscriptions.
-  const snap = await db.collection('alerts_subscribers').where('email_opt_in', '==', false).get();
+  const query = db.collection('alerts_subscribers').where('email_opt_in', '==', false);
+  const snap = await (tx ? tx.get(query) : query.get());
   for (const doc of snap.docs) {
     const data = doc.data();
     const email = normalizeEmail(data.email);
