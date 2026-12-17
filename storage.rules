@@ -16,11 +16,11 @@ service firebase.storage {
     // or an organizer may remove them, as with the post itself.
     // A file's name is its number alone, 1 to 10, as lib/picture-files.ts
     // pictureFileName names them; 10 is MAX_PICTURES_PER_POST there (stated
-    // cost). The format is in the content type, not the name, so each number
-    // has one possible file. Storage counts any upload as a create, so
-    // resource == null keeps a stored picture from being replaced, in any
-    // format, and one post's folder holds at most 10 files (the site uploads to
-    // a new post id on every attempt).
+    // cost). The format is in the content type, not the name, so these ten
+    // names are the only files a post's folder can hold (the site uploads to a
+    // new post id on every attempt). Storage counts any upload as a create, so
+    // resource == null stops a stored picture being overwritten in place; its
+    // author can still delete it and upload again, as they can edit the post.
     // 5 * 1024 * 1024 is lib/picture-files.ts MAX_PICTURE_BYTES: the 5 MB image
     // limit from Firebase's own rules guide ("Only allow uploads of any image
     // file that's less than 5MB", firebase.google.com/docs/storage/security/rules-conditions).

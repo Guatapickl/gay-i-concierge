@@ -4,10 +4,10 @@
  * Files live at post-images/{author uid}/{post id}/{n}, n from 1 to
  * MAX_PICTURES_PER_POST (lib/picture-files pictureFileName: one file per
  * number, whatever its format). storage.rules lets only the author add files
- * there, only JPEG, PNG, GIF or WebP up to MAX_PICTURE_BYTES, never replacing
- * one; the author or an organizer may remove them, and only signed-in members
- * may read. A post stores just the file names, so its pictures always come
- * from its own author's folder.
+ * there, only JPEG, PNG, GIF or WebP up to MAX_PICTURE_BYTES, never
+ * overwriting one in place; the author or an organizer may remove them, and
+ * only signed-in members may read. A post stores just the file names, so its
+ * pictures always come from its own author's folder.
  *
  * Pictures are shown from blob: URLs made from bytes read through the SDK, so
  * the read rule applies every time, and the bytes are checked again here: a

@@ -134,7 +134,7 @@ describe.skipIf(!RUN)('Show and tell rules on the emulators', () => {
         postRow(me, { link_url: 'https://a b.example' }),
         postRow(me, { link_url: 'ftp://files.example.com/x' }),
         postRow(me, { tools: Array.from({ length: MAX_TOOLS_PER_POST + 1 }, (_, n) => `tool${n}`) }),
-        postRow(me, { images: Array.from({ length: MAX_PICTURES_PER_POST + 1 }, (_, n) => ({ name: `${n + 1}.png`, width: 1, height: 1 })) }),
+        postRow(me, { images: Array.from({ length: MAX_PICTURES_PER_POST + 1 }, (_, n) => ({ name: `${n + 1}`, width: 1, height: 1 })) }),
         postRow(me, { tools: 'Claude' }),
         // Only the server's clock dates a post: not a date ahead, not a device's own time, not none.
         postRow(me, { created_at: later() }),
@@ -146,7 +146,7 @@ describe.skipIf(!RUN)('Show and tell rules on the emulators', () => {
       // The limits themselves are allowed.
       await post(member, postRow(me, {
         tools: Array.from({ length: MAX_TOOLS_PER_POST }, (_, n) => `tool${n}`),
-        images: Array.from({ length: MAX_PICTURES_PER_POST }, (_, n) => ({ name: `${n + 1}.png`, width: 1, height: 1 })),
+        images: Array.from({ length: MAX_PICTURES_PER_POST }, (_, n) => ({ name: `${n + 1}`, width: 1, height: 1 })),
         link_url: 'http://plain-http.example.org/page?x=1',
       }));
     });
@@ -283,8 +283,15 @@ describe.skipIf(!RUN)('Show and tell rules on the emulators', () => {
       const listed = await fetch(`${STORAGE_REST}?prefix=${encodeURIComponent(`${folder}/`)}`, { headers: OWNER });
       expect(listed.ok).toBe(true);
       const stored: string[] = ((await listed.json()).items ?? []).map((item: { name: string }) => item.name.slice(folder.length + 1));
-      const numbers = stored.map(name => name.split('.')[0]).sort((a, b) => Number(a) - Number(b));
-      expect(numbers).toEqual(Array.from({ length: MAX_PICTURES_PER_POST }, (_, i) => `${i + 1}`));
+      expect([...stored].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })))
+        .toEqual(Array.from({ length: MAX_PICTURES_PER_POST }, (_, i) => `${i + 1}`));
+      // Each number kept its first upload: no later format overwrote it.
+      const [firstType] = formats[0];
+      for (const name of stored) {
+        const meta = await fetch(`${STORAGE_REST}/${encodeURIComponent(`${folder}/${name}`)}`, { headers: OWNER });
+        expect(meta.ok).toBe(true);
+        expect((await meta.json()).contentType).toBe(firstType);
+      }
     });
 
     it("lets an organizer remove a member's pictures, and no other member", async () => {

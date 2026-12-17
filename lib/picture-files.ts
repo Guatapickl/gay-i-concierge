@@ -37,9 +37,8 @@ export const MAX_PICTURES_PER_POST = 10;
 /**
  * A post's pictures are the files named 1 to MAX_PICTURES_PER_POST in its
  * folder: the name is the number alone, and the format lives in the file's
- * content type and bytes. So each number has one possible file, and since
- * storage.rules allows only these names and never replaces a stored file, a
- * post's folder holds at most MAX_PICTURES_PER_POST files.
+ * content type and bytes. storage.rules allows only these names, so a post's
+ * folder holds at most MAX_PICTURES_PER_POST files, one per number.
  */
 export function pictureFileName(index: number): string {
   return `${index + 1}`;
