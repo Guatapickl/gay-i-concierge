@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import {
   checkPicture,
   describeBytes,
+  isPictureFileName,
   MAX_PICTURE_BYTES,
+  MAX_PICTURES_PER_POST,
+  pictureFileName,
   sniffPictureType,
   stripPictureMetadata,
 } from '@/lib/picture-files';
@@ -128,6 +131,29 @@ describe('describeBytes', () => {
     [1, '1 KB'],
   ])('describes %d bytes as %s', (n, text) => {
     expect(describeBytes(n)).toBe(text);
+  });
+});
+
+describe('picture file names', () => {
+  it('names a post\'s pictures by their number alone, from 1', () => {
+    expect(Array.from({ length: MAX_PICTURES_PER_POST }, (_, i) => pictureFileName(i)))
+      .toEqual(Array.from({ length: MAX_PICTURES_PER_POST }, (_, i) => `${i + 1}`));
+  });
+
+  it('knows exactly the names it gives', () => {
+    for (let i = 0; i < MAX_PICTURES_PER_POST; i++) expect(isPictureFileName(pictureFileName(i))).toBe(true);
+  });
+
+  it.each([
+    ['a number past the limit', `${MAX_PICTURES_PER_POST + 1}`],
+    ['zero', '0'],
+    ['a leading zero', '01'],
+    ['a name with a picture extension', '1.png'],
+    ['a word', 'photo'],
+    ['a sign', '+1'],
+    ['nothing', ''],
+  ])('refuses %s', (_why, name) => {
+    expect(isPictureFileName(name)).toBe(false);
   });
 });
 

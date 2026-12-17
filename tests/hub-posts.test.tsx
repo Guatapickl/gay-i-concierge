@@ -13,7 +13,7 @@ import { serverTimestamp, Timestamp, type FieldValue } from 'firebase/firestore'
 import ShowAndTell from '@/app/show-and-tell/page';
 import { MEMBER_LINK_REL } from '@/components/feed/RichText';
 import { FEED_PAGE_SIZE } from '@/lib/posts';
-import { MAX_PICTURES_PER_POST } from '@/lib/picture-files';
+import { MAX_PICTURES_PER_POST, pictureFileName } from '@/lib/picture-files';
 import { resetStandIn, store, write, writesTo } from './_clientFirestore';
 
 type Row = Record<string, unknown>;
@@ -86,7 +86,7 @@ beforeEach(() => {
   upcoming.length = 0;
   removed.mockReset().mockResolvedValue(undefined);
   upload.mockReset().mockImplementation(async (_author: string, _post: string, pictures: unknown[]) =>
-    pictures.map((_, n) => ({ name: `${n + 1}.png`, width: 1, height: 1 })));
+    pictures.map((_, n) => ({ name: pictureFileName(n), width: 1, height: 1 })));
   fetchPreview.mockReset().mockResolvedValue(new Response(JSON.stringify({ preview: null })));
 });
 afterEach(async () => {
@@ -306,9 +306,9 @@ describe('posting', () => {
     await until(() => !!document.querySelector('img[alt="Picture 1: desk.png"]'));
     await click(post);
     expect(upload).toHaveBeenCalledWith('reader', 'new-1', [expect.objectContaining({ type: 'image/png' })], expect.any(Function));
-    expect(postWrites()[0]).toEqual(expect.objectContaining({ images: [{ name: '1.png', width: 1, height: 1 }] }));
+    expect(postWrites()[0]).toEqual(expect.objectContaining({ images: [{ name: '1', width: 1, height: 1 }] }));
     await until(() => !!card('My setup')?.querySelector('img'));
-    expect(card('My setup')!.querySelector('img')?.getAttribute('src')).toBe('blob:stored/post-images/reader/new-1/1.png');
+    expect(card('My setup')!.querySelector('img')?.getAttribute('src')).toBe('blob:stored/post-images/reader/new-1/1');
   });
 
   it('keeps to the picture limit when two adds overlap, as a paste and a drop can', async () => {
@@ -524,7 +524,7 @@ describe('the stream', () => {
   });
 
   it('lets the author delete a post, pictures and all', async () => {
-    seed('gone', { title: 'Delete me', author_user_id: 'reader', images: [{ name: '1.png', width: 1, height: 1 }] });
+    seed('gone', { title: 'Delete me', author_user_id: 'reader', images: [{ name: '1', width: 1, height: 1 }] });
     seed('stays', { title: 'Someone else', created_at: at('2026-11-30T12:00:00Z') });
     await open();
     expect(card('Delete me')!.querySelector('[aria-label="Delete post"]')).not.toBeNull();
@@ -532,18 +532,18 @@ describe('the stream', () => {
     await click(labelled('Delete post', card('Delete me')!));
     await until(() => !card('Delete me'));
     expect(store.table('posts').has('gone')).toBe(false);
-    expect(removed).toHaveBeenCalledWith(['post-images/reader/gone/1.png']);
+    expect(removed).toHaveBeenCalledWith(['post-images/reader/gone/1']);
     expect(card('Someone else')!.querySelector('[aria-label="Delete post"]')).toBeNull();
   });
 
   it("lets an organizer delete a member's post and its pictures", async () => {
     store.table('app_admins').set('reader', { created_at: at('2026-01-01T00:00:00Z') });
-    seed('theirs', { title: 'Off topic', images: [{ name: '1.png', width: 1, height: 1 }, { name: '2.webp', width: 1, height: 1 }] });
+    seed('theirs', { title: 'Off topic', images: [{ name: '1', width: 1, height: 1 }, { name: '2', width: 1, height: 1 }] });
     await open();
     await click(labelled('Delete post', card('Off topic')!));
     await until(() => !card('Off topic'));
     expect(store.table('posts').has('theirs')).toBe(false);
-    expect(removed).toHaveBeenCalledWith(['post-images/other/theirs/1.png', 'post-images/other/theirs/2.webp']);
+    expect(removed).toHaveBeenCalledWith(['post-images/other/theirs/1', 'post-images/other/theirs/2']);
   });
 
   it('shows older posts on request without repeating any', async () => {

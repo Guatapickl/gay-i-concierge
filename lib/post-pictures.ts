@@ -1,12 +1,13 @@
 /**
  * Photos and screenshots on Show and tell posts, browser side.
  *
- * Files live at post-images/{author uid}/{post id}/{n}.{type}, n from 1 to
- * MAX_PICTURES_PER_POST. storage.rules lets only the author add files there,
- * only JPEG, PNG, GIF or WebP up to MAX_PICTURE_BYTES; the author or an
- * organizer may remove them, and only signed-in members may read. A post
- * stores just the file names, so its pictures always come from its own
- * author's folder.
+ * Files live at post-images/{author uid}/{post id}/{n}, n from 1 to
+ * MAX_PICTURES_PER_POST (lib/picture-files pictureFileName: one file per
+ * number, whatever its format). storage.rules lets only the author add files
+ * there, only JPEG, PNG, GIF or WebP up to MAX_PICTURE_BYTES, never replacing
+ * one; the author or an organizer may remove them, and only signed-in members
+ * may read. A post stores just the file names, so its pictures always come
+ * from its own author's folder.
  *
  * Pictures are shown from blob: URLs made from bytes read through the SDK, so
  * the read rule applies every time, and the bytes are checked again here: a
@@ -15,15 +16,13 @@
  */
 import { deleteObject, getBlob, ref, uploadBytesResumable } from 'firebase/storage';
 import { clientStorage } from './firebase/client';
-import { PICTURE_TYPES, sniffPictureType, type PictureType } from './picture-files';
+import { isPictureFileName, pictureFileName, sniffPictureType, type PictureType } from './picture-files';
 import type { PostImage } from '@/types/supabase';
 
 export type ReadyPicture = { type: PictureType; bytes: Uint8Array; width: number | null; height: number | null };
 
-const SAFE_NAME = /^[A-Za-z0-9_-]+\.(?:jpg|png|gif|webp)$/;
-
 export function postImagePath(authorId: string, postId: string, name: string): string | null {
-  if (!SAFE_NAME.test(name) || !authorId || !postId || authorId.includes('/') || postId.includes('/')) return null;
+  if (!isPictureFileName(name) || !authorId || !postId || authorId.includes('/') || postId.includes('/')) return null;
   return `post-images/${authorId}/${postId}/${name}`;
 }
 
@@ -55,7 +54,7 @@ export async function uploadPostPictures(
   try {
     const images: PostImage[] = [];
     for (const [index, picture] of pictures.entries()) {
-      const name = `${index + 1}.${PICTURE_TYPES[picture.type]}`;
+      const name = pictureFileName(index);
       const path = postImagePath(authorId, postId, name);
       if (!path) throw new Error('Invalid picture name');
       const task = uploadBytesResumable(ref(clientStorage(), path), picture.bytes, { contentType: picture.type });

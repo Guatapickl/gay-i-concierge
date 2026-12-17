@@ -15,7 +15,7 @@ import {
   type Firestore,
 } from 'firebase/firestore';
 import { connectStorageEmulator, deleteObject, getBytes, getStorage, listAll, ref, uploadBytes, type FirebaseStorage } from 'firebase/storage';
-import { MAX_PICTURE_BYTES, MAX_PICTURES_PER_POST } from '@/lib/picture-files';
+import { MAX_PICTURE_BYTES, MAX_PICTURES_PER_POST, PICTURE_TYPES } from '@/lib/picture-files';
 
 vi.mock('@/lib/firebase/client', () => ({ db: {} })); // lib/posts is imported for its limits only
 const { MAX_TOOLS_PER_POST } = await import('@/lib/posts');
@@ -215,7 +215,7 @@ describe.skipIf(!RUN)('Show and tell rules on the emulators', () => {
 
     it('lets the author upload, signed-in members read, and signed-out visitors nothing', async () => {
       const { author, member, visitor } = clients;
-      const p = path(author.uid!, newId(), '1.png');
+      const p = path(author.uid!, newId(), '1');
       uploads.push(p);
       await uploadBytes(ref(author.storage, p), PNG, { contentType: 'image/png' });
       expect(new Uint8Array(await getBytes(ref(member.storage, p)))).toEqual(PNG);
@@ -227,7 +227,7 @@ describe.skipIf(!RUN)('Show and tell rules on the emulators', () => {
 
     it("refuses writes to another member's folder and deleting their files", async () => {
       const { author, member } = clients;
-      const p = path(author.uid!, newId(), '1.png');
+      const p = path(author.uid!, newId(), '1');
       uploads.push(p);
       await expect(uploadBytes(ref(member.storage, p), PNG, { contentType: 'image/png' })).rejects.toMatchObject(storageDenied);
       await uploadBytes(ref(author.storage, p), PNG, { contentType: 'image/png' });
@@ -239,33 +239,57 @@ describe.skipIf(!RUN)('Show and tell rules on the emulators', () => {
       const { author } = clients;
       const folder = `post-images/${author.uid}/${newId()}`;
       const refused: [string, Uint8Array, string][] = [
-        ['1.png', pngOfSize(MAX_PICTURE_BYTES + 1), 'image/png'],
-        ['1.png', PNG, 'image/svg+xml'],
-        ['1.png', PNG, 'text/html'],
+        ['1', pngOfSize(MAX_PICTURE_BYTES + 1), 'image/png'],
+        ['1', PNG, 'image/svg+xml'],
+        ['1', PNG, 'text/html'],
+        // A file's name is its number alone, as the site names them (pictureFileName).
+        ['1.png', PNG, 'image/png'],
         ['1.svg', PNG, 'image/png'],
         ['1.PNG', PNG, 'image/png'],
         ['a.b.png', PNG, 'image/png'],
-        // Names run from 1 to MAX_PICTURES_PER_POST, as the site names them.
-        [`${MAX_PICTURES_PER_POST + 1}.png`, PNG, 'image/png'],
-        ['0.png', PNG, 'image/png'],
-        ['01.png', PNG, 'image/png'],
-        ['photo.png', PNG, 'image/png'],
+        // Numbers run from 1 to MAX_PICTURES_PER_POST.
+        [`${MAX_PICTURES_PER_POST + 1}`, PNG, 'image/png'],
+        ['0', PNG, 'image/png'],
+        ['01', PNG, 'image/png'],
+        ['photo', PNG, 'image/png'],
       ];
       for (const [name, bytes, contentType] of refused) {
         uploads.push(`${folder}/${name}`);
         await expect(uploadBytes(ref(author.storage, `${folder}/${name}`), bytes, { contentType })).rejects.toMatchObject(storageDenied);
       }
-      uploads.push(`${folder}/2.png`);
-      await uploadBytes(ref(author.storage, `${folder}/2.png`), pngOfSize(MAX_PICTURE_BYTES), { contentType: 'image/png' });
-      uploads.push(`${folder}/${MAX_PICTURES_PER_POST}.webp`);
-      await uploadBytes(ref(author.storage, `${folder}/${MAX_PICTURES_PER_POST}.webp`), PNG, { contentType: 'image/webp' });
+      uploads.push(`${folder}/2`);
+      await uploadBytes(ref(author.storage, `${folder}/2`), pngOfSize(MAX_PICTURE_BYTES), { contentType: 'image/png' });
+      uploads.push(`${folder}/${MAX_PICTURES_PER_POST}`);
+      await uploadBytes(ref(author.storage, `${folder}/${MAX_PICTURES_PER_POST}`), PNG, { contentType: 'image/webp' });
       // A stored file is never replaced in place.
-      await expect(uploadBytes(ref(author.storage, `${folder}/2.png`), PNG, { contentType: 'image/png' })).rejects.toMatchObject(storageDenied);
+      await expect(uploadBytes(ref(author.storage, `${folder}/2`), PNG, { contentType: 'image/png' })).rejects.toMatchObject(storageDenied);
     }, 20000);
+
+    it('keeps one file per picture number whatever its format, so a folder never holds more than the limit', async () => {
+      const { author } = clients;
+      const folder = `post-images/${author.uid}/${newId()}`;
+      const formats = Object.entries(PICTURE_TYPES);
+      const tryUpload = (name: string, contentType: string) => {
+        uploads.push(`${folder}/${name}`);
+        return uploadBytes(ref(author.storage, `${folder}/${name}`), PNG, { contentType })
+          .catch((err: { code?: string }) => { if (err?.code !== storageDenied.code) throw err; });
+      };
+      // For each number: the number alone sent as every picture type, then the
+      // number with each picture format's extension.
+      for (let n = 1; n <= MAX_PICTURES_PER_POST; n++) {
+        for (const [contentType] of formats) await tryUpload(`${n}`, contentType);
+        for (const [contentType, extension] of formats) await tryUpload(`${n}.${extension}`, contentType);
+      }
+      const listed = await fetch(`${STORAGE_REST}?prefix=${encodeURIComponent(`${folder}/`)}`, { headers: OWNER });
+      expect(listed.ok).toBe(true);
+      const stored: string[] = ((await listed.json()).items ?? []).map((item: { name: string }) => item.name.slice(folder.length + 1));
+      const numbers = stored.map(name => name.split('.')[0]).sort((a, b) => Number(a) - Number(b));
+      expect(numbers).toEqual(Array.from({ length: MAX_PICTURES_PER_POST }, (_, i) => `${i + 1}`));
+    });
 
     it("lets an organizer remove a member's pictures, and no other member", async () => {
       const { author, member, organizer } = clients;
-      const p = path(author.uid!, newId(), '1.png');
+      const p = path(author.uid!, newId(), '1');
       uploads.push(p);
       await uploadBytes(ref(author.storage, p), PNG, { contentType: 'image/png' });
       await expect(deleteObject(ref(member.storage, p))).rejects.toMatchObject(storageDenied);

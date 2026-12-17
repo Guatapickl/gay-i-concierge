@@ -34,6 +34,22 @@ export const MAX_PICTURE_BYTES = 5 * 1024 * 1024;
  */
 export const MAX_PICTURES_PER_POST = 10;
 
+/**
+ * A post's pictures are the files named 1 to MAX_PICTURES_PER_POST in its
+ * folder: the name is the number alone, and the format lives in the file's
+ * content type and bytes. So each number has one possible file, and since
+ * storage.rules allows only these names and never replaces a stored file, a
+ * post's folder holds at most MAX_PICTURES_PER_POST files.
+ */
+export function pictureFileName(index: number): string {
+  return `${index + 1}`;
+}
+
+/** Whether a name is one of a post's picture files (see pictureFileName). */
+export function isPictureFileName(name: string): boolean {
+  return /^[1-9][0-9]*$/.test(name) && Number(name) <= MAX_PICTURES_PER_POST;
+}
+
 export const PICTURE_TYPE_LIST = 'JPEG, PNG, GIF or WebP';
 
 /** The format named by a file's first bytes, or null. Needs the first 12 bytes. */

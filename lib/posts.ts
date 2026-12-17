@@ -1,6 +1,7 @@
 import { addDoc, deleteDoc, doc, getDoc, getDocs, limit as qLimit, orderBy, query, serverTimestamp, setDoc, startAfter, Timestamp, updateDoc, where, type QueryConstraint } from 'firebase/firestore';
 import { chunk, col, getRow, listRows, nowIso, payloadOf, ref, rowOf, toIso } from './firebase/db';
 import { getMemberProfile } from './directory';
+import { isPictureFileName } from './picture-files';
 import type { Post, PostComment, PostImage, PostKind, FeedPost, Event } from '@/types/supabase';
 
 /** post_reactions doc id: mirrors the Postgres (post_id, user_id, emoji) unique key. */
@@ -288,7 +289,7 @@ export function postImagePaths(post: Pick<Post, 'id' | 'author_user_id' | 'image
   if (!post.author_user_id || post.author_user_id.includes('/') || post.id.includes('/')) return [];
   return (post.images ?? [])
     .map(image => image.name)
-    .filter(name => /^[A-Za-z0-9_-]+\.(?:jpg|png|gif|webp)$/.test(name))
+    .filter(isPictureFileName)
     .map(name => `post-images/${post.author_user_id}/${post.id}/${name}`);
 }
 

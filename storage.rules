@@ -11,14 +11,16 @@ service firebase.storage {
         && firestore.exists(/databases/(default)/documents/app_admins/$(request.auth.uid));
     }
 
-    // Photos and screenshots on posts: post-images/{author uid}/{post id}/{n}.{type}.
+    // Photos and screenshots on posts: post-images/{author uid}/{post id}/{n}.
     // Signed-in members may read them; only the author may add them; the author
     // or an organizer may remove them, as with the post itself.
-    // Files are named 1 to 10, as lib/post-pictures.ts names them: 10 is
-    // lib/picture-files.ts MAX_PICTURES_PER_POST (stated cost), so one post's
-    // folder holds at most 10 files. Storage counts any upload as a create, so
-    // resource == null keeps a stored picture from being swapped after posting
-    // (the site uploads to a new post id on every attempt).
+    // A file's name is its number alone, 1 to 10, as lib/picture-files.ts
+    // pictureFileName names them; 10 is MAX_PICTURES_PER_POST there (stated
+    // cost). The format is in the content type, not the name, so each number
+    // has one possible file. Storage counts any upload as a create, so
+    // resource == null keeps a stored picture from being replaced, in any
+    // format, and one post's folder holds at most 10 files (the site uploads to
+    // a new post id on every attempt).
     // 5 * 1024 * 1024 is lib/picture-files.ts MAX_PICTURE_BYTES: the 5 MB image
     // limit from Firebase's own rules guide ("Only allow uploads of any image
     // file that's less than 5MB", firebase.google.com/docs/storage/security/rules-conditions).
@@ -27,7 +29,7 @@ service firebase.storage {
       allow create: if request.auth != null
         && request.auth.uid == userId
         && resource == null
-        && fileName.matches('(10|[1-9])[.](jpg|png|gif|webp)')
+        && fileName.matches('(10|[1-9])')
         && request.resource.size <= 5 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|png|gif|webp)');
       allow delete: if request.auth != null && (request.auth.uid == userId || isOrganizer());

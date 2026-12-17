@@ -391,10 +391,10 @@ try {
   const storedLink = stored.find(p => p.id === linkPost.id), storedWritten = stored.find(p => p.id === writtenId);
   note('stored-posts', { count: stored.length, link: storedLink, written: storedWritten });
   assert('stored-posts', storedLink.kind === 'link' && storedLink.link_url === LINK_PAGE && same(storedLink.tools, ['Firebase', 'TypeScript']) && storedLink.wants_advice === true && storedLink.can_demo === false && same(storedLink.images, []) && storedLink.author_user_id === seeded.authorUid, 'the stored link post');
-  assert('stored-posts', storedWritten.kind === 'write' && storedWritten.link_url === null && same(storedWritten.tools, ['Claude', 'Python']) && storedWritten.wants_advice === true && storedWritten.can_demo === true && storedWritten.images?.length === 1 && storedWritten.images[0].name === '1.png' && storedWritten.images[0].width === 640 && storedWritten.images[0].height === 360 && storedWritten.is_announcement === false && storedWritten.is_pinned === false, 'the stored written post');
+  assert('stored-posts', storedWritten.kind === 'write' && storedWritten.link_url === null && same(storedWritten.tools, ['Claude', 'Python']) && storedWritten.wants_advice === true && storedWritten.can_demo === true && storedWritten.images?.length === 1 && storedWritten.images[0].name === '1' && storedWritten.images[0].width === 640 && storedWritten.images[0].height === 360 && storedWritten.is_announcement === false && storedWritten.is_pinned === false, 'the stored written post');
   const storedFiles = fixture('files', `post-images/${seeded.authorUid}/`, MARKER);
   note('stored-files', { files: storedFiles, uploadedFrom: photo.length });
-  assert('stored-files', storedFiles.length === 1 && storedFiles[0].name === `post-images/${seeded.authorUid}/${writtenId}/1.png` && storedFiles[0].contentType === 'image/png' && storedFiles[0].containsMarker === false && storedFiles[0].size < photo.length, 'one PNG, with its text metadata removed');
+  assert('stored-files', storedFiles.length === 1 && storedFiles[0].name === `post-images/${seeded.authorUid}/${writtenId}/1` && storedFiles[0].contentType === 'image/png' && storedFiles[0].containsMarker === false && storedFiles[0].size < photo.length, 'one PNG, with its text metadata removed');
   const previews = fixture('previews');
   note('stored-previews', { previews });
   const githubPreview = previews.find(p => p.url === LINK_PAGE), plainPreview = previews.find(p => p.url === PLAIN_PAGE);
