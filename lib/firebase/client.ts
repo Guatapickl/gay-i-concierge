@@ -8,6 +8,8 @@
 import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, GoogleAuthProvider, type Auth } from 'firebase/auth';
 import { getFirestore, connectFirestoreEmulator, type Firestore } from 'firebase/firestore';
+import { getStorage, connectStorageEmulator, type FirebaseStorage } from 'firebase/storage';
+import { storageBucketName } from './bucket';
 
 const config = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -31,4 +33,16 @@ if (process.env.NEXT_PUBLIC_FIREBASE_USE_EMULATOR === '1' && typeof window !== '
     connectFirestoreEmulator(db, '127.0.0.1', 8080);
     w.__fbEmu = true;
   }
+}
+
+let storageInstance: FirebaseStorage | null = null;
+
+/** Cloud Storage for Show and tell pictures, made on first use (the storage emulator listens on firebase.json's port 9199). */
+export function clientStorage(): FirebaseStorage {
+  if (storageInstance) return storageInstance;
+  storageInstance = getStorage(app(), `gs://${storageBucketName()}`);
+  if (process.env.NEXT_PUBLIC_FIREBASE_USE_EMULATOR === '1' && typeof window !== 'undefined') {
+    connectStorageEmulator(storageInstance, '127.0.0.1', 9199);
+  }
+  return storageInstance;
 }

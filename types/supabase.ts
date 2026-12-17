@@ -74,18 +74,35 @@ export type Rsvp = {
   updated_at?: string | null;
 };
 
+/** A photo or screenshot on a post: a file in post-images/{author_user_id}/{post id}/. */
+export type PostImage = {
+  name: string;
+  width: number | null;
+  height: number | null;
+};
+
+/** 'link' shares an address made elsewhere (link_url); 'write' is written on the site. */
+export type PostKind = 'link' | 'write';
+
 /**
- * Newsfeed post (announcement, recap, or general member post).
+ * Show and tell post (member work, organizer announcement, or meeting recap).
+ * Fields marked optional are missing on posts written before Show and tell.
  */
 export type Post = {
   id: string;
   author_user_id: string;
   title: string | null;
   body: string;
+  kind?: PostKind;
+  link_url?: string | null;
+  tools?: string[];
+  wants_advice?: boolean;
+  can_demo?: boolean;
+  images?: PostImage[];
   event_id: string | null;
   is_announcement: boolean;
   is_pinned: boolean;
-  /** Communication Hub channel id (general/models/events/papers/random/…). Null = legacy member feed post. */
+  /** Communication Hub channel id on posts written in the old Hub (general/models/events/papers/random). */
   channel?: string | null;
   created_at: string;
   updated_at: string;
@@ -150,6 +167,9 @@ export type PostReaction = {
 export type FeedPost = Post & {
   author_name: string | null;
   comment_count: number;
+  /** Newest comment's time and author, for the "new replies" marker. */
+  latest_comment_at?: string | null;
+  latest_commenter_id?: string | null;
   reactions: { emoji: string; count: number; mine: boolean }[];
   event?: Pick<Event, 'id' | 'title' | 'event_datetime'> | null;
 };

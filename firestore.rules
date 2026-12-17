@@ -70,9 +70,9 @@ service cloud.firestore {
     }
     match /alerts_confirmations/{id} { allow read, write: if false; }
 
-    // ---- announcements / resources
+    // ---- announcements (retired: organizer news is now an announcement post) / resources
     match /announcements/{id} {
-      allow read: if true;
+      allow read: if signedIn();
       allow write: if isAdmin();
     }
     match /resources/{id} {
@@ -81,13 +81,48 @@ service cloud.firestore {
       allow update, delete: if owns('owner_user_id') || isAdmin();
     }
 
-    // ---- communication hub
+    // ---- Show and tell: posts, comments, reactions; signed-in members only.
+    // Hub channels are retired; chat_channels stays readable for old posts' channel ids.
     match /chat_channels/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    // Only organizers (app_admins) may announce or pin. The tool and picture
+    // counts are MAX_TOOLS_PER_POST (20, lib/posts.ts, GitHub's documented topic
+    // limit) and MAX_PICTURES_PER_POST (10, lib/picture-files.ts, stated cost).
+    function organizerFlagsUnset(data) {
+      return data.get('is_announcement', false) == false && data.get('is_pinned', false) == false;
+    }
+    function postListsWithinLimits(data) {
+      return data.get('tools', []) is list && data.get('tools', []).size() <= 20
+        && data.get('images', []) is list && data.get('images', []).size() <= 10;
+    }
+    // A link post's address must be a web address (the page also checks before showing it).
+    function linkIsWeb(data) {
+      return data.get('link_url', null) == null
+        || (data.link_url is string && data.link_url.matches('https?://[^\\s]+'));
+    }
+    function validNewPost(data) {
+      return data.title is string && data.title.trim().size() > 0
+        && data.body is string
+        && data.get('kind', 'write') in ['link', 'write']
+        && data.get('wants_advice', false) is bool
+        && data.get('can_demo', false) is bool
+        && linkIsWeb(data)
+        && postListsWithinLimits(data);
+    }
     match /posts/{id} {
       allow read: if signedIn();
-      allow create: if willOwn('author_user_id');
-      allow update, delete: if owns('author_user_id') || isAdmin();
+      allow create: if willOwn('author_user_id')
+        && validNewPost(request.resource.data)
+        && (organizerFlagsUnset(request.resource.data) || isAdmin());
+      // Authors may change their own content, never who wrote it, when, or the organizer flags.
+      allow update: if (owns('author_user_id')
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['author_user_id', 'created_at', 'is_announcement', 'is_pinned'])
+          && linkIsWeb(request.resource.data)
+          && postListsWithinLimits(request.resource.data))
+        || isAdmin();
+      allow delete: if owns('author_user_id') || isAdmin();
     }
+    // Link previews the server fetched (lib/link-preview.ts); Admin SDK only.
+    match /link_previews/{id} { allow read, write: if false; }
     match /post_comments/{id} {
       allow read: if signedIn();
       allow create: if willOwn('author_user_id');

@@ -1,0 +1,7 @@
+[
+  {
+    "origin": ["https://gayiclub.com"],
+    "method": ["GET"],
+    "maxAgeSeconds": 3600
+  }
+]
