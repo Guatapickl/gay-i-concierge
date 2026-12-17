@@ -1,86 +1,86 @@
 {
   "base": "http://localhost:4193",
-  "startedAt": "2026-12-17T22:33:39.276Z",
+  "startedAt": "2026-12-17T23:30:33.051Z",
   "previewResponses": [
     {
       "url": "https://github.com/firebase/firebase-js-sdk/releases",
       "status": 200,
-      "at": "2026-12-17T22:33:43.470Z"
+      "at": "2026-12-17T23:30:37.468Z"
     },
     {
       "url": "https://github.com/firebase/firebase-js-sdk",
       "status": 200,
-      "at": "2026-12-17T22:33:46.061Z"
+      "at": "2026-12-17T23:30:40.206Z"
     },
     {
       "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
       "status": 200,
-      "at": "2026-12-17T22:33:49.698Z"
+      "at": "2026-12-17T23:30:43.888Z"
     },
     {
       "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
       "status": 200,
-      "at": "2026-12-17T22:33:55.514Z"
+      "at": "2026-12-17T23:30:49.734Z"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-17T23:30:50.490Z"
     },
     {
       "url": "https://github.com/firebase/firebase-js-sdk",
       "status": 200,
-      "at": "2026-12-17T22:33:56.227Z"
-    },
-    {
-      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-      "status": 200,
-      "at": "2026-12-17T22:33:56.228Z"
+      "at": "2026-12-17T23:30:50.491Z"
     },
     {
       "url": "https://github.com/firebase/firebase-js-sdk/releases",
       "status": 200,
-      "at": "2026-12-17T22:33:56.229Z"
+      "at": "2026-12-17T23:30:50.492Z"
     },
     {
       "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
       "status": 200,
-      "at": "2026-12-17T22:33:57.153Z"
-    },
-    {
-      "url": "https://github.com/firebase/firebase-js-sdk",
-      "status": 200,
-      "at": "2026-12-17T22:33:57.153Z"
+      "at": "2026-12-17T23:30:51.380Z"
     },
     {
       "url": "https://github.com/firebase/firebase-js-sdk/releases",
       "status": 200,
-      "at": "2026-12-17T22:33:57.154Z"
-    },
-    {
-      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-      "status": 200,
-      "at": "2026-12-17T22:33:59.087Z"
+      "at": "2026-12-17T23:30:51.380Z"
     },
     {
       "url": "https://github.com/firebase/firebase-js-sdk",
       "status": 200,
-      "at": "2026-12-17T22:33:59.096Z"
+      "at": "2026-12-17T23:30:51.381Z"
     },
     {
       "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
       "status": 200,
-      "at": "2026-12-17T22:34:03.421Z"
+      "at": "2026-12-17T23:30:53.207Z"
     },
     {
       "url": "https://github.com/firebase/firebase-js-sdk",
       "status": 200,
-      "at": "2026-12-17T22:34:06.555Z"
+      "at": "2026-12-17T23:30:53.209Z"
     },
     {
       "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
       "status": 200,
-      "at": "2026-12-17T22:34:06.556Z"
+      "at": "2026-12-17T23:30:57.704Z"
+    },
+    {
+      "url": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200,
+      "at": "2026-12-17T23:31:01.525Z"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-17T23:31:01.525Z"
     },
     {
       "url": "https://github.com/firebase/firebase-js-sdk/releases",
       "status": 200,
-      "at": "2026-12-17T22:34:06.556Z"
+      "at": "2026-12-17T23:31:01.527Z"
     }
   ],
   "console": [],
@@ -88,12 +88,12 @@
     {
       "step": "seed",
       "legacy": {
-        "hubWithAddress": "DNQPoHsJrgvxtle39a8N",
-        "hubPlain": "xENUatVCLqp51CFpAirF",
-        "feedRecap": "NzutaIQmQqwkSSxMPHGE",
-        "announcement": "I27tEMQAOwZQeekPGxuj"
+        "hubWithAddress": "uXGhNsILqee1uKT3MNWR",
+        "hubPlain": "wsmob1WkqqpWeLW3v8J9",
+        "feedRecap": "izd70cHQTTFIIJs9D310",
+        "announcement": "69tSx1zpuRZAu9EAmJ3b"
       },
-      "upcomingEventId": "GudffeEUgBY8f9ufmrr2"
+      "upcomingEventId": "z4NnzMjkJbKOoWjzQ4ZE"
     },
     {
       "step": "old-pages-signed-out",
@@ -126,7 +126,7 @@
       },
       "post": {
         "status": 307,
-        "location": "/auth/sign-in?next=%2Fshow-and-tell%2FxENUatVCLqp51CFpAirF"
+        "location": "/auth/sign-in?next=%2Fshow-and-tell%2Fwsmob1WkqqpWeLW3v8J9"
       }
     },
     {
@@ -144,13 +144,13 @@
       "step": "existing-posts",
       "count": 4,
       "order": [
-        "I27tEMQAOwZQeekPGxuj",
-        "DNQPoHsJrgvxtle39a8N",
-        "xENUatVCLqp51CFpAirF",
-        "NzutaIQmQqwkSSxMPHGE"
+        "69tSx1zpuRZAu9EAmJ3b",
+        "uXGhNsILqee1uKT3MNWR",
+        "wsmob1WkqqpWeLW3v8J9",
+        "izd70cHQTTFIIJs9D310"
       ],
       "first": {
-        "id": "I27tEMQAOwZQeekPGxuj",
+        "id": "69tSx1zpuRZAu9EAmJ3b",
         "heading": {
           "level": "h2",
           "text": "Welcome to the club"
@@ -169,7 +169,7 @@
         "canPin": false
       },
       "hubWithAddress": {
-        "id": "DNQPoHsJrgvxtle39a8N",
+        "id": "uXGhNsILqee1uKT3MNWR",
         "heading": null,
         "text": "Has anyone tried running the new open-weight coding models locally? The release notes are at https://github.com/firebase/firebase-js-sdk/releases and I would lo",
         "badges": [
@@ -224,7 +224,7 @@
     },
     {
       "step": "link-post",
-      "id": "AD0sxU9elpRYKP9Tcv21",
+      "id": "gTbF3e4xkgfw5QkyxubU",
       "heading": {
         "level": "h2",
         "text": "GitHub - firebase/firebase-js-sdk: Firebase Javascript SDK"
@@ -243,7 +243,7 @@
         "picture": true
       },
       "text": "GitHub - firebase/firebase-js-sdk: Firebase Javascript SDKAAvery Testerjust nowAsking for adviceHow they keep offline writes in order is worth a look before we ",
-      "secondsToAppear": 0.156
+      "secondsToAppear": 0.155
     },
     {
       "step": "picture-refusals",
@@ -262,7 +262,7 @@
     },
     {
       "step": "written-post",
-      "id": "VHPIg0sagz2MGuY6Xlmn",
+      "id": "qJxwFoM253jluKH3MplC",
       "heading": {
         "level": "h2",
         "text": "Kitchen inventory bot, week two"
@@ -299,7 +299,7 @@
         {
           "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
           "status": 200,
-          "at": "2026-12-17T22:33:49.698Z"
+          "at": "2026-12-17T23:30:43.888Z"
         }
       ]
     },
@@ -316,20 +316,20 @@
     {
       "step": "filters",
       "advice": [
-        "VHPIg0sagz2MGuY6Xlmn",
-        "AD0sxU9elpRYKP9Tcv21"
+        "qJxwFoM253jluKH3MplC",
+        "gTbF3e4xkgfw5QkyxubU"
       ],
       "demos": [
-        "VHPIg0sagz2MGuY6Xlmn"
+        "qJxwFoM253jluKH3MplC"
       ],
       "announcements": [
-        "I27tEMQAOwZQeekPGxuj"
+        "69tSx1zpuRZAu9EAmJ3b"
       ],
       "recaps": [
-        "NzutaIQmQqwkSSxMPHGE"
+        "izd70cHQTTFIIJs9D310"
       ],
       "toolFirebase": [
-        "AD0sxU9elpRYKP9Tcv21"
+        "gTbF3e4xkgfw5QkyxubU"
       ]
     },
     {
@@ -361,7 +361,7 @@
       "heading": "Show and tell",
       "posts": [
         {
-          "id": "VHPIg0sagz2MGuY6Xlmn",
+          "id": "qJxwFoM253jluKH3MplC",
           "heading": {
             "level": "h3",
             "text": "Kitchen inventory bot, week two"
@@ -369,7 +369,7 @@
           "preview": "plain"
         },
         {
-          "id": "AD0sxU9elpRYKP9Tcv21",
+          "id": "gTbF3e4xkgfw5QkyxubU",
           "heading": {
             "level": "h3",
             "text": "GitHub - firebase/firebase-js-sdk: Firebase Javascript SDK"
@@ -377,7 +377,7 @@
           "preview": "card"
         },
         {
-          "id": "xENUatVCLqp51CFpAirF",
+          "id": "wsmob1WkqqpWeLW3v8J9",
           "heading": null,
           "preview": null
         }
@@ -398,15 +398,15 @@
     },
     {
       "step": "post-page",
-      "path": "/show-and-tell/VHPIg0sagz2MGuY6Xlmn",
+      "path": "/show-and-tell/qJxwFoM253jluKH3MplC",
       "heading": "Kitchen inventory bot, week two"
     },
     {
       "step": "stored-posts",
       "count": 6,
       "link": {
-        "id": "AD0sxU9elpRYKP9Tcv21",
-        "author_user_id": "vpmjc6eubuA0QFdxyVbUPPL7bpzU",
+        "id": "gTbF3e4xkgfw5QkyxubU",
+        "author_user_id": "AhEcQ3ZWyNYveFrcIbSgCQ8XAvlu",
         "title": "GitHub - firebase/firebase-js-sdk: Firebase Javascript SDK",
         "kind": "link",
         "link_url": "https://github.com/firebase/firebase-js-sdk",
@@ -440,8 +440,8 @@
         ]
       },
       "written": {
-        "id": "VHPIg0sagz2MGuY6Xlmn",
-        "author_user_id": "vpmjc6eubuA0QFdxyVbUPPL7bpzU",
+        "id": "qJxwFoM253jluKH3MplC",
+        "author_user_id": "AhEcQ3ZWyNYveFrcIbSgCQ8XAvlu",
         "title": "Kitchen inventory bot, week two",
         "kind": "write",
         "link_url": null,
@@ -453,7 +453,7 @@
         "can_demo": true,
         "images": [
           {
-            "name": "1.png",
+            "name": "1",
             "width": 640,
             "height": 360
           }
@@ -485,7 +485,7 @@
       "step": "stored-files",
       "files": [
         {
-          "name": "post-images/vpmjc6eubuA0QFdxyVbUPPL7bpzU/VHPIg0sagz2MGuY6Xlmn/1.png",
+          "name": "post-images/AhEcQ3ZWyNYveFrcIbSgCQ8XAvlu/qJxwFoM253jluKH3MplC/1",
           "size": 31661,
           "contentType": "image/png",
           "signature": "89504e470d0a1a0a",
@@ -674,7 +674,7 @@
     {
       "step": "organizer",
       "first": {
-        "id": "np8Lq3Yaxmi3KS7eCk9v",
+        "id": "1aiBeVrXsTvPJYdrDn9u",
         "heading": {
           "level": "h2",
           "text": "Doors open at 6:30 for the January meetup"
@@ -687,7 +687,7 @@
         "preview": null,
         "bodyLinks": [],
         "pictures": [],
-        "eventLink": "/events/GudffeEUgBY8f9ufmrr2",
+        "eventLink": "/events/z4NnzMjkJbKOoWjzQ4ZE",
         "commentsButton": "0 comments",
         "reactions": [],
         "canPin": true
@@ -730,6 +730,6 @@
     }
   ],
   "result": "pass",
-  "serverLogTail": "   ▲ Next.js 16.0.10\n   - Local:         http://localhost:4193\n   - Network:       http://127.0.2.2:4193\n\n ✓ Starting...\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`\n ✓ Ready in 354ms\n",
-  "finishedAt": "2026-12-17T22:34:19.980Z"
+  "serverLogTail": "   ▲ Next.js 16.0.10\n   - Local:         http://localhost:4193\n   - Network:       http://127.0.2.2:4193\n\n ✓ Starting...\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`\n ✓ Ready in 520ms\n",
+  "finishedAt": "2026-12-17T23:31:14.902Z"
 }
