@@ -1,0 +1,20 @@
+{
+ "previews": [
+  {
+   "key": "e610774fd0e92c1f211f1ce2627151393e673482d68e7d006d26229a1866ef3f",
+   "status": "ok",
+   "created_at": "2026-12-18T00:11:56.009Z",
+   "image_path": "link-previews/e610774fd0e92c1f211f1ce2627151393e673482d68e7d006d26229a1866ef3f.jpg",
+   "hasTitle": true,
+   "addressInExistingPosts": 1
+  }
+ ],
+ "files": [
+  {
+   "name": "link-previews/e610774fd0e92c1f211f1ce2627151393e673482d68e7d006d26229a1866ef3f.jpg",
+   "contentType": "image/jpeg",
+   "size": 116966,
+   "created": "2026-12-18T00:11:55.995Z"
+  }
+ ]
+}

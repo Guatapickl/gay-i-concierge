@@ -1,0 +1,1030 @@
+{
+  "origin": "https://gayiclub.com",
+  "accounts": {
+    "member": "qa-release-member-1797552700497",
+    "organizer": "qa-release-organizer-1797552700497"
+  },
+  "startedAt": "2026-12-18T00:11:40.497Z",
+  "steps": [
+    {
+      "step": "counts-before",
+      "at": "2026-12-18T00:11:43.206Z",
+      "accounts": 15,
+      "qaAccounts": [],
+      "profiles": 15,
+      "organizers": 1,
+      "posts": 2,
+      "postIdsSha256": "0de63fa645b5bd15da90fe6b76eba387c6d8b4a1169baf8847a8087cfc06f64d",
+      "comments": 0,
+      "reactions": 0,
+      "linkPreviews": 0,
+      "pictureFiles": 0,
+      "previewPictureFiles": 0,
+      "mail": {
+        "total": 146,
+        "byStatus": {
+          "cancelled": 7,
+          "failed": 7,
+          "sent": 132
+        }
+      }
+    },
+    {
+      "step": "signed-out-old-addresses-redirect",
+      "at": "2026-12-18T00:11:45.551Z",
+      "pass": true,
+      "/chat": {
+        "status": 307,
+        "location": "/show-and-tell"
+      },
+      "/chat/general": {
+        "status": 307,
+        "location": "/show-and-tell"
+      },
+      "/feed": {
+        "status": 307,
+        "location": "/show-and-tell"
+      },
+      "/feed/old-id": {
+        "status": 307,
+        "location": "/show-and-tell"
+      },
+      "/announcements": {
+        "status": 307,
+        "location": "/show-and-tell?filter=announcements"
+      },
+      "/announcements/old-id": {
+        "status": 307,
+        "location": "/show-and-tell?filter=announcements"
+      }
+    },
+    {
+      "step": "signed-out-stream-asks-for-sign-in",
+      "at": "2026-12-18T00:11:45.926Z",
+      "pass": true,
+      "stream": {
+        "status": 307,
+        "location": "/auth/sign-in?next=%2Fshow-and-tell"
+      },
+      "filtered": {
+        "status": 307,
+        "location": "/auth/sign-in?next=%2Fshow-and-tell%3Ffilter%3Dannouncements"
+      }
+    },
+    {
+      "step": "signed-out-preview-service-401",
+      "at": "2026-12-18T00:11:46.048Z",
+      "pass": false,
+      "status": 401,
+      "cacheControl": "no-store"
+    },
+    {
+      "step": "signed-out-data-refused",
+      "at": "2026-12-18T00:11:47.229Z",
+      "pass": true,
+      "posts": 403,
+      "post_comments": 403,
+      "post_reactions": 403,
+      "link_previews": 403,
+      "storageListPictures": 403,
+      "storageListPreviews": 403
+    },
+    {
+      "step": "temp-account-created-without-email",
+      "at": "2026-12-18T00:11:47.840Z",
+      "pass": true,
+      "uid": "qa-release-member-1797552700497",
+      "hasEmail": false,
+      "hasPhone": false,
+      "hasDisplayName": false,
+      "signInProviders": 0
+    },
+    {
+      "step": "temp-account-created-without-email",
+      "at": "2026-12-18T00:11:48.376Z",
+      "pass": true,
+      "uid": "qa-release-organizer-1797552700497",
+      "hasEmail": false,
+      "hasPhone": false,
+      "hasDisplayName": false,
+      "signInProviders": 0
+    },
+    {
+      "step": "temp-organizer-marker-created",
+      "at": "2026-12-18T00:11:48.552Z",
+      "doc": "app_admins/qa-release-organizer-1797552700497"
+    },
+    {
+      "step": "signed-in-with-session-cookie",
+      "at": "2026-12-18T00:11:53.788Z",
+      "pass": true,
+      "uid": "qa-release-member-1797552700497",
+      "signIn": {
+        "ok": true,
+        "uid": "qa-release-member-1797552700497",
+        "hasEmail": false,
+        "sessionStatus": 200,
+        "sessionBody": {
+          "ok": true
+        }
+      },
+      "sessionCookie": {
+        "present": true,
+        "httpOnly": true,
+        "secure": true
+      }
+    },
+    {
+      "step": "member-sees-every-existing-post",
+      "at": "2026-12-18T00:11:55.960Z",
+      "pass": true,
+      "existingPosts": 2,
+      "cardsShown": 2,
+      "existingIdsSha256": "0de63fa645b5bd15da90fe6b76eba387c6d8b4a1169baf8847a8087cfc06f64d",
+      "cards": [
+        {
+          "titledInFirestore": false,
+          "heading": null,
+          "leadingTextLength": 210,
+          "bodyLinks": 1,
+          "pictures": 0,
+          "commentsButton": "0 comments",
+          "reactions": 0,
+          "canDelete": false,
+          "canPin": false
+        },
+        {
+          "titledInFirestore": false,
+          "heading": null,
+          "leadingTextLength": 371,
+          "bodyLinks": 0,
+          "pictures": 0,
+          "commentsButton": "0 comments",
+          "reactions": 0,
+          "canDelete": false,
+          "canPin": false
+        }
+      ]
+    },
+    {
+      "step": "untitled-posts-lead-with-their-text",
+      "at": "2026-12-18T00:11:55.960Z",
+      "pass": true,
+      "untitled": 2
+    },
+    {
+      "step": "member-cannot-delete-or-pin-others-posts",
+      "at": "2026-12-18T00:11:55.961Z",
+      "pass": true
+    },
+    {
+      "step": "no-navigation-link-to-a-removed-page",
+      "at": "2026-12-18T00:11:55.961Z",
+      "pass": true,
+      "linksToRemovedPages": []
+    },
+    {
+      "step": "composer-preview-card-with-picture-and-fetched-title",
+      "at": "2026-12-18T00:11:57.378Z",
+      "pass": true,
+      "fetchedTitle": "GitHub - firebase/firebase-js-sdk: Firebase Javascript SDK",
+      "previewResponses": [
+        {
+          "address": "https://github.com/firebase/firebase-js-sdk",
+          "status": 200,
+          "at": "2026-12-18T00:11:56.951Z"
+        }
+      ]
+    },
+    {
+      "step": "member-cannot-announce-or-pin",
+      "at": "2026-12-18T00:11:57.387Z",
+      "pass": true,
+      "announcement": false,
+      "pin": false
+    },
+    {
+      "step": "link-post-shows-title-and-safe-preview-card",
+      "at": "2026-12-18T00:11:58.500Z",
+      "pass": true,
+      "id": "v9IdIYhQSAZOVs06bm59",
+      "heading": {
+        "level": "h2",
+        "text": "Release check: a shared link (test post, removed in a few minutes)"
+      },
+      "preview": {
+        "kind": "card",
+        "href": "https://github.com/firebase/firebase-js-sdk",
+        "target": "_blank",
+        "rel": "noopener noreferrer nofollow ugc",
+        "picture": true
+      },
+      "badges": [
+        "#Firebase"
+      ]
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-12-18T00:11:59.493Z",
+      "name": "live-1-link-post.png"
+    },
+    {
+      "step": "photo-post-shows-title-photo-and-safe-link",
+      "at": "2026-12-18T00:12:02.247Z",
+      "pass": true,
+      "id": "pXfMpYXSKT4imqgI7Yt5",
+      "heading": {
+        "level": "h2",
+        "text": "Release check: a photo post (test post, removed in a few minutes)"
+      },
+      "pictures": [
+        {
+          "alt": "Picture from Release check: a photo post (test post, removed in a few minutes)",
+          "blob": true
+        }
+      ],
+      "bodyLinks": [
+        {
+          "href": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+          "target": "_blank",
+          "rel": "noopener noreferrer nofollow ugc"
+        }
+      ]
+    },
+    {
+      "step": "page-without-a-preview-stays-a-plain-link",
+      "at": "2026-12-18T00:12:02.247Z",
+      "pass": true,
+      "preview": {
+        "kind": "plain",
+        "href": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+        "target": "_blank",
+        "rel": "noopener noreferrer nofollow ugc",
+        "picture": false
+      },
+      "previewResponses": [
+        {
+          "address": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+          "status": 200,
+          "at": "2026-12-18T00:12:01.279Z"
+        }
+      ]
+    },
+    {
+      "step": "stored-posts-have-titles-and-server-times",
+      "at": "2026-12-18T00:12:02.804Z",
+      "pass": true,
+      "link": {
+        "title": "Release check: a shared link (test post, removed in a few minutes)",
+        "kind": "link",
+        "link_url": "https://github.com/firebase/firebase-js-sdk"
+      },
+      "photo": {
+        "title": "Release check: a photo post (test post, removed in a few minutes)",
+        "kind": "write",
+        "images": [
+          {
+            "name": "1",
+            "width": 640,
+            "height": 360
+          }
+        ],
+        "createdAt": "2026-12-18T00:12:00.403Z"
+      }
+    },
+    {
+      "step": "stored-photo-is-a-png-without-its-text-marker",
+      "at": "2026-12-18T00:12:02.804Z",
+      "pass": true,
+      "files": [
+        {
+          "name": "post-images/qa-release-member-1797552700497/pXfMpYXSKT4imqgI7Yt5/1",
+          "contentType": "image/png",
+          "size": 31661,
+          "containsMarker": false,
+          "png": true
+        }
+      ],
+      "uploadedBytes": 31715
+    },
+    {
+      "step": "pictures-members-only-and-never-listed",
+      "at": "2026-12-18T00:12:04.386Z",
+      "pass": true,
+      "previewImagePath": "link-previews/f19b60007d810b98d1fcc5ab40c82d5ca840af12d06dde2fca26dbfc1fbaf3f8.png",
+      "member": {
+        "ok": true,
+        "value": {
+          "photo": {
+            "status": 200,
+            "bytes": 31661,
+            "pictureBytes": "89504e47"
+          },
+          "previewPicture": {
+            "status": 200,
+            "bytes": 47121,
+            "pictureBytes": "89504e47"
+          },
+          "list": 403
+        }
+      },
+      "signedOut": {
+        "photo": 403,
+        "previewPicture": 403
+      }
+    },
+    {
+      "step": "comment-saved-with-a-safe-link",
+      "at": "2026-12-18T00:12:05.102Z",
+      "pass": true,
+      "commentLink": {
+        "target": "_blank",
+        "rel": "noopener noreferrer nofollow ugc"
+      }
+    },
+    {
+      "step": "comment-and-reaction-stored",
+      "at": "2026-12-18T00:12:07.246Z",
+      "pass": true,
+      "comments": 1,
+      "reactions": [
+        "pXfMpYXSKT4imqgI7Yt5_qa-release-member-1797552700497_👍"
+      ]
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-12-18T00:12:08.247Z",
+      "name": "live-2-photo-post-with-comment.png"
+    },
+    {
+      "step": "post-page-shows-title-and-comment",
+      "at": "2026-12-18T00:12:10.335Z",
+      "pass": true,
+      "path": "/show-and-tell/pXfMpYXSKT4imqgI7Yt5"
+    },
+    {
+      "step": "profile-lists-the-members-posts-with-titles",
+      "at": "2026-12-18T00:12:12.090Z",
+      "pass": true,
+      "posts": [
+        {
+          "id": "pXfMpYXSKT4imqgI7Yt5",
+          "heading": {
+            "level": "h3",
+            "text": "Release check: a photo post (test post, removed in a few minutes)"
+          }
+        },
+        {
+          "id": "v9IdIYhQSAZOVs06bm59",
+          "heading": {
+            "level": "h3",
+            "text": "Release check: a shared link (test post, removed in a few minutes)"
+          }
+        }
+      ]
+    },
+    {
+      "step": "signed-in-old-addresses-land-on-the-stream",
+      "at": "2026-12-18T00:12:18.053Z",
+      "pass": true,
+      "/chat": {
+        "arrived": true,
+        "landedOn": "/show-and-tell",
+        "pressed": [
+          "All"
+        ],
+        "pass": true
+      },
+      "/feed": {
+        "arrived": true,
+        "landedOn": "/show-and-tell",
+        "pressed": [
+          "All"
+        ],
+        "pass": true
+      },
+      "/announcements": {
+        "arrived": true,
+        "landedOn": "/show-and-tell?filter=announcements",
+        "pressed": [
+          "Announcements"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "step": "member-deletes-own-post",
+      "at": "2026-12-18T00:12:20.786Z",
+      "pass": true,
+      "id": "v9IdIYhQSAZOVs06bm59"
+    },
+    {
+      "step": "signed-in-with-session-cookie",
+      "at": "2026-12-18T00:12:23.934Z",
+      "pass": true,
+      "uid": "qa-release-organizer-1797552700497",
+      "signIn": {
+        "ok": true,
+        "uid": "qa-release-organizer-1797552700497",
+        "hasEmail": false,
+        "sessionStatus": 200,
+        "sessionBody": {
+          "ok": true
+        }
+      },
+      "sessionCookie": {
+        "present": true,
+        "httpOnly": true,
+        "secure": true
+      }
+    },
+    {
+      "step": "organizer-can-delete-and-pin-every-post",
+      "at": "2026-12-18T00:12:26.109Z",
+      "pass": true,
+      "posts": 3,
+      "composer": {
+        "announcement": true,
+        "pin": true
+      }
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-12-18T00:12:27.177Z",
+      "name": "live-3-organizer-view-of-the-photo-post.png"
+    },
+    {
+      "step": "organizer-removal-takes-the-post-and-its-picture",
+      "at": "2026-12-18T00:12:28.822Z",
+      "pass": true,
+      "id": "pXfMpYXSKT4imqgI7Yt5",
+      "pictureGone": true
+    },
+    {
+      "step": "only-site-writes-were-the-two-sign-ins",
+      "at": "2026-12-18T00:12:28.822Z",
+      "pass": true,
+      "nonGetApiRequests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/session",
+          "page": "/",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/session",
+          "page": "/",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "step": "no-page-logged-an-error",
+      "at": "2026-12-18T00:12:28.822Z",
+      "pass": true,
+      "errors": 0
+    },
+    {
+      "step": "removed",
+      "at": "2026-12-18T00:12:33.583Z",
+      "posts": [],
+      "comments": 1,
+      "reactions": 1,
+      "pictureFiles": [],
+      "previews": [
+        {
+          "key": "f19b60007d810b98d1fcc5ab40c82d5ca840af12d06dde2fca26dbfc1fbaf3f8",
+          "url": "https://github.com/firebase/firebase-js-sdk"
+        },
+        {
+          "key": "b0a7ba3817a5518b609f59cf294e1f585487af51d71ceb697ee2a722cd448b00",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+        }
+      ],
+      "previewPictureFiles": [
+        "link-previews/f19b60007d810b98d1fcc5ab40c82d5ca840af12d06dde2fca26dbfc1fbaf3f8.png"
+      ],
+      "organizer": true,
+      "profiles": 2,
+      "accounts": 2
+    },
+    {
+      "step": "everything-the-check-made-is-gone-and-counts-match-the-start",
+      "at": "2026-12-18T00:12:34.713Z",
+      "pass": false,
+      "before": {
+        "accounts": 15,
+        "qaAccounts": [],
+        "profiles": 15,
+        "organizers": 1,
+        "posts": 2,
+        "postIdsSha256": "0de63fa645b5bd15da90fe6b76eba387c6d8b4a1169baf8847a8087cfc06f64d",
+        "comments": 0,
+        "reactions": 0,
+        "linkPreviews": 0,
+        "pictureFiles": 0,
+        "previewPictureFiles": 0,
+        "mail": {
+          "total": 146,
+          "byStatus": {
+            "cancelled": 7,
+            "failed": 7,
+            "sent": 132
+          }
+        }
+      },
+      "after": {
+        "accounts": 15,
+        "qaAccounts": [],
+        "profiles": 15,
+        "organizers": 1,
+        "posts": 2,
+        "postIdsSha256": "0de63fa645b5bd15da90fe6b76eba387c6d8b4a1169baf8847a8087cfc06f64d",
+        "comments": 0,
+        "reactions": 0,
+        "linkPreviews": 1,
+        "pictureFiles": 0,
+        "previewPictureFiles": 1,
+        "mail": {
+          "total": 146,
+          "byStatus": {
+            "cancelled": 7,
+            "failed": 7,
+            "sent": 132
+          }
+        }
+      },
+      "accountsGone": true,
+      "chromeProfileDeleted": true
+    }
+  ],
+  "console": [],
+  "apiRequests": [
+    {
+      "method": "POST",
+      "path": "/api/auth/session",
+      "page": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell",
+      "address": "[address in an existing member post]",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell",
+      "address": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell",
+      "address": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell/pXfMpYXSKT4imqgI7Yt5",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell/pXfMpYXSKT4imqgI7Yt5",
+      "address": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell/pXfMpYXSKT4imqgI7Yt5",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/community/qa-release-member-1797552700497",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/community/qa-release-member-1797552700497",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/community/qa-release-member-1797552700497",
+      "address": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/community/qa-release-member-1797552700497",
+      "address": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/chat",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/chat",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/chat",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/chat",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/chat",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/chat",
+      "address": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/chat",
+      "address": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/chat",
+      "address": "[address in an existing member post]",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/feed",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/feed",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/feed",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/feed",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/feed",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/feed",
+      "address": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/feed",
+      "address": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/feed",
+      "address": "[address in an existing member post]",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/announcements",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/announcements",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/announcements",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/announcements",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/announcements",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell",
+      "address": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell",
+      "address": "[address in an existing member post]",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell",
+      "address": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/session",
+      "page": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell",
+      "address": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell",
+      "address": "[address in an existing member post]",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    }
+  ],
+  "previewResponses": [
+    {
+      "address": "[address in an existing member post]",
+      "status": 200,
+      "at": "2026-12-18T00:11:56.145Z"
+    },
+    {
+      "address": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200,
+      "at": "2026-12-18T00:11:56.951Z"
+    },
+    {
+      "address": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-18T00:12:01.279Z"
+    },
+    {
+      "address": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-18T00:12:09.252Z"
+    },
+    {
+      "address": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-18T00:12:11.351Z"
+    },
+    {
+      "address": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200,
+      "at": "2026-12-18T00:12:11.351Z"
+    },
+    {
+      "address": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-18T00:12:13.124Z"
+    },
+    {
+      "address": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200,
+      "at": "2026-12-18T00:12:13.127Z"
+    },
+    {
+      "address": "[address in an existing member post]",
+      "status": 200,
+      "at": "2026-12-18T00:12:13.184Z"
+    },
+    {
+      "address": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-18T00:12:15.249Z"
+    },
+    {
+      "address": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200,
+      "at": "2026-12-18T00:12:15.250Z"
+    },
+    {
+      "address": "[address in an existing member post]",
+      "status": 200,
+      "at": "2026-12-18T00:12:15.250Z"
+    },
+    {
+      "address": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200,
+      "at": "2026-12-18T00:12:19.063Z"
+    },
+    {
+      "address": "[address in an existing member post]",
+      "status": 200,
+      "at": "2026-12-18T00:12:19.069Z"
+    },
+    {
+      "address": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-18T00:12:19.075Z"
+    },
+    {
+      "address": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "status": 200,
+      "at": "2026-12-18T00:12:24.859Z"
+    },
+    {
+      "address": "[address in an existing member post]",
+      "status": 200,
+      "at": "2026-12-18T00:12:24.981Z"
+    }
+  ],
+  "finishedAt": "2026-12-18T00:12:34.713Z",
+  "ok": false,
+  "redaction": {
+    "replaced_addresses": 10,
+    "placeholder": "[address in an existing member post]",
+    "note": "Addresses other than the three test addresses were replaced after the run; see the script header."
+  }
+}
