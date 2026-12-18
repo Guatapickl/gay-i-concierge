@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { authHeader, currentUser } from '@/lib/firebase/authClient';
 import { getSavedNewsIds, getNewsItemsByIds, toggleSavedNews } from '@/lib/news';
 import type { NewsItem } from '@/types/supabase';
-import { Alert, LoadingSpinner } from '@/components/ui';
+import { Alert } from '@/components/ui';
 import NewsCard, { type DiscussionState } from '@/components/NewsCard';
 import { isCurrentUserAdmin } from '@/lib/isAdmin';
 import { fetchNewsDiscussion, saveNewsDiscussionVote } from '@/lib/news-discussion-client';
@@ -15,6 +15,15 @@ import { DiscussionLedger, type VoteTotals } from '@/lib/news-discussion-ledger'
 const DISCUSSION_BATCH = 100;
 
 export default function NewsFeedPage() {
+  return (
+    <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
+      <header><p className="eyebrow mb-2">From the AI frontier</p><h1 className="page-heading">News feed</h1><p className="text-foreground-muted mt-2">Developments, research, and ideas worth reading. Updated daily from AI labs, university research, independent journalism, safety and policy writers, and global tech reporting.</p></header>
+      <NewsStories />
+    </div>
+  );
+}
+
+function NewsStories() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [collecting, setCollecting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -190,18 +199,10 @@ export default function NewsFeedPage() {
     finally { setCollecting(false); }
   };
 
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh]">
-        <LoadingSpinner text="Loading news..." className="py-12" />
-      </div>
-    );
-  }
+  if (loading) return <p role="status">Loading news...</p>;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
-      <header><p className="eyebrow mb-2">From the AI frontier</p><h1 className="page-heading">News feed</h1><p className="text-foreground-muted mt-2">Developments, research, and ideas worth reading. Updated daily from AI labs, university research, independent journalism, safety and policy writers, and global tech reporting.</p></header>
-
+    <>
       {notice && <p role="status" className="text-sm text-foreground-muted">{notice}</p>}
       <div className="flex flex-wrap items-center gap-3">
         {userId && <button className="btn-secondary text-xs" aria-pressed={savedOnly} onClick={() => { setSavedOnly(value => !value); setFilter('All'); }}>{savedOnly ? 'Showing saved stories' : 'Show saved stories'}</button>}
@@ -327,7 +328,6 @@ export default function NewsFeedPage() {
           </motion.div>
         )}
       </AnimatePresence>
-
-    </div>
+    </>
   );
 }

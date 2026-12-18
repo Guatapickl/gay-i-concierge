@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { baseHtml } from '@/lib/legal/privacy-policy';
 export const metadata: Metadata = {title:'Privacy Policy',description:'What Gay I Club collects, how it is used, and how to request help with your data.',alternates:{canonical:'https://gayiclub.com/privacy-policy'}};
 export default function PrivacyPolicy() {
- return <article className="legal-page"><p className="eyebrow">VibeShift AI · Effective 2026-11-30</p><h1>Privacy Policy</h1>
+ return <article className="legal-page"><p className="eyebrow">VibeShift AI · Effective 2026-12-17</p><h1>Privacy Policy</h1>
  <p>Gay I Club is operated by VibeShift AI. The base policy below describes VibeShift AI project requests. The site addendum explains the additional information used by this community.</p>
  <div dangerouslySetInnerHTML={{__html:baseHtml}}/>
  <section><h2>How Gay I Club uses your information</h2>

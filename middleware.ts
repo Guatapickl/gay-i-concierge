@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { publicRequestUrl } from './lib/publicRequestUrl'
+import { isMemberRoute } from './lib/memberRoutes'
 
 /**
  * Edge middleware. The Firebase Admin SDK can't run here, so we only check
@@ -7,7 +8,6 @@ import { publicRequestUrl } from './lib/publicRequestUrl'
  * and API routes verify it for real (see lib/firebase/session.ts).
  */
 const SESSION_COOKIE = '__session'
-const protectedRoutes = ['/hub', '/show-and-tell', '/profile', '/events', '/resources', '/robot', '/community', '/calendar', '/dates']
 
 export function middleware(request: NextRequest) {
     const publicUrl = publicRequestUrl(request)
@@ -16,10 +16,9 @@ export function middleware(request: NextRequest) {
         publicUrl.hostname = 'gayiclub.com'
         return NextResponse.redirect(publicUrl, 308)
     }
-    const isProtectedRoute = protectedRoutes.some(route => request.nextUrl.pathname === route || request.nextUrl.pathname.startsWith(route + '/'))
     const hasSession = !!request.cookies.get(SESSION_COOKIE)?.value
 
-    if (!hasSession && isProtectedRoute) {
+    if (!hasSession && isMemberRoute(request.nextUrl.pathname)) {
         // Redirect to login if accessing a protected route without a session,
         // remembering the page (and query, e.g. an RSVP answer) to return to.
         const url = new URL(publicUrl)

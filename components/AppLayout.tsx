@@ -9,7 +9,7 @@ import FeedbackWidget from '@/components/FeedbackWidget';
 import ThemeToggle from '@/components/ThemeToggle';
 import AuthNav from '@/components/AuthNav';
 import DisplayNameStep from '@/components/DisplayNameStep';
-import { LoadingSpinner } from '@/components/ui';
+import { isMemberRoute } from '@/lib/memberRoutes';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 const navigation = [
@@ -60,7 +60,7 @@ export default function AppLayout({ children }: {children: React.ReactNode}) {
   // Leave sign-in, legal pages and email confirmations accessible. Home
   // already selects its public landing page or loading dashboard on the server.
   const checkName = !isAuth && !isLegal && !pathname.startsWith('/alerts/');
-  if (checkName && loading && pathname !== '/') return <LoadingSpinner text="Signing you in…" className="mt-8" />;
+  const waitingForMember = loading && isMemberRoute(pathname);
   const shell = <div className={`site-shell ${member ? 'member-shell' : 'public-shell'}`}>
     <a href="#main-content" className="skip-link" inert={mobileOpen}>Skip to content</a>
     <header className="site-header" inert={mobileOpen}>
@@ -84,7 +84,9 @@ export default function AppLayout({ children }: {children: React.ReactNode}) {
         {member && <div className="mt-5"><AuthNav/></div>}
       </div>
     </div>}
-    <div className="site-body" inert={mobileOpen}><main id="main-content" tabIndex={-1} className={pathname==='/'&&!member?'landing-main':'content-main'}>{children}</main>
+    <div className="site-body" inert={mobileOpen}><main id="main-content" tabIndex={-1} className={pathname==='/'&&!member?'landing-main':'content-main'} aria-busy={waitingForMember}>
+        {waitingForMember ? null : children}
+      </main>
       <footer className="site-footer"><div><span>Gay I Club · a VibeShift AI project</span><p>© {new Date().getFullYear()} VibeShift AI. All rights reserved.</p></div><nav aria-label="Legal"><Link href="/privacy-policy">Privacy Policy</Link><Link href="/terms-of-use">Terms of Use</Link><Link href="/accessibility">Accessibility</Link></nav></footer>
     </div>
     <FeedbackWidget hidden={mobileOpen || pathname==='/profile'}/>
