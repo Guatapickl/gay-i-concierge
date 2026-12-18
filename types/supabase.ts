@@ -20,6 +20,10 @@ export type Event = {
   description: string | null;
   event_datetime: string;
   end_datetime?: string | null;
+  /** Absent before the first move. Identifies one schedule, even after moving back. */
+  schedule_id?: string;
+  rescheduled_at?: string;
+  source_poll_id?: string;
   location: string | null;
   /** Optional structured agenda as JSON (stored in DB as jsonb) */
   agenda?: AgendaItem[] | null;
@@ -182,7 +186,7 @@ export type EmailReminder = {
   event_id: string | null;
   recipient_email: string;
   recipient_user_id: string | null;
-  kind: 'event_reminder' | 'rsvp_confirmation' | 'agenda_published' | 'event_cancelled' | 'digest' | 'custom' | 'poll_invite' | 'poll_result' | 'meeting_reminder' | 'date_picking_invite' | 'date_picking_reminder' | 'date_picking_meeting_end' | 'date_picking_results' | 'date_picking_booked';
+  kind: 'event_reminder' | 'rsvp_confirmation' | 'agenda_published' | 'event_cancelled' | 'digest' | 'custom' | 'poll_invite' | 'poll_result' | 'meeting_reminder' | 'meeting_rescheduled' | 'date_picking_invite' | 'date_picking_reminder' | 'date_picking_meeting_end' | 'date_picking_results' | 'date_picking_booked';
   subject: string;
   body_html: string;
   body_text: string | null;

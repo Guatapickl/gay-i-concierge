@@ -4,7 +4,7 @@
  * only initialises with server credentials.
  */
 
-import { Timestamp } from 'firebase-admin/firestore';
+import { Timestamp, type Firestore, type Transaction, type QuerySnapshot } from 'firebase-admin/firestore';
 import { adminAuth, adminDb } from './firebase/admin';
 import { adminPayloadOf, adminRowOf, adminToIso } from './firebase/adminDb';
 import { clubUnsubscribeUrl, datePickingInviteEmail, datePickingReminderEmail, eventReminderEmail, rsvpConfirmationEmail } from './emailTemplates';
@@ -131,102 +131,76 @@ async function getEvent(eventId: string): Promise<Event | null> {
   return snap.exists ? adminRowOf<Event>(snap) : null;
 }
 
-/**
- * Schedule the standard reminder set (24h and 1h before) for every
- * subscriber who answered yes or maybe to a given event. Idempotent: skips
- * already-queued reminders.
- */
-export async function scheduleEventReminders(eventId: string): Promise<{
-  scheduled: number;
-  skipped: number;
-}> {
-  const db = adminDb();
-  if (!(await eventRemindersEnabled())) return { scheduled: 0, skipped: 0 };
-  const ev = await getEvent(eventId);
-  if (!ev) return { scheduled: 0, skipped: 0 };
+/** Plan automatic reminders in the same transaction as the meeting read.
+ * During a move the old schedule is retired by the caller. A fresh row also
+ * means a fresh provider key, even if the same date is booked again later. */
+export async function queueTimedReminders(
+  db: Firestore, tx: Transaction, event: Event, rsvps: QuerySnapshot, existing: QuerySnapshot,
+) {
+  const settings = await tx.get(db.collection('app_settings').doc('reminders'));
+  if (settings.data()?.event_reminders_enabled === false) return { scheduled: 0, skipped: 0 };
 
-  // Pull RSVPed users and their email opt-ins
-  const rsvps = await db.collection('rsvps').where('event_id', '==', eventId).get();
-  const userIds = Array.from(new Set(
-    rsvps.docs
-      .filter(d => isAttending(rsvpStatusOf(d.data())))
-      .map(d => d.data().profile_id as string)
-      .filter(Boolean),
-  ));
-  if (userIds.length === 0) return { scheduled: 0, skipped: 0 };
-
-  const userEmails = new Map<string, string>();
-  const profileSnaps = await db.getAll(...userIds.map(id => db.collection('user_profiles').doc(id)));
-  for (const p of profileSnaps) {
-    const email = p.exists ? (p.data()?.email as string | undefined) : undefined;
-    if (email) userEmails.set(p.id, email);
+  const ids = new Set(rsvps.docs.filter(d => isAttending(rsvpStatusOf(d.data())))
+    .map(d => d.data().profile_id as string).filter(Boolean));
+  if (!ids.size) return { scheduled: 0, skipped: 0 };
+  const profiles = await tx.getAll(...Array.from(ids, id => db.collection('user_profiles').doc(id)));
+  const byEmail = new Map<string, string>();
+  for (const profile of profiles) {
+    const email = profile.data()?.email;
+    if (typeof email === 'string' && email) byEmail.set(email, profile.id);
   }
-
-  // Filter to opted-in
-  const emailList = Array.from(new Set(userEmails.values()));
-  if (emailList.length === 0) return { scheduled: 0, skipped: 0 };
   const optedIn = new Set<string>();
-  for (const part of chunk(emailList)) {
-    const subs = await db.collection('alerts_subscribers').where('email', 'in', part).get();
-    subs.docs.forEach(s => {
-      const d = s.data();
-      if (d.email_opt_in) optedIn.add(d.email as string);
-    });
+  for (const part of chunk([...byEmail.keys()])) {
+    const subs = await tx.get(db.collection('alerts_subscribers').where('email', 'in', part));
+    for (const sub of subs.docs) if (sub.data().email_opt_in) optedIn.add(sub.data().email);
   }
-
-  const eventTime = new Date(ev.event_datetime).getTime();
+  const unsubscribed = await listUnsubscribedEmails(db, [...byEmail.keys()], tx);
+  const recorded = new Set<string>();
+  for (const row of existing.docs) {
+    const data = row.data();
+    if (data.kind === 'event_reminder' && data.schedule_id === event.schedule_id && data.status !== 'cancelled') {
+      recorded.add(JSON.stringify([data.recipient_email, adminToIso(data.send_at)]));
+    }
+  }
   let scheduled = 0;
   let skipped = 0;
-
-  for (const [uid, email] of userEmails) {
-    if (!optedIn.has(email)) {
-      skipped += 1;
+  const now = new Date();
+  for (const [email, uid] of byEmail) {
+    if (!optedIn.has(email) || unsubscribed.has(email.trim().toLowerCase())) {
+      skipped++;
       continue;
     }
     for (const hours of REMINDER_OFFSETS_HOURS) {
-      const sendAt = new Date(eventTime - hours * 3600 * 1000);
-      if (sendAt.getTime() < Date.now() - 60_000) continue; // don't backfill past reminders
-
-      // Idempotency: skip if a reminder already exists for this combo
-      const existing = await db
-        .collection('email_reminders')
-        .where('event_id', '==', ev.id)
-        .where('recipient_email', '==', email)
-        .where('kind', '==', 'event_reminder')
-        .where('send_at', '==', Timestamp.fromDate(sendAt))
-        .limit(1)
-        .get();
-      if (!existing.empty) {
-        skipped += 1;
+      const sendAt = new Date(Date.parse(event.event_datetime) - hours * 3_600_000); // milliseconds per hour
+      if (sendAt < now) continue;
+      if (recorded.has(JSON.stringify([email, sendAt.toISOString()]))) {
+        skipped++;
         continue;
       }
-
-      const { subject, html, text } = eventReminderEmail(ev, hours);
-      try {
-        await db.collection('email_reminders').add(adminPayloadOf({
-          event_id: ev.id,
-          recipient_email: email,
-          recipient_user_id: uid,
-          kind: 'event_reminder',
-          subject,
-          body_html: html,
-          body_text: text,
-          send_at: sendAt.toISOString(),
-          sent_at: null,
-          status: 'pending',
-          error: null,
-          attempts: 0,
-          created_at: new Date().toISOString(),
-        }));
-        scheduled += 1;
-      } catch (err) {
-        console.error('Failed to enqueue reminder:', (err as Error).message);
-        skipped += 1;
-      }
+      const { subject, html, text } = eventReminderEmail(event, hours);
+      tx.create(db.collection('email_reminders').doc(), adminPayloadOf({
+        event_id: event.id, schedule_id: event.schedule_id, recipient_email: email, recipient_user_id: uid,
+        kind: 'event_reminder', subject, body_html: html, body_text: text, send_at: sendAt,
+        sent_at: null, status: 'pending', error: null, attempts: 0, created_at: now,
+      }));
+      scheduled++;
     }
   }
-
   return { scheduled, skipped };
+}
+
+export async function scheduleEventReminders(eventId: string) {
+  const db = adminDb();
+  if (!(await eventRemindersEnabled())) return { scheduled: 0, skipped: 0 };
+  return db.runTransaction(async tx => {
+    const event = await tx.get(db.collection('events').doc(eventId));
+    if (!event.exists) return { scheduled: 0, skipped: 0 };
+    const [rsvps, existing] = await Promise.all([
+      tx.get(db.collection('rsvps').where('event_id', '==', eventId)),
+      tx.get(db.collection('email_reminders').where('event_id', '==', eventId)),
+    ]);
+    return queueTimedReminders(db, tx, adminRowOf<Event>(event), rsvps, existing);
+  });
 }
 
 /**
@@ -257,6 +231,7 @@ export async function enqueueRsvpConfirmation(args: {
       recipient_email: email,
       recipient_user_id: args.userId,
       kind: 'rsvp_confirmation',
+      schedule_id: event.schedule_id,
       subject,
       body_html: html,
       body_text: text,
@@ -296,8 +271,8 @@ export async function processDueReminders(limit = 50, batchId?: string): Promise
       .orderBy('send_at', 'asc');
     const snap = await query.limit(limit).get();
     due = snap.docs.map(d => adminRowOf<EmailReminder>(d));
-  } catch (err) {
-    console.error('Failed to read reminder queue:', (err as Error).message);
+  } catch {
+    console.error('Failed to read reminder queue.');
     return { attempted: 0, sent: 0, failed: 0 };
   }
   if (due.length === 0) return { attempted: 0, sent: 0, failed: 0 };
@@ -323,6 +298,14 @@ export async function processDueReminders(limit = 50, batchId?: string): Promise
       if (RETIRED_POLL_MAIL.has(current.kind)) {
         tx.update(docRef, { status: 'cancelled', error: 'Ranked date polls have been retired.' });
         return null;
+      }
+      // A concurrent RSVP may have read the previous date just before a move.
+      if (current.kind === 'rsvp_confirmation' && current.event_id) {
+        const event = await tx.get(db.collection('events').doc(current.event_id));
+        if (!event.exists || event.data()?.schedule_id !== snap.data()?.schedule_id) {
+          tx.update(docRef, { status: 'cancelled', error: 'Meeting schedule changed.' });
+          return null;
+        }
       }
       const attempts = (current.attempts ?? 0) + 1;
       tx.update(docRef, { status: 'sending', attempts });
@@ -355,7 +338,11 @@ export async function processDueReminders(limit = 50, batchId?: string): Promise
       }
       // Organizer meeting reminders go to every account holder, but an
       // explicit unsubscribe made after queueing still wins.
-      if (row.kind === 'meeting_reminder') {
+      if (row.kind === 'meeting_rescheduled' && (!row.recipient_user_id || !await stillEligible(row.recipient_user_id, row.recipient_email))) {
+        await docRef.update({ status: 'cancelled', error: 'Account no longer eligible.' });
+        continue;
+      }
+      if (row.kind === 'meeting_reminder' || row.kind === 'meeting_rescheduled') {
         const unsubscribed = await listUnsubscribedEmails(db, [row.recipient_email]);
         if (unsubscribed.has(row.recipient_email.trim().toLowerCase())) {
           await docRef.update({ status: 'cancelled', error: 'Meeting reminder cancelled: recipient unsubscribed from club email.' });
@@ -373,7 +360,7 @@ export async function processDueReminders(limit = 50, batchId?: string): Promise
         html: votingMail?.html ?? row.body_html,
         text: votingMail?.text ?? (row.body_text || undefined),
         idempotencyKey: `email-reminder/${row.id}`,
-        ...(row.kind === 'meeting_reminder' ? { headers: { 'List-Unsubscribe': `<${clubUnsubscribeUrl}>` } } : {}),
+        ...(row.kind === 'meeting_reminder' || row.kind === 'meeting_rescheduled' ? { headers: { 'List-Unsubscribe': `<${clubUnsubscribeUrl}>` } } : {}),
       });
       if (!result.ok) throw new Error(result.error);
       await docRef.update({ status: 'sent', sent_at: Timestamp.now(), error: null });
@@ -381,7 +368,7 @@ export async function processDueReminders(limit = 50, batchId?: string): Promise
     } catch (error) {
       await docRef.update({
         status: row.attempts >= 3 ? 'failed' : 'pending',
-        error: error instanceof Error ? error.message : String(error),
+        error: row.kind === 'meeting_rescheduled' ? 'Delivery unconfirmed.' : error instanceof Error ? error.message : String(error),
       });
       failed += 1;
     }

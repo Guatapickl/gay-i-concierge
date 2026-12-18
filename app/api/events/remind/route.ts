@@ -1,6 +1,6 @@
-import { timingSafeEqual } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
-import { isAdminUid, userFromRequest } from '@/lib/firebase/admin';
+import { authorizeMeetingAction } from '@/lib/meetingAuthorization';
+import { NOTE_MAX } from '@/lib/meetingReminderDraft';
 import { MeetingReminderError, sendMeetingReminder } from '@/lib/meetingReminders';
 import { processDueReminders } from '@/lib/reminders';
 
@@ -30,36 +30,11 @@ export const dynamic = 'force-dynamic';
  */
 
 const NO_STORE = { 'Cache-Control': 'private, no-store' };
-const NOTE_MAX = 2000;
 
 type Body = { event_id?: unknown; note?: unknown; dry_run?: unknown; resend?: unknown; composer?: unknown; draft?: unknown };
 
-function bearer(req: Request): string | null {
-  const header = req.headers.get('authorization') || '';
-  return header.toLowerCase().startsWith('bearer ') ? header.slice(7) : null;
-}
-
-function isCronCaller(req: Request): boolean {
-  const expected = process.env.CRON_SECRET;
-  const token = bearer(req);
-  if (!expected || !token) return false;
-  const a = Buffer.from(token);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
-async function authorize(req: Request): Promise<{ ok: true; by: string } | { ok: false; status: number; error: string }> {
-  const user = await userFromRequest(req);
-  if (user) {
-    if (await isAdminUid(user.uid)) return { ok: true, by: user.email ?? user.uid };
-    return { ok: false, status: 403, error: 'forbidden: organizers only' };
-  }
-  if (isCronCaller(req)) return { ok: true, by: 'automation' };
-  return { ok: false, status: 401, error: 'unauthorized' };
-}
-
 export async function POST(req: NextRequest) {
-  const auth = await authorize(req);
+  const auth = await authorizeMeetingAction(req);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status, headers: NO_STORE });
 
   let body: Body = {};

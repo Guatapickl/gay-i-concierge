@@ -148,7 +148,7 @@ export async function listUnsubscribedEmails(db: Firestore, emails: string[], tx
 }
 
 /** Emails already queued or sent a meeting reminder for this event. */
-async function listAlreadyReminded(db: Firestore, eventId: string): Promise<Set<string>> {
+async function listAlreadyReminded(db: Firestore, eventId: string, scheduleId?: string): Promise<Set<string>> {
   const snap = await db
     .collection('email_reminders')
     .where('kind', '==', MEETING_REMINDER_KIND)
@@ -157,7 +157,7 @@ async function listAlreadyReminded(db: Firestore, eventId: string): Promise<Set<
   const out = new Set<string>();
   for (const doc of snap.docs) {
     const data = doc.data();
-    if (data.status === 'cancelled') continue;
+    if (data.status === 'cancelled' || data.schedule_id !== scheduleId) continue;
     const email = normalizeEmail(data.recipient_email);
     if (email) out.add(email);
   }
@@ -192,7 +192,7 @@ export async function planMeetingReminder(args: PlanMeetingReminderArgs = {}, se
   const emails = selectedEmails ?? Array.from(byEmail.keys());
   const [unsubscribed, reminded, answers] = await Promise.all([
     listUnsubscribedEmails(db, emails),
-    args.resend ? Promise.resolve(new Set<string>()) : listAlreadyReminded(db, event.id),
+    args.resend ? Promise.resolve(new Set<string>()) : listAlreadyReminded(db, event.id, event.schedule_id),
     listRsvpAnswers(db, event.id),
   ]);
 
@@ -264,7 +264,9 @@ export async function sendMeetingReminder(args: SendMeetingReminderArgs = {}): P
   for (const part of chunk(plan.recipients, 400)) {
     const rows = part.map(recipient => {
       // A stable first-send row serializes concurrent requests. Explicit resends get a new row.
-      const id = createHash('sha256').update(JSON.stringify([event.id, recipient.email])).digest('hex');
+      const identity = [event.id, recipient.email];
+      if (event.schedule_id) identity.push(event.schedule_id);
+      const id = createHash('sha256').update(JSON.stringify(identity)).digest('hex');
       const ref = args.resend ? col.doc() : col.doc(id);
       const { html, text } = draft
         ? editedMeetingReminderEmail(draft, recipient.rsvp_status)
@@ -276,6 +278,7 @@ export async function sendMeetingReminder(args: SendMeetingReminderArgs = {}): P
           recipient_email: recipient.email,
           recipient_user_id: recipient.user_id,
           kind: MEETING_REMINDER_KIND,
+          schedule_id: event.schedule_id,
           subject,
           body_html: html,
           body_text: text,
@@ -292,6 +295,10 @@ export async function sendMeetingReminder(args: SendMeetingReminderArgs = {}): P
       };
     });
     await db.runTransaction(async tx => {
+      const current = await tx.get(db.collection('events').doc(event.id));
+      if (!current.exists || current.data()?.schedule_id !== event.schedule_id) {
+        throw new MeetingReminderError('This meeting changed. Refresh the draft before sending.', 409);
+      }
       if (!args.resend) {
         const previous = await tx.getAll(...rows.map(row => row.ref));
         if (previous.some(snap => snap.exists && snap.get('status') !== 'cancelled')) {

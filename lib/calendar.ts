@@ -15,10 +15,15 @@ function formatICSDate(date: Date) {
   return `${y}${m}${d}T${hh}${mm}${ss}Z`;
 }
 
+function calendarEnd(event: Event, start: Date) {
+  const end = event.end_datetime && new Date(event.end_datetime);
+  // Preserve this calendar's one-hour default when no valid end was saved.
+  return end && end > start ? end : new Date(start.getTime() + 60 * 60 * 1000);
+}
+
 export function buildICS(event: Event) {
   const start = new Date(event.event_datetime);
-  // Default duration 1 hour if no end provided; compute end
-  const end = new Date(start.getTime() + 60 * 60 * 1000);
+  const end = calendarEnd(event, start);
   const uid = `${event.id}@gayiclub.com`;
   const lines = [
     'BEGIN:VCALENDAR',
@@ -63,7 +68,7 @@ export function downloadICS(event: Event) {
 
 export function googleCalendarUrl(event: Event) {
   const start = new Date(event.event_datetime);
-  const end = new Date(start.getTime() + 60 * 60 * 1000);
+  const end = calendarEnd(event, start);
   const fmt = (d: Date) => {
     // Google expects UTC basic format without Z for details link; include Z to be explicit
     return formatICSDate(d).replace('Z', 'Z');

@@ -61,13 +61,7 @@ function button(label: string, href: string) {
 }
 
 export function eventReminderEmail(event: Event, hoursUntil: number) {
-  const when = new Date(event.event_datetime).toLocaleString(undefined, {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  const when = formatMeetingWhen(event.event_datetime);
   const recurrenceLabel = describeRecurrence(event.recurrence_rule);
   const subject =
     hoursUntil >= 24
@@ -250,6 +244,27 @@ function meetingReminderText(event: Event, note: string, answerPrompt: string) {
 
 export const clubUnsubscribeUrl = `${SITE_URL}/alerts/unsubscribe`;
 
+/** Use the same plain text for preview and delivery, with just the two club links in HTML. */
+export function rescheduledMeetingEmail(event: Event, previous: string, note: string) {
+  const when = (iso: string) => new Date(iso).toLocaleString('en-US', { ...NEW_YORK_WHEN, year: 'numeric' });
+  const subject = `Rescheduled: ${event.title}`;
+  const url = `${SITE_URL}/events/${encodeURIComponent(event.id)}`;
+  const lines = [
+    `${event.title} has been rescheduled.`,
+    '',
+    `Previously scheduled for ${when(previous)}`,
+    `Now meeting on ${when(event.event_datetime)}`,
+    `Place: ${event.location}`,
+    ...(note ? ['', note] : []),
+    '',
+    'We kept your answer. If the new date does not work for you, please update your RSVP.',
+    'If you saved the meeting to your calendar, please update it there too.',
+  ];
+  const text = [...lines, url, '', ACCOUNT_FOOTER, `Unsubscribe from club email: ${clubUnsubscribeUrl}`].join('\n');
+  const body = `<p>${escapeHtml(lines.join('\n')).replace(/\n/g, '<br>')}</p>${button('View meeting and update RSVP', escapeHtml(url))}`;
+  return { subject, text, html: shell({ title: subject, preheader: lines[0], body, footer: ACCOUNT_FOOTER }) };
+}
+
 export function defaultMeetingDraft(event: Event, to: string[]): MeetingReminderDraft {
   const message = meetingReminderText(event, '', `Your answer so far: ${CURRENT_RSVP}. Can you make it? Let us know:`);
   return { to, subject: meetingReminderSubject(event), body: `${message}\n\nUnsubscribe from club email: ${clubUnsubscribeUrl}` };
@@ -427,7 +442,7 @@ export type DatePickingResultsForEmail = {
   droppedByOrganizer: string[];
   /** What happened when voting closed. */
   booking:
-    | { kind: 'booked'; when: string; location: string; eventUrl: string }
+    | { kind: 'booked'; when: string; location: string; eventUrl: string; rescheduled?: boolean }
     | { kind: 'not_booked'; reason: string };
 };
 
@@ -439,8 +454,9 @@ export function datePickingResultsEmail(results: DatePickingResultsForEmail) {
   const subject = booked ? `${month} dates: booked for ${booked.when}` : `${month} dates: results, nothing booked`;
   const countLine = (d: DatePickingResultsDay) => `${d.available} can come, ${d.preferred} prefer it, ${d.unavailable} cannot make it`;
   const cannotLine = (d: DatePickingResultsDay) => (d.cannotMake.length ? `Cannot make it: ${d.cannotMake.join(', ')}` : 'Everyone who answered can make it');
+  const bookingLabel = booked?.rescheduled ? 'The meeting has been rescheduled' : 'The top day was booked automatically';
   const bookingHtml = booked
-    ? `<p style="margin:0 0 16px;line-height:1.5;">The top day was booked automatically: <strong>${escapeHtml(booked.when)}</strong>, ${escapeHtml(booked.location)}. Members are being emailed the date.</p>`
+    ? `<p style="margin:0 0 16px;line-height:1.5;">${bookingLabel}: <strong>${escapeHtml(booked.when)}</strong>, ${escapeHtml(booked.location)}. Members are being emailed the date.</p>`
     : `<p style="margin:0 0 16px;line-height:1.5;"><strong>Nothing was booked.</strong> ${escapeHtml(results.booking.kind === 'not_booked' ? results.booking.reason : '')}</p>`;
   const list = results.top.map(d => `<li style="margin:0 0 10px;"><strong>${escapeHtml(d.label)}</strong><br><span style="color:${PALETTE.muted};font-size:14px;">${escapeHtml(countLine(d))}</span><br><span style="font-size:14px;">${escapeHtml(cannotLine(d))}</span></li>`).join('');
   const body = `
@@ -456,7 +472,7 @@ ${button('See the full results', resultsUrl)}`;
   const text = [
     `${month} meeting dates: results`,
     '',
-    booked ? `The top day was booked automatically: ${booked.when}, ${booked.location}. Members are being emailed the date.` : `Nothing was booked. ${results.booking.kind === 'not_booked' ? results.booking.reason : ''}`,
+    booked ? `${bookingLabel}: ${booked.when}, ${booked.location}. Members are being emailed the date.` : `Nothing was booked. ${results.booking.kind === 'not_booked' ? results.booking.reason : ''}`,
     '',
     `Top ${results.top.length} days, fewest unavailable first, then most preferred:`,
     ...results.top.flatMap((d, i) => [`${i + 1}. ${d.label}: ${countLine(d)}`, `   ${cannotLine(d)}`]),

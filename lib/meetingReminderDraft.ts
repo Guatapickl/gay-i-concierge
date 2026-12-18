@@ -1,6 +1,8 @@
 /** Editable plain text shared by the organizer form and the reminder route. */
 export type MeetingReminderDraft = { to: string[]; subject: string; body: string };
 
+// Existing organizer note field in /api/events/remind, shared with rescheduling.
+export const NOTE_MAX = 2000;
 export const CURRENT_RSVP = '{{current_rsvp}}';
 
 // Accept bare mailboxes only. Each array entry becomes exactly one envelope destination.
