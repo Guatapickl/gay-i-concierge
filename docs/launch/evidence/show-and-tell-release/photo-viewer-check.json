@@ -1,0 +1,251 @@
+{
+  "origin": "https://gayiclub.com",
+  "account": "qa-release-viewer-1797553777073",
+  "startedAt": "2026-12-18T00:29:37.073Z",
+  "steps": [
+    {
+      "step": "counts-before",
+      "at": "2026-12-18T00:29:39.911Z",
+      "accounts": 15,
+      "qaAccounts": [],
+      "profiles": 15,
+      "organizers": 1,
+      "posts": 2,
+      "postIdsSha256": "0de63fa645b5bd15da90fe6b76eba387c6d8b4a1169baf8847a8087cfc06f64d",
+      "comments": 0,
+      "reactions": 0,
+      "linkPreviews": 1,
+      "pictureFiles": 0,
+      "previewPictureFiles": 1,
+      "mail": {
+        "total": 146,
+        "byStatus": {
+          "cancelled": 7,
+          "failed": 7,
+          "sent": 132
+        }
+      }
+    },
+    {
+      "step": "temp-account-created-without-email",
+      "at": "2026-12-18T00:29:40.450Z",
+      "pass": true,
+      "uid": "qa-release-viewer-1797553777073",
+      "hasEmail": false,
+      "hasPhone": false,
+      "hasDisplayName": false,
+      "signInProviders": 0
+    },
+    {
+      "step": "signed-in-with-session-cookie",
+      "at": "2026-12-18T00:29:44.425Z",
+      "pass": true,
+      "uid": "qa-release-viewer-1797553777073",
+      "signIn": {
+        "ok": true,
+        "uid": "qa-release-viewer-1797553777073",
+        "hasEmail": false,
+        "sessionStatus": 200,
+        "sessionBody": {
+          "ok": true
+        }
+      },
+      "sessionCookie": {
+        "present": true,
+        "httpOnly": true,
+        "secure": true
+      }
+    },
+    {
+      "step": "photo-post-shows-its-photo",
+      "at": "2026-12-18T00:29:49.165Z",
+      "pass": true,
+      "id": "CmVy3iiVHLOIfIn6N882",
+      "openButtonLabel": "Open picture from release check: opening a photo (test post, removed in a minute)",
+      "pictureIsBlob": true,
+      "storedFiles": [
+        "post-images/qa-release-viewer-1797553777073/CmVy3iiVHLOIfIn6N882/1"
+      ]
+    },
+    {
+      "step": "photo-opens-full-size-in-the-viewer",
+      "at": "2026-12-18T00:29:49.369Z",
+      "pass": true,
+      "viewer": {
+        "label": "Picture from Release check: opening a photo (test post, removed in a minute)",
+        "pictureAlt": "Picture from Release check: opening a photo (test post, removed in a minute)",
+        "sameAsStream": true,
+        "blob": true,
+        "natural": [
+          640,
+          360
+        ],
+        "shown": [
+          640,
+          360
+        ],
+        "inView": true,
+        "focus": "Close",
+        "focusInside": true,
+        "pageHeldStill": true
+      }
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-12-18T00:29:50.028Z",
+      "name": "live-4-photo-viewer.png"
+    },
+    {
+      "step": "escape-closes-the-viewer",
+      "at": "2026-12-18T00:29:50.091Z",
+      "pass": true,
+      "focusBackOnPhoto": true,
+      "pageScrollsAgain": true
+    },
+    {
+      "step": "close-button-closes-the-viewer",
+      "at": "2026-12-18T00:29:50.505Z",
+      "pass": true,
+      "reopened": true,
+      "closed": true
+    },
+    {
+      "step": "member-deletes-own-photo-post-and-its-picture",
+      "at": "2026-12-18T00:29:51.973Z",
+      "pass": true,
+      "id": "CmVy3iiVHLOIfIn6N882",
+      "pictureGone": true
+    },
+    {
+      "step": "only-site-write-was-the-sign-in",
+      "at": "2026-12-18T00:29:51.974Z",
+      "pass": true,
+      "nonGetApiRequests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/session",
+          "page": "/",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "step": "no-page-logged-an-error",
+      "at": "2026-12-18T00:29:51.974Z",
+      "pass": true,
+      "errors": 0
+    },
+    {
+      "step": "removed",
+      "at": "2026-12-18T00:29:55.307Z",
+      "posts": [],
+      "comments": 0,
+      "reactions": 0,
+      "pictureFiles": [],
+      "profiles": 1,
+      "accounts": 1
+    },
+    {
+      "step": "everything-the-check-made-is-gone-and-counts-match-the-start",
+      "at": "2026-12-18T00:29:57.516Z",
+      "pass": true,
+      "before": {
+        "accounts": 15,
+        "qaAccounts": [],
+        "profiles": 15,
+        "organizers": 1,
+        "posts": 2,
+        "postIdsSha256": "0de63fa645b5bd15da90fe6b76eba387c6d8b4a1169baf8847a8087cfc06f64d",
+        "comments": 0,
+        "reactions": 0,
+        "linkPreviews": 1,
+        "pictureFiles": 0,
+        "previewPictureFiles": 1,
+        "mail": {
+          "total": 146,
+          "byStatus": {
+            "cancelled": 7,
+            "failed": 7,
+            "sent": 132
+          }
+        }
+      },
+      "after": {
+        "accounts": 15,
+        "qaAccounts": [],
+        "profiles": 15,
+        "organizers": 1,
+        "posts": 2,
+        "postIdsSha256": "0de63fa645b5bd15da90fe6b76eba387c6d8b4a1169baf8847a8087cfc06f64d",
+        "comments": 0,
+        "reactions": 0,
+        "linkPreviews": 1,
+        "pictureFiles": 0,
+        "previewPictureFiles": 1,
+        "mail": {
+          "total": 146,
+          "byStatus": {
+            "cancelled": 7,
+            "failed": 7,
+            "sent": 132
+          }
+        }
+      },
+      "accountGone": true,
+      "chromeProfileDeleted": true
+    }
+  ],
+  "console": [],
+  "apiRequests": [
+    {
+      "method": "POST",
+      "path": "/api/auth/session",
+      "page": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "status": 200
+    }
+  ],
+  "finishedAt": "2026-12-18T00:29:57.516Z",
+  "ok": true
+}

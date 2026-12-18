@@ -1,0 +1,189 @@
+{
+  "label": "after-2",
+  "read_at": "2026-12-18T00:23:13.017Z",
+  "finished_at": "2026-12-18T00:23:53.425Z",
+  "project": "gayiclub",
+  "collections": {
+    "agenda_suggestions": {
+      "count": 3,
+      "sha256": "bffab6d7506ccedda32bbbf053dd7e98c9a5b99db8a859a34a2d782b36652ea3"
+    },
+    "alerts_confirmations": {
+      "count": 17,
+      "sha256": "03c123df8d36d67f03d2d1603a245ebe7617c19899e5aca06150582409da4221"
+    },
+    "alerts_subscribers": {
+      "count": 3,
+      "sha256": "c4dd376fd4c16168247361dd582c870f8eb444851c7b4acf27cddaf3cc142ef7"
+    },
+    "app_admins": {
+      "count": 1,
+      "sha256": "10d8418304168ba569160fcadde05907d2472207de85392c023bc9079dfbf861"
+    },
+    "app_settings": {
+      "count": 1,
+      "sha256": "b14fc12251b709233106b00fb5467c8bf3c9f120914e7fe32ec78024fc377edd"
+    },
+    "chat_channels": {
+      "count": 5,
+      "sha256": "39febdc05f18c6612d05f73c0dd41de08c347f302accbc5fa17a849fd6988cda"
+    },
+    "date_picking_results": {
+      "count": 1,
+      "sha256": "6a4403b0e3c36e9834ad7fdab37f710d7775ba5ea9bdf012bcb8fdfa21e3f715"
+    },
+    "email_reminders": {
+      "count": 146,
+      "sha256": "9e7ea9903d35c099793f0a7e5be5a256f6aaaa553cba372f2eb7cebf20c52a03"
+    },
+    "events": {
+      "count": 5,
+      "sha256": "fb261e34d7f256eac5618b243d9e7c28cb55a23f922f1d3ab6057f17a9614426"
+    },
+    "interests": {
+      "count": 17,
+      "sha256": "fd732774ccebb78fe176ae0c6e0011179f8e62d282fffd3a359558182f2ce037"
+    },
+    "link_previews": {
+      "count": 1,
+      "sha256": "05ecb67c2611e5c2652c9af60dc179439102a6779775d2858ffc582b8b1e6209"
+    },
+    "meeting_automation_config": {
+      "count": 1,
+      "sha256": "ed720e11737a97ce9c1d7f2150d737083b7db37ceb2cbfe01888080342d93a6c"
+    },
+    "meeting_automation_requests": {
+      "count": 3,
+      "sha256": "ae595582b2aab7c35de6400583838f0168e908973306b49934476ddce9887c40",
+      "subcollections": {
+        "meeting_automation_requests/*/events": {
+          "parents": 3,
+          "docs": 4,
+          "sha256": "66008a227f8bc4cb52df9ac9bf4e44f02a49e4cd7e39dee19199aea4330c9925"
+        }
+      }
+    },
+    "meeting_poll_ballots": {
+      "count": 18,
+      "sha256": "e0499d69034b93b40447acad926c73c322321e848a3dae9781c9632f1988a46d"
+    },
+    "meeting_poll_options": {
+      "count": 76,
+      "sha256": "e114071fe412e7f34c34714dde6d4baeddab198ad68fd76105437ced5cf0e3da"
+    },
+    "meeting_polls": {
+      "count": 5,
+      "sha256": "0bc0493bb9513f520c6f1f55000f14ab91d567617caf170950fd510cf80bcfd7"
+    },
+    "news_discussion_votes": {
+      "count": 3,
+      "sha256": "cfb4840de40c7422f624d04d4f2ccc64a92c893d340f228c916e88c23849a1e7"
+    },
+    "news_items": {
+      "count": 3738,
+      "sha256": "15d693ea4a8a73daa908ded66613ac67cad398b11f8173c491e2921e6e26cd57"
+    },
+    "news_saves": {
+      "count": 2,
+      "sha256": "ea0c3336ecb606c9e4d846ac3dcaec8fe615d847e094619c0b3394bcb60d5eb7"
+    },
+    "poll_outcomes": {
+      "count": 3,
+      "sha256": "d400021960a109f3cd1b18bf4efea5cd45e1a34ccff6f9ade21e0f8eb2fad39c"
+    },
+    "posts": {
+      "count": 2,
+      "sha256": "7619fb17009344ecf817fa2c3db24af201e1727636c80e1f4c814cf3d63f5a01"
+    },
+    "profiles": {
+      "count": 9,
+      "sha256": "f6b008678a121518c9b95668dd2f5b797a4c4724c85fde2fe94353eb22a4aa07"
+    },
+    "resources": {
+      "count": 4,
+      "sha256": "da919ddedda0092fc07263ca6083656ed6d64677aa9149e37ebd88b72cd36807"
+    },
+    "robot_showcase_votes": {
+      "count": 3,
+      "sha256": "0b51ad303556c9aea2a20f59206f8eca69fb6190367570c30d8d3cb1d4e09230"
+    },
+    "rsvps": {
+      "count": 13,
+      "sha256": "37ca5e6fa2d1b507b9dbc45338b58c4f4a536afe9d9cee4dbc529aaa18521540"
+    },
+    "user_profiles": {
+      "count": 15,
+      "sha256": "5dbcd544cb1ae7aa46e8a13d28726351271e9628bfd77b5a1e611d11a2a2c8ce"
+    }
+  },
+  "posts": {
+    "count": 2,
+    "by_channel": {
+      "general": 2
+    },
+    "untitled": 2,
+    "is_announcement": 0,
+    "is_pinned": 0,
+    "with_images": 0,
+    "with_kind": 0
+  },
+  "post_comments": {
+    "count": 0,
+    "orphaned": 0
+  },
+  "post_reactions": {
+    "count": 0,
+    "orphaned": 0
+  },
+  "mail": {
+    "count": 146,
+    "by_status": {
+      "sent": 132,
+      "cancelled": 7,
+      "failed": 7
+    },
+    "by_kind": {
+      "date_picking_booked": 16,
+      "meeting_reminder": 44,
+      "date_picking_reminder": 24,
+      "date_picking_invite": 29,
+      "rsvp_confirmation": 3,
+      "poll_result": 11,
+      "event_reminder": 4,
+      "admin_poll_invite": 8,
+      "date_picking_results": 2,
+      "poll_invite": 2,
+      "poll_owner_report": 3
+    }
+  },
+  "february_poll": {
+    "exists": true,
+    "status": "open",
+    "ballot_revision": 5,
+    "reminder_due_at": "2027-01-10T01:30:00.000Z",
+    "closes_at": "2027-01-13T05:00:00.000Z",
+    "deadline_event_id_set": true,
+    "reminder_needs_sync": false,
+    "meeting_end_queued_at": null,
+    "results_queued_at": null,
+    "invites_queued_at": "2026-12-14T05:03:04.375Z",
+    "updated_at": "2026-12-17T16:12:00.941Z"
+  },
+  "auth": {
+    "users": 15,
+    "disabled": 0,
+    "qa_prefixed": 0
+  },
+  "storage": {
+    "gayiclub.firebasestorage.app": {
+      "exists": true,
+      "objects": 1,
+      "objects_by_top_folder": {
+        "link-previews": 1
+      }
+    },
+    "gayiclub.appspot.com": {
+      "exists": false
+    }
+  }
+}

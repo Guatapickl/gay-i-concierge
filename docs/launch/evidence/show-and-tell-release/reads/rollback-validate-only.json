@@ -1,0 +1,21 @@
+{
+  "error": {
+    "code": 400,
+    "message": "The request was invalid: Violation in CreateRolloutRequest.rollout_id: length must be between 1 and 30 characters.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "Violation in CreateRolloutRequest.rollout_id"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RequestInfo",
+        "requestId": "2fc60c96c65b8f0a"
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+
+=== Deploying to 'gayiclub'...
+
+i  deploying storage
+i  storage: ensuring required API firebasestorage.googleapis.com is enabled...
+✔  storage: required API firebasestorage.googleapis.com is enabled
+i  firebase.storage: checking storage.rules for compilation errors...
+✔  firebase.storage: rules file storage.rules compiled successfully
+i  storage: uploading rules storage.rules...
+✔  storage: released rules storage.rules to firebase.storage
+
+✔  Deploy complete!
+
+Project Console: https://console.firebase.google.com/project/gayiclub/overview

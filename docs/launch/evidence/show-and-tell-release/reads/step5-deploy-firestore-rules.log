@@ -1,0 +1,22 @@
+start 2026-12-18T00:11:08Z
+
+=== Deploying to 'gayiclub'...
+
+i  deploying firestore
+i  firestore: ensuring required API firestore.googleapis.com is enabled...
+✔  firestore: required API firestore.googleapis.com is enabled
+i  firestore: ensuring required API firestore.googleapis.com is enabled...
+i  firestore: reading indexes from firestore.indexes.json...
+i  cloud.firestore: checking firestore.rules for compilation errors...
+✔  cloud.firestore: rules file firestore.rules compiled successfully
+i  firestore: uploading rules firestore.rules...
+✔  firestore: released rules firestore.rules to cloud.firestore
+
+✔  Deploy complete!
+
+Project Console: https://console.firebase.google.com/project/gayiclub/overview
+exit 0 end 2026-12-18T00:11:12Z
+cloud.firestore b2141fa6-b3dd-4844-b81d-18c7f5c1746e 2026-12-18T00:11:12.909849Z
+firebase.storage/gayiclub.firebasestorage.app 629c3a39-272c-4b8d-8502-b3cb264d99c2 2026-12-18T00:05:34.606241Z
+live cloud.firestore ruleset b2141fa6-b3dd-4844-b81d-18c7f5c1746e sha256 8b4bed84bae5493c1e00a8a5435c0ae33566d7cb9e390a3da480c7f776962c31
+6c2c312 firestore.rules sha256 8b4bed84bae5493c1e00a8a5435c0ae33566d7cb9e390a3da480c7f776962c31 SAME
