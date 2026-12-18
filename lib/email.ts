@@ -2,8 +2,7 @@
  * Tiny Resend client. Uses fetch directly to avoid adding a dependency.
  * Set RESEND_API_KEY and EMAIL_FROM env vars in production.
  *
- * In development, if RESEND_API_KEY is missing the function logs a redacted receipt
- * and returns success so flows are testable locally.
+ * In development, simulate success without logging private mail when the key is missing.
  */
 
 export type SendEmailArgs = {
@@ -36,7 +35,6 @@ export async function sendEmail(args: SendEmailArgs): Promise<SendEmailResult> {
 
   if (!apiKey) {
     if (process.env.NODE_ENV !== 'production') {
-      console.log('[email:console] Simulated delivery.');
       return { ok: true, id: null, provider: 'console' };
     }
     return { ok: false, error: 'RESEND_API_KEY missing' };

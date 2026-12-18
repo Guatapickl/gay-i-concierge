@@ -19,7 +19,7 @@ export default function EditEventPage() {
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [original, setOriginal] = useState({ dateTime: '', location: '', isNext: false });
+  const [original, setOriginal] = useState({ dateTime: '', location: '', isNext: false, start: NaN });
   const [dateTime, setDateTime] = useState('');
   const [location, setLocation] = useState('');
   const [notes, setNotes] = useState('');
@@ -37,10 +37,11 @@ export default function EditEventPage() {
       if (event) {
         setTitle(event.title || '');
         setDescription(event.description || '');
-        const parts = event.event_datetime && localParts(new Date(event.event_datetime));
+        const start = Date.parse(event.event_datetime);
+        const parts = Number.isFinite(start) && localParts(new Date(start));
         const dateTime = parts ? `${parts.date}T${parts.time}` : '';
-        const isNext = upcoming[0]?.id === eventId || (!upcoming.length && Date.parse(event.event_datetime) >= Date.now());
-        setOriginal({ dateTime, location: event.location ?? '', isNext });
+        const isNext = upcoming[0]?.id === eventId || (!upcoming.length && start >= Date.now());
+        setOriginal({ dateTime, location: event.location ?? '', isNext, start });
         setDateTime(dateTime);
         setLocation(event.location || '');
         setNotes(event.notes || '');
@@ -94,7 +95,7 @@ export default function EditEventPage() {
           let changedStart: string | undefined;
           if (!original.isNext && dateTime !== original.dateTime) {
             const upcoming = await getUpcomingEvents();
-            if (upcoming[0]?.id === eventId || (!upcoming.length && original.dateTime && new Date(original.dateTime).getTime() >= Date.now())) {
+            if (upcoming[0]?.id === eventId || (!upcoming.length && original.start >= Date.now())) {
               setSaving(false);
               setMessage('Check the next meeting on the RSVP page before changing its date.');
               return;

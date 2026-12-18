@@ -257,7 +257,7 @@ export function rescheduledMeetingEmail(event: Event, previous: string, note: st
     `Place: ${event.location}`,
     ...(note ? ['', note] : []),
     '',
-    'We kept your answer. If the new date does not work for you, please update your RSVP.',
+    'If you already replied, we kept your answer. If the new date does not work for you, please update your RSVP.',
     'If you saved the meeting to your calendar, please update it there too.',
   ];
   const text = [...lines, url, '', ACCOUNT_FOOTER, `Unsubscribe from club email: ${clubUnsubscribeUrl}`].join('\n');

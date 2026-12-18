@@ -102,6 +102,33 @@ describe('reschedule the next meeting', () => {
     expect(queue()).toHaveLength(0);
   });
 
+  it('treats the displayed minute as unchanged even when an imported meeting has seconds', async () => {
+    const instant = '2099-01-12T23:30:29.000Z';
+    meeting().event_datetime = instant;
+    expect(await preview({ date: '2099-01-12', time: '18:30' })).toMatchObject({ unchanged: true, queued: 0 });
+    expect(meeting().event_datetime).toBe(instant);
+    expect(queue()).toHaveLength(0);
+  });
+
+  it('uses the next document identity even when a stored field names another event', async () => {
+    meeting().id = 'later';
+    const plan = await preview();
+    expect(plan.text).toContain('/events/next');
+    expect((await confirm(plan.confirmation)).data.queued).toBe(2);
+    expect(meeting().location).toBe('Studio B');
+    expect(state.db.rows('events')[1].data.event_datetime).toBe('2099-10-12T23:30:00Z');
+  });
+
+  it('keeps the date when a reminder is in flight or nobody can receive the notice', async () => {
+    state.db.seed('email_reminders', [{ id: 'sending', data: { status: 'sending', kind: 'event_reminder', event_id: 'next' } }]);
+    expect((await confirm((await preview()).confirmation)).data.error).toMatch(/being sent/);
+    state.auth.users = [];
+    expect((await confirm((await preview()).confirmation)).data.error).toMatch(/Nobody/);
+    expect(meeting().event_datetime).toBe(nowBooked);
+    expect(queue()).toHaveLength(1);
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
   it('rejects stale previews after edits, audience changes or a different move', async () => {
     const p = await preview();
     expect((await confirm(p.confirmation, { note: 'Something else' })).status).toBe(409);

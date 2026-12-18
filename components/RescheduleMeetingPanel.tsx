@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CalendarClock } from 'lucide-react';
 import { Alert, Button, FormInput, FormTextarea } from '@/components/ui';
 import { NOTE_MAX } from '@/lib/meetingReminderDraft';
@@ -16,7 +16,7 @@ type Props = {
   onComplete: (message: string) => void;
 };
 
-/** The host refreshes its meeting and keys this panel by the saved start. */
+/** The host refreshes its meeting and keys this panel by the saved schedule. */
 export default function RescheduleMeetingPanel({ eventId, startsAt, location, onComplete }: Props) {
   const [open, setOpen] = useState(false);
   const [fields, setFields] = useState(() => ({
@@ -25,6 +25,11 @@ export default function RescheduleMeetingPanel({ eventId, startsAt, location, on
   const [preview, setPreview] = useState<Preview | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (open) heading.current?.focus();
+  }, [open, preview]);
 
   async function submit() {
     if (busy) return;
@@ -63,7 +68,7 @@ export default function RescheduleMeetingPanel({ eventId, startsAt, location, on
       } else {
         const sent = data.delivery?.sent ?? 0;
         const unconfirmed = data.queued - sent;
-        onComplete(`Meeting moved. Notices queued: ${data.queued}. Accepted by the mail service: ${sent}.` +
+        onComplete(`Meeting moved. The mail service confirmed ${sent} of ${data.queued} queued notices.` +
           (unconfirmed ? ` Delivery unconfirmed for ${unconfirmed}. Check the mail queue before following up.` : ''));
       }
     } catch {
@@ -83,7 +88,7 @@ export default function RescheduleMeetingPanel({ eventId, startsAt, location, on
 
   return (
     <section className="card p-6 space-y-4" aria-labelledby="reschedule-title">
-      <h2 className="text-lg font-display font-semibold" id="reschedule-title">
+      <h2 ref={heading} tabIndex={-1} className="text-lg font-display font-semibold" id="reschedule-title">
         {preview ? 'Review the reschedule notice' : 'Reschedule meeting'}
       </h2>
       {preview ? (

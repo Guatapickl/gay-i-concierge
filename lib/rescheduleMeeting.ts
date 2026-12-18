@@ -64,7 +64,7 @@ async function prepareMove(db: Firestore, tx: Transaction, event: Event, rsvps: 
   await queueTimedReminders(db, tx, event, rsvps, mail);
   const saved = results?.data() as DatePickingResultsForEmail | undefined;
   let report;
-  if (results && saved?.booking.kind === 'booked') {
+  if (results && saved?.booking?.kind === 'booked') {
     const booking = { ...saved.booking, when: formatPollDeadline(event.event_datetime), location: event.location!, rescheduled: true };
     tx.update(results.ref, { booking });
     report = datePickingResultsEmail({ ...saved, booking });
@@ -105,12 +105,14 @@ export async function rescheduleMeeting(body: unknown) {
       const next = await tx.get(db.collection('events').where('event_datetime', '>=', Timestamp.fromDate(now))
         .orderBy('event_datetime', 'asc').limit(1)); // Only the next meeting can move.
       if (next.empty) throw new RescheduleError('There is no upcoming meeting.', 404);
-      const old = adminRowOf<Event>(next.docs[0]);
+      const old = { ...adminRowOf<Event>(next.docs[0]), id: next.docs[0].id };
       if ((eventId && eventId !== old.id) || !isScheduledMeeting(old)) {
         throw new RescheduleError('The next meeting changed. Refresh the page and try again.', 409);
       }
       if (Date.parse(start) <= now.getTime()) throw new RescheduleError('Choose a time in the future.');
-      if (Date.parse(start) === Date.parse(old.event_datetime)) {
+      // Both the form and the notice show minutes. Preserve any imported seconds on a no-op.
+      const displayedStart = new Date(old.event_datetime).setUTCSeconds(0, 0);
+      if (Date.parse(start) === displayedStart) {
         return { unchanged: true, dry_run: !confirmation, moved: false, queued: 0 } as const;
       }
       const place = location ?? old.location?.trim();
