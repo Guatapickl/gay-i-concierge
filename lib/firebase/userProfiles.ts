@@ -18,6 +18,9 @@
 import type { Auth } from 'firebase-admin/auth';
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { adminAuth, adminDb } from './admin';
+import { publicNameOf } from '../memberName';
+
+export { publicNameOf };
 
 export const USER_PROFILES = 'user_profiles';
 
@@ -32,16 +35,10 @@ export type BasicProfile = {
   id: string;
   full_name: string | null;
   created_at: Timestamp;
+  name_step?: 'required';
 };
 
 export type EnsureResult = { created: boolean; profile: BasicProfile | null };
-
-/** Display name as a public name: trimmed, never empty, never an email address. */
-export function publicNameOf(displayName: string | null | undefined): string | null {
-  const name = typeof displayName === 'string' ? displayName.trim() : '';
-  if (!name || name.includes('@')) return null;
-  return name;
-}
 
 /** Account creation time; falls back to `now` only if Auth has no usable timestamp. */
 export function accountCreatedAt(user: ProfileSource, now: Date = new Date()): Date {
@@ -64,9 +61,11 @@ export function basicProfile(user: ProfileSource, now: Date = new Date()): Basic
  * does, including when another writer created it first.
  */
 export async function ensureUserProfile(user: ProfileSource, db: Firestore = adminDb()): Promise<EnsureResult> {
-  const ref = db.collection(USER_PROFILES).doc(user.uid);
-  if ((await ref.get()).exists) return { created: false, profile: null };
-  const profile = basicProfile(user);
+  return createIfMissing(basicProfile(user), db);
+}
+
+async function createIfMissing(profile: BasicProfile, db: Firestore): Promise<EnsureResult> {
+  const ref = db.collection(USER_PROFILES).doc(profile.id);
   const created = await db.runTransaction(async tx => {
     if ((await tx.get(ref)).exists) return false;
     tx.create(ref, profile);
@@ -86,5 +85,8 @@ export async function ensureProfileForIdToken(idToken: string, deps?: SessionDep
   const { auth, db } = deps ?? { auth: adminAuth(), db: adminDb() };
   const { uid } = await auth.verifyIdToken(idToken);
   if ((await db.collection(USER_PROFILES).doc(uid).get()).exists) return { created: false, profile: null };
-  return ensureUserProfile(await auth.getUser(uid), db);
+  // D16: only a profile created at sign-in needs confirmation. Mark it in
+  // the same transaction so a retry cannot turn an existing member into a new one.
+  const profile = basicProfile(await auth.getUser(uid));
+  return createIfMissing({ ...profile, name_step: 'required' }, db);
 }

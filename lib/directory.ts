@@ -4,6 +4,9 @@ export type DirectoryMember = {
   full_name: string | null;
   experience_level: string | null;
   interests: string[] | null;
+  working_on?: string;
+  tools?: string;
+  links?: string;
   created_at: string;
 };
 
