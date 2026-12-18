@@ -8,6 +8,8 @@ const AvatarMenu = dynamic(() => import('@/components/AvatarMenu'), {ssr:false})
 import FeedbackWidget from '@/components/FeedbackWidget';
 import ThemeToggle from '@/components/ThemeToggle';
 import AuthNav from '@/components/AuthNav';
+import DisplayNameStep from '@/components/DisplayNameStep';
+import { LoadingSpinner } from '@/components/ui';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 const navigation = [
@@ -28,7 +30,7 @@ const publicNavigation = [
 
 export default function AppLayout({ children }: {children: React.ReactNode}) {
   const pathname = usePathname();
-  const {user} = useCurrentUser();
+  const {user, loading} = useCurrentUser();
   const [mobileOpen,setMobileOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const drawer = useRef<HTMLDivElement>(null);
@@ -55,7 +57,11 @@ export default function AppLayout({ children }: {children: React.ReactNode}) {
     window.addEventListener('keydown',key);
     return ()=>{document.body.style.overflow=previous;window.removeEventListener('keydown',key);};
   },[mobileOpen]);
-  return <div className={`site-shell ${member ? 'member-shell' : 'public-shell'}`}>
+  // Leave sign-in, legal pages and email confirmations accessible. Home
+  // already selects its public landing page or loading dashboard on the server.
+  const checkName = !isAuth && !isLegal && !pathname.startsWith('/alerts/');
+  if (checkName && loading && pathname !== '/') return <LoadingSpinner text="Signing you in…" className="mt-8" />;
+  const shell = <div className={`site-shell ${member ? 'member-shell' : 'public-shell'}`}>
     <a href="#main-content" className="skip-link" inert={mobileOpen}>Skip to content</a>
     <header className="site-header" inert={mobileOpen}>
       <Link href="/" className="wordmark"><span>Gay I Club</span><span className="wordmark-meta">NYC · EST. 2024</span></Link>
@@ -84,4 +90,7 @@ export default function AppLayout({ children }: {children: React.ReactNode}) {
     <FeedbackWidget hidden={mobileOpen || pathname==='/profile'}/>
     {member && !mobileOpen && <><nav className="mobile-tabbar" aria-label="Quick navigation">{[navigation[0],navigation[1],navigation[3],navigation[4]].map(({href,label,icon:Icon})=><Link href={href} key={href} aria-label={label} aria-current={active(href)?'page':undefined}><Icon size={20}/><span>{href==='/'?'Home':href==='/show-and-tell'?'Show and tell':href==='/events'?'Events':'News'}</span></Link>)}</nav></>}
   </div>;
+  return checkName && user
+    ? <DisplayNameStep key={user.uid} user={user}>{shell}</DisplayNameStep>
+    : shell;
 }
