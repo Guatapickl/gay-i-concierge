@@ -1,7 +1,8 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { PassThrough, Readable } from 'node:stream';
 import { deflateSync } from 'node:zlib';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The Firebase store is replaced by an in-memory one in every call below.
 vi.mock('@/lib/firebase/admin', () => ({ adminApp: () => { throw new Error('no Firebase in this test'); }, adminDb: () => { throw new Error('no Firebase in this test'); } }));
@@ -110,6 +111,68 @@ function memoryStore() {
 }
 
 beforeEach(() => { hits = []; });
+
+describe('preview deadline', () => {
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('closes a stalled picture at 15 seconds total, including the redirect and page', async () => {
+    const { docs, files, store } = memoryStore();
+    const picture = new PassThrough();
+    const paths: string[] = [];
+    const slow: Transport = async ({ url }) => {
+      paths.push(url.pathname);
+      if (url.pathname === '/pic.png') {
+        return { status: 200, headers: { 'content-type': 'image/png' }, body: picture };
+      }
+      await new Promise(done => setTimeout(done, 6_000));
+      if (url.pathname === '/') {
+        return { status: 302, headers: { location: '/page' }, body: Readable.from([]) };
+      }
+      const html = page('<title>News</title><meta property="og:image" content="/pic.png">');
+      return { status: 200, headers: { 'content-type': 'text/html' }, body: Readable.from([html]) };
+    };
+    const result = getLinkPreview('https://site.example/', { resolve, transport: slow, store });
+    await vi.advanceTimersByTimeAsync(14_999);
+    expect(paths).toEqual(['/', '/page', '/pic.png']);
+    expect(picture.destroyed).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(picture.destroyed).toBe(true);
+    expect(await result).toBeNull();
+    expect(docs.size).toBe(0);
+    expect(files.size).toBe(0);
+  });
+
+  it('returns a plain link on a stalled DNS lookup and ignores a late answer', async () => {
+    const { store } = memoryStore();
+    let finish!: () => void;
+    const wait = new Promise<void>(done => { finish = done; });
+    const slowResolve: Resolver = async host => { await wait; return resolve(host); };
+    const fetch = vi.fn(transport);
+    const result = getLinkPreview('https://site.example/article', { resolve: slowResolve, transport: fetch, store });
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(await Promise.race([result, 'pending'])).toBeNull();
+    finish();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('stops on client disconnect during a cache read and clears the deadline', async () => {
+    const { store } = memoryStore();
+    const client = new AbortController();
+    const lookup = vi.fn(resolve);
+    let finish!: (row: CachedPreview | null) => void;
+    store.read = () => new Promise(done => { finish = done; });
+    const result = getLinkPreview('https://site.example/', { resolve: lookup, transport, store, signal: client.signal });
+    client.abort();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(await Promise.race([result, 'pending'])).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
+    finish(null);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(lookup).not.toHaveBeenCalled();
+  });
+});
 
 describe('getLinkPreview', () => {
   it('reads the page head, keeps a cleaned copy of its picture and remembers the result', async () => {

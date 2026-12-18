@@ -26,6 +26,11 @@ import { decodeHtml, parsePageMetadata } from './link-preview-parse';
 import { MAX_PICTURE_BYTES, PICTURE_TYPES, sniffPictureType, stripPictureMetadata, type PictureType } from './picture-files';
 import type { LinkPreview } from './link-preview-types';
 
+// Robert, build 5 review c99b12d4-7d72-4c13-8b65-593660c8c0b4
+// (preview-time-limit, 2026-12-18 UTC): "timeout 15 seconds".
+// One deadline covers the cache, every redirect, the page and its picture.
+const PREVIEW_TIMEOUT_MS = 15_000;
+
 // How much of a page is read while looking for the end of its <head>.
 // Physical resource: apphosting.yaml gives an instance 512 MiB and up to 80
 // requests at once, 6.4 MiB each; a page is held as its bytes plus a decoded
@@ -103,6 +108,7 @@ async function keepPicture(imageUrl: string, key: string, deps: PreviewDeps, sto
     if (deps.signal?.aborted) throw err;
     return { kind: 'failed' };
   }
+  deps.signal?.throwIfAborted();
   if (read.truncated) return { kind: 'unusable' };
   const type = sniffPictureType(read.bytes);
   const cleaned = type ? stripPictureMetadata(type, read.bytes) : null;
@@ -123,6 +129,26 @@ async function keepPicture(imageUrl: string, key: string, deps: PreviewDeps, sto
  * open (including through a redirect); nothing is sent to those.
  */
 export async function getLinkPreview(input: string, deps: PreviewDeps = {}): Promise<LinkPreview | null> {
+  if (deps.signal?.aborted) return null;
+  const controller = new AbortController();
+  const stop = () => controller.abort();
+  const { signal } = controller;
+  const timer = setTimeout(stop, PREVIEW_TIMEOUT_MS);
+  deps.signal?.addEventListener('abort', stop, { once: true });
+  try {
+    // DNS and the Firebase SDK may finish after cancellation. Stop waiting
+    // immediately and check the signal before starting any further work.
+    const cancelled = new Promise<null>(done => {
+      signal.addEventListener('abort', () => done(null), { once: true });
+    });
+    return await Promise.race([cancelled, loadPreview(input, { ...deps, signal })]);
+  } finally {
+    clearTimeout(timer);
+    deps.signal?.removeEventListener('abort', stop);
+  }
+}
+
+async function loadPreview(input: string, deps: PreviewDeps & { signal: AbortSignal }): Promise<LinkPreview | null> {
   const url = parsePublicUrl(input);
   const key = previewKey(url);
   const store = deps.store ?? firebasePreviewStore();
@@ -130,6 +156,7 @@ export async function getLinkPreview(input: string, deps: PreviewDeps = {}): Pro
     console.error('link preview cache not read:', (err as Error).message);
     return null;
   });
+  deps.signal.throwIfAborted();
   if (cached) return toPreview({ ...cached, url: url.href });
 
   const page = await safeFetch(url, deps);
@@ -139,6 +166,7 @@ export async function getLinkPreview(input: string, deps: PreviewDeps = {}): Pro
     return null;
   }
   const remember = async (row: CachedPreview) => {
+    deps.signal.throwIfAborted();
     await store.write(key, row).catch(err => console.error('link preview cache not written:', (err as Error).message));
     return toPreview(row);
   };
@@ -148,6 +176,7 @@ export async function getLinkPreview(input: string, deps: PreviewDeps = {}): Pro
     return remember(empty);
   }
   const { bytes } = await readUpTo(page.body, PREVIEW_READ_LIMIT_BYTES, '</head');
+  deps.signal.throwIfAborted();
   const meta = parsePageMetadata(decodeHtml(bytes, page.headers['content-type']), page.url);
 
   let imagePath: string | null = null;

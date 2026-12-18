@@ -18,7 +18,7 @@ import { lookup as dnsLookup } from 'node:dns/promises';
 import http from 'node:http';
 import https from 'node:https';
 import zlib from 'node:zlib';
-import type { Readable } from 'node:stream';
+import { addAbortSignal, type Readable } from 'node:stream';
 
 export type RefusalReason =
   | 'invalid_url'
@@ -222,8 +222,14 @@ export async function safeFetch(
   const transport = options.transport ?? pinnedTransport;
   let url = typeof input === 'string' ? parsePublicUrl(input) : parsePublicUrl(input.href);
   for (let redirects = 0; ; redirects++) {
+    options.signal?.throwIfAborted();
     const address = await resolvePublicAddress(url, resolve);
+    options.signal?.throwIfAborted();
     const res = await transport({ url, address, headers: REQUEST_HEADERS, signal: options.signal });
+    if (options.signal?.aborted) {
+      res.body.destroy();
+      options.signal.throwIfAborted();
+    }
     const location = res.headers.location;
     if ([301, 302, 303, 307, 308].includes(res.status) && location) {
       res.body.destroy();
@@ -237,7 +243,9 @@ export async function safeFetch(
       url = parsePublicUrl(next.href);
       continue;
     }
-    return { url, status: res.status, headers: res.headers, body: decoded(res) };
+    const body = decoded(res);
+    if (options.signal) addAbortSignal(options.signal, body);
+    return { url, status: res.status, headers: res.headers, body };
   }
 }
 

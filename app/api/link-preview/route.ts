@@ -7,9 +7,9 @@
  * trigger a fetch. Addresses the guard refuses (private, local and
  * cloud-internal, directly or through a redirect) get 422 and are never
  * contacted. A page that gives nothing, refuses or cannot be reached gets
- * { preview: null }; the post still shows a plain link. There is no time
- * limit of its own yet: a slow page holds the request until the member's
- * browser leaves (req.signal) or the host's request timeout ends it.
+ * { preview: null }; the post still shows a plain link. The same fallback
+ * applies when the preview reaches its 15-second deadline. A browser
+ * disconnect (req.signal) stops a preview sooner.
  */
 import { NextResponse } from 'next/server';
 import { userFromRequest } from '@/lib/firebase/admin';
