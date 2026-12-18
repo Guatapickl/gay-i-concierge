@@ -1,0 +1,23 @@
+i  emulators: Starting emulators: auth, firestore
+i  emulators: Detected demo project ID "demo-gayiclub", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: emulator hub unable to start on port 4400, starting on 4401 instead.
+⚠  logging: Logging Emulator unable to start on port 4500, starting on 4501 instead.
+i  firestore: Firestore Emulator logging to firestore-debug.log
+✔  firestore: Firestore Emulator was started in standard edition.
+✔  firestore: Firestore Emulator UI websocket is running on 9151.
+i  Running script: node docs/launch/evidence/profile-names/browser-check.mjs
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+PASS first sign-in, provider suggestion, refresh, validation, original URL and directory name
+PASS returning unnamed member, one optional prompt, skipped and reloaded
+PASS profile save and reload, legacy data, join date, beta and email settings retained
+PASS another member sees the saved name, work, tools and safe links without the old meter or list
+PASS returning member names themselves directly, no repeat on a new sign-in
+PASS first sign-in without a provider name, mandatory choice appears in directory
+PASS restored session, one prompt on home even when left without answering
+PASS loopback only, no mail queue entries, preference confirmations or Auth emails
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
