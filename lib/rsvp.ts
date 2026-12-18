@@ -180,6 +180,7 @@ export type MeetingAttendee = {
   email: string | null;
   status: RsvpStatus;
   rsvped_at: string | null;
+  before_move?: boolean;
 };
 
 export type NextMeetingRsvps = {

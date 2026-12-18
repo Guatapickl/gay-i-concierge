@@ -129,6 +129,8 @@ async function queueRows(db: Firestore, pollId: string, kind: string, recipients
     const ref = db.collection('email_reminders').doc(datePickingQueueId(pollId, kind, email));
     const created = await db.runTransaction(async tx => {
       if ((await tx.get(ref)).exists) return false;
+      // A move supersedes the original booking email, including an interrupted batch.
+      if (eventId && (await tx.get(db.collection('events').doc(eventId))).data()?.schedule_id) return false;
       tx.create(ref, adminPayloadOf({
         poll_id: pollId, event_id: eventId, recipient_email: email, recipient_user_id: recipient.user_id,
         kind, subject: mail.subject, body_html: mail.html, body_text: mail.text,
@@ -455,7 +457,7 @@ export type DatePickingResults = {
   ranked: ResultsDay[];
   top: ResultsDay[];
   droppedByOrganizer: ResultsDay[];
-  booking: { kind: 'booked'; eventId: string; when: string; location: string } | { kind: 'not_booked'; reason: string } | { kind: 'pending' };
+  booking: { kind: 'booked'; eventId: string; when: string; location: string; rescheduled?: boolean } | { kind: 'not_booked'; reason: string } | { kind: 'pending' };
 };
 
 /** Names for the organizer: profile name, then sign-in display name, then the address, so Robert can tell who it is. */
@@ -501,7 +503,7 @@ export async function computeDatePickingResults(db: Firestore, auth: Auth, month
   if (cycle.event_id) {
     const event = await db.collection('events').doc(cycle.event_id).get();
     const row = event.exists ? adminRowOf<Event>(event) : null;
-    booking = row ? { kind: 'booked', eventId: row.id, when: formatPollDeadline(row.event_datetime), location: row.location ?? '' } : { kind: 'not_booked', reason: 'The booked meeting could not be found.' };
+    booking = row ? { kind: 'booked', eventId: row.id, when: formatPollDeadline(row.event_datetime), location: row.location ?? '', ...(row.schedule_id ? { rescheduled: true } : {}) } : { kind: 'not_booked', reason: 'The booked meeting could not be found.' };
   } else if (cycle.results_queued_at) {
     booking = { kind: 'not_booked', reason: NOT_BOOKED_REASON[(cycle.result_status as keyof typeof NOT_BOOKED_REASON)] ?? 'Nothing was booked.' };
   }

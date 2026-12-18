@@ -35,6 +35,7 @@ export type MeetingSummaryRecord = {
   title: string;
   event_datetime: string | null;
   location: string | null;
+  rescheduled_at?: string;
 };
 
 export type MeetingAttendeeRecord = {
@@ -44,10 +45,11 @@ export type MeetingAttendeeRecord = {
   email: string | null;
   status: RsvpStatus;
   rsvped_at: string | null;
+  before_move?: boolean;
 };
 
 type EventRow = MeetingSummaryRecord & Record<string, unknown>;
-type RsvpRow = { id: string; event_id: string; profile_id: string; status?: unknown; created_at: string | null };
+type RsvpRow = { id: string; event_id: string; profile_id: string; status?: unknown; created_at: string | null; updated_at?: string };
 
 function chunk<T>(arr: T[], size: number): T[][] {
   const out: T[][] = [];
@@ -61,10 +63,11 @@ function summarize(row: EventRow): MeetingSummaryRecord {
     title: typeof row.title === 'string' ? row.title : '',
     event_datetime: row.event_datetime ?? null,
     location: typeof row.location === 'string' ? row.location : null,
+    ...(row.rescheduled_at ? { rescheduled_at: row.rescheduled_at } : {}),
   };
 }
 
-async function loadAttendees(db: Firestore, eventId: string): Promise<{ attendees: MeetingAttendeeRecord[]; counts: RsvpCounts }> {
+async function loadAttendees(db: Firestore, eventId: string, movedAt?: string): Promise<{ attendees: MeetingAttendeeRecord[]; counts: RsvpCounts }> {
   const snap = await db
     .collection('rsvps')
     .where('event_id', '==', eventId)
@@ -96,6 +99,7 @@ async function loadAttendees(db: Firestore, eventId: string): Promise<{ attendee
   }
 
   const attendees = rsvps.map(r => {
+    const answered = r.updated_at ?? r.created_at;
     const name = names.get(r.profile_id) ?? null;
     return {
       id: r.id,
@@ -103,7 +107,8 @@ async function loadAttendees(db: Firestore, eventId: string): Promise<{ attendee
       name,
       email: name ? null : emails.get(r.profile_id) ?? null,
       status: rsvpStatusOf(r) ?? 'yes',
-      rsvped_at: r.created_at ?? null,
+      rsvped_at: answered ?? null,
+      ...(movedAt && answered ? { before_move: Date.parse(answered) < Date.parse(movedAt) } : {}),
     };
   });
   return { attendees, counts: countRsvps(rsvps) };
@@ -141,7 +146,7 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    const { attendees, counts } = selected ? await loadAttendees(db, selected.id) : { attendees: [], counts: { yes: 0, maybe: 0, no: 0 } };
+    const { attendees, counts } = selected ? await loadAttendees(db, selected.id, selected.rescheduled_at) : { attendees: [], counts: { yes: 0, maybe: 0, no: 0 } };
     return NextResponse.json(
       {
         event: selected,

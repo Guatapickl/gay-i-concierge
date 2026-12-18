@@ -58,7 +58,7 @@ function Results({ month }: { month: string }) {
 
       <section className="card p-5" data-testid="booking-status">
         {data.booking.kind === 'booked' && (
-          <p>Booked automatically: <strong>{data.booking.when}</strong>, {data.booking.location}. <Link href={`/events/${encodeURIComponent(data.booking.eventId)}`} className="text-primary">Open the meeting</Link></p>
+          <p>{data.booking.rescheduled ? 'Rescheduled' : 'Booked automatically'}: <strong>{data.booking.when}</strong>, {data.booking.location}. <Link href={`/events/${encodeURIComponent(data.booking.eventId)}`} className="text-primary">Open the meeting</Link></p>
         )}
         {data.booking.kind === 'not_booked' && <p><strong>Nothing was booked.</strong> {data.booking.reason}</p>}
         {data.booking.kind === 'pending' && <p>When voting closes the top day below is booked at the saved time and place, and members are emailed the date.</p>}
