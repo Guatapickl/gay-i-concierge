@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { localParts, newYorkMeetingTime } from '@/lib/poll-scheduling';
 import { useRouter, useParams } from 'next/navigation';
 import { Calendar, MapPin, FileText, Repeat } from 'lucide-react';
-import { updateEvent, getEventById, deleteEvent } from '@/lib/events';
+import { updateEvent, getEventById, getUpcomingEvents, deleteEvent } from '@/lib/events';
 import { deleteSeries } from '@/lib/events';
 import { describeRecurrence } from '@/lib/recurrence';
 import AgendaEditor from '@/components/AgendaEditor';
@@ -17,6 +19,7 @@ export default function EditEventPage() {
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [original, setOriginal] = useState({ dateTime: '', location: '', isNext: false });
   const [dateTime, setDateTime] = useState('');
   const [location, setLocation] = useState('');
   const [notes, setNotes] = useState('');
@@ -30,11 +33,15 @@ export default function EditEventPage() {
   useEffect(() => {
     if (!eventId) return;
     (async () => {
-      const event = await getEventById(eventId as string);
+      const [event, upcoming] = await Promise.all([getEventById(eventId), getUpcomingEvents()]);
       if (event) {
         setTitle(event.title || '');
         setDescription(event.description || '');
-        setDateTime(event.event_datetime ? event.event_datetime.substring(0, 16) : '');
+        const parts = event.event_datetime && localParts(new Date(event.event_datetime));
+        const dateTime = parts ? `${parts.date}T${parts.time}` : '';
+        const isNext = upcoming[0]?.id === eventId || (!upcoming.length && Date.parse(event.event_datetime) >= Date.now());
+        setOriginal({ dateTime, location: event.location ?? '', isNext });
+        setDateTime(dateTime);
         setLocation(event.location || '');
         setNotes(event.notes || '');
         setAgenda(event.agenda || []);
@@ -83,11 +90,29 @@ export default function EditEventPage() {
             }))
             .filter(i => i.title);
 
+          // An unrelated save must never restore the time or room from a stale tab.
+          let changedStart: string | undefined;
+          if (!original.isNext && dateTime !== original.dateTime) {
+            const upcoming = await getUpcomingEvents();
+            if (upcoming[0]?.id === eventId || (!upcoming.length && original.dateTime && new Date(original.dateTime).getTime() >= Date.now())) {
+              setSaving(false);
+              setMessage('Check the next meeting on the RSVP page before changing its date.');
+              return;
+            }
+            const [date, time] = dateTime.split('T');
+            try {
+              changedStart = newYorkMeetingTime(date, time);
+            } catch (error) {
+              setSaving(false);
+              setMessage(error instanceof Error ? error.message : 'Check the date and time.');
+              return;
+            }
+          }
           const success = await updateEvent(eventId as string, {
             title: title.trim(),
             description: description.trim() || null,
-            event_datetime: dateTime,
-            location: location.trim() || null,
+            ...(changedStart ? { event_datetime: changedStart } : {}),
+            ...(location !== original.location ? { location: location.trim() || null } : {}),
             notes: notes.trim() || null,
             ...(cleanedAgenda.length ? { agenda: cleanedAgenda } : {}),
           });
@@ -129,14 +154,18 @@ export default function EditEventPage() {
             <div>
               <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2">
                 <Calendar className="w-4 h-4 text-foreground-subtle" />
-                Date &amp; time
+                Date &amp; time in New York
               </label>
-              <FormInput
-                type="datetime-local"
-                value={dateTime}
-                onChange={e => setDateTime(e.target.value)}
-                required
-              />
+              {original.isNext ? (
+                <>
+                  <p>{dateTime.replace('T', ' ')}</p>
+                  <Link className="text-sm text-primary" href={`/events/rsvps?event=${encodeURIComponent(eventId)}`}>
+                    Reschedule and notify members →
+                  </Link>
+                </>
+              ) : (
+                <FormInput type="datetime-local" value={dateTime} onChange={e => setDateTime(e.target.value)} required />
+              )}
             </div>
             <div>
               <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2">
@@ -232,7 +261,7 @@ export default function EditEventPage() {
 
         {message && (
           <Alert
-            variant={message.toLowerCase().includes('failed') ? 'error' : 'success'}
+            variant={message === 'Event updated' ? 'success' : 'error'}
             onClose={() => setMessage(null)}
           >
             {message}

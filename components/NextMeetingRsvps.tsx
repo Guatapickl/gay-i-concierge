@@ -1,6 +1,8 @@
 "use client";
 
 import Link from 'next/link';
+import { useState } from 'react';
+import RescheduleMeetingPanel from '@/components/RescheduleMeetingPanel';
 import { Calendar, CalendarX, Check, Clock, HelpCircle, MapPin, RefreshCw, ShieldAlert, Users, X } from 'lucide-react';
 import type { MeetingAttendee, MeetingSummary, NextMeetingRsvps as NextMeetingRsvpsData } from '@/lib/rsvp';
 import { RSVP_LABELS, RSVP_STATUSES, type RsvpStatus } from '@/lib/rsvpStatus';
@@ -116,6 +118,7 @@ function Body({ state, refreshing, onRefresh, onSelectEvent }: Required<Pick<Pro
 
 function Ready({ data, refreshing, onRefresh, onSelectEvent }: { data: NextMeetingRsvpsData; refreshing: boolean } & Pick<Props, 'onRefresh' | 'onSelectEvent'>) {
   const { event, is_next_meeting: isNext, upcoming_events: upcoming, attendees, count, generated_at: generatedAt } = data;
+  const [outcome, setOutcome] = useState('');
   const counts = data.counts ?? { yes: attendees.length, maybe: 0, no: 0 };
 
   if (!event) {
@@ -148,6 +151,12 @@ function Ready({ data, refreshing, onRefresh, onSelectEvent }: { data: NextMeeti
   return (
     <div className="space-y-6" data-state={count === 0 ? 'zero-rsvps' : 'attendees'}>
       <MeetingCard event={event} isNext={isNext} time={time} />
+      {outcome && <Alert variant="info">{outcome}</Alert>}
+      {isNext && event.event_datetime && (
+        <RescheduleMeetingPanel key={event.id + event.event_datetime} eventId={event.id}
+          startsAt={event.event_datetime} location={event.location}
+          onComplete={message => { setOutcome(message); onRefresh?.(); }} />
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <span className="badge badge-cyan"><Users className="w-3 h-3" />{counts.yes} going</span>
@@ -199,7 +208,7 @@ function Ready({ data, refreshing, onRefresh, onSelectEvent }: { data: NextMeeti
         })
       )}
 
-      <MeetingReminderPanel key={event.id} eventId={event.id} eventTitle={event.title || 'Untitled event'} />
+      <MeetingReminderPanel key={event.id + event.event_datetime + '-reminder'} eventId={event.id} eventTitle={event.title || 'Untitled event'} />
     </div>
   );
 }
@@ -240,6 +249,7 @@ function AttendeeRow({ attendee, position }: { attendee: MeetingAttendee; positi
     <li className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 p-4">
       <div className="min-w-0">
         <span className="font-medium break-words"><span className="font-mono text-xs text-foreground-muted mr-2">{position}.</span>{label.primary}</span>
+        {attendee.before_move && <span className="badge ml-2">Before the move</span>}
         {label.note && <p className="text-xs text-foreground-muted mt-0.5">{label.note}</p>}
       </div>
       <span className="font-mono text-xs text-foreground-muted whitespace-nowrap">{`Answered ${formatRsvpedAt(attendee.rsvped_at)}`}</span>

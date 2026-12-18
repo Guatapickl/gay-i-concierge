@@ -5,7 +5,7 @@ const dateTimeFormatter = new Intl.DateTimeFormat('en-US', {
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 });
 
-function localParts(instant: Date) {
+export function localParts(instant: Date) {
   const parts = Object.fromEntries(dateTimeFormatter.formatToParts(instant).map(p => [p.type, p.value]));
   return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
 }
