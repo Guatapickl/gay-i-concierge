@@ -7,9 +7,9 @@
 - The February vote, its ballots, its reminder and the mail queue are unchanged. The release sent no email or notification.
 - The previous build, `build-2026-12-17-001`, is ready for rollback. The steps are at the end, and the site command was validated without running it.
 
-**Three choices from the build 5 document are still yours:** a time limit for link previews (choice 2), the privacy policy (choice 3) and a budget alert (choice 4). The release went out as the reviewed commit, which has no preview time limit. Until it has one, a signed-in member who asks for previews of pages that answer slowly on purpose could hold much of the site's capacity for up to 5 minutes at a time ([build 5 document](show-and-tell-2026-12-17.md), choice 2). Signed-out visitors get 401 from the preview service.
+**Three choices are still open, and you answer them in the [build 5 document](show-and-tell-2026-12-17.md), which is still waiting for your review:** a time limit for link previews (choice 2), the privacy policy (choice 3) and a budget alert (choice 4). This record asks nothing new. The release went out as the reviewed commit, which has no preview time limit. Until it has one, a signed-in member who asks for previews of pages that answer slowly on purpose could hold much of the site's capacity for up to 5 minutes at a time (choice 2 in that document). Signed-out visitors get 401 from the preview service.
 
-Task `f60edb1b-8305-4716-b246-6c7904226305`. Times are UTC on December 18, 2026 unless stated. The evidence is in [evidence/show-and-tell-release](evidence/show-and-tell-release/), and the [read-backs](evidence/show-and-tell-release/readbacks.json) gather the API answers cited below.
+Task `f60edb1b-8305-4716-b246-6c7904226305`. On December 17 you said yes to publishing the club update once it passed review, with the titles, and asked that nothing be sent without your approval (`nexus://conversation/13040ee4-c94c-45d6-a842-86c97003087a/message/9d722eb7-b4f2-46f1-b3e0-33b5f21ca239`). Times are UTC on December 18, 2026 unless stated. The evidence is in [evidence/show-and-tell-release](evidence/show-and-tell-release/), and the [read-backs](evidence/show-and-tell-release/readbacks.json) gather the API answers cited below.
 
 ## What I did, in order
 
