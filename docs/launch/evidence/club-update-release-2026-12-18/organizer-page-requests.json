@@ -1,0 +1,253 @@
+{
+  "origin": "https://gayiclub.com",
+  "release": {
+    "build": "build-2026-12-18-002",
+    "commit": "db78f30"
+  },
+  "account": "qa-release-organizer-1797560009384",
+  "startedAt": "2026-12-18T02:13:29.384Z",
+  "steps": [
+    {
+      "step": "counts-before",
+      "at": "2026-12-18T02:13:31.553Z",
+      "accounts": 15,
+      "qaAccounts": [],
+      "profiles": 15,
+      "organizers": 1,
+      "rsvps": 13,
+      "meetingReschedules": 0,
+      "mail": {
+        "total": 146,
+        "byStatus": {
+          "cancelled": 7,
+          "failed": 7,
+          "sent": 132
+        },
+        "meetingRescheduled": 0,
+        "documentsSha256": "52bd7eeec8ffa4ec95507208121de12c9c8c9daa2963e65055db6aa030c76135"
+      },
+      "nextMeeting": {
+        "id": "poll-2bd939af740fdc446ba328231edc5cb60f971262",
+        "startsAt": "2027-01-09T23:30:00.000Z",
+        "documentSha256": "68d92567bb840aa40760e38e1024e822768abf3d1ed5bad9b522cdaf1c3b381a"
+      }
+    },
+    {
+      "step": "temp-account-created-without-email",
+      "at": "2026-12-18T02:13:32.099Z",
+      "pass": true,
+      "uid": "qa-release-organizer-1797560009384",
+      "hasEmail": false
+    },
+    {
+      "step": "temp-organizer-marker-created",
+      "at": "2026-12-18T02:13:32.241Z",
+      "doc": "app_admins/qa-release-organizer-1797560009384"
+    },
+    {
+      "step": "signed-in",
+      "at": "2026-12-18T02:13:34.908Z",
+      "pass": true,
+      "signIn": {
+        "ok": true,
+        "uid": "qa-release-organizer-1797560009384",
+        "hasEmail": false,
+        "sessionStatus": 200
+      }
+    },
+    {
+      "step": "organizer-page-loaded",
+      "at": "2026-12-18T02:13:41.730Z",
+      "pass": true,
+      "state": "attendees",
+      "controls": {
+        "reschedule": true
+      }
+    },
+    {
+      "step": "the-page-asks-for-the-reminder-draft-as-a-dry-run-only",
+      "at": "2026-12-18T02:13:41.730Z",
+      "pass": true,
+      "requestFilter": [
+        {
+          "at": "2026-12-18T02:13:36.224Z",
+          "page": "/events/rsvps",
+          "method": "POST",
+          "path": "/api/events/remind",
+          "dryRun": true,
+          "composer": true,
+          "hasDraft": false,
+          "fields": [
+            "composer",
+            "dry_run",
+            "event_id",
+            "expected_schedule",
+            "note",
+            "resend"
+          ],
+          "action": "let through"
+        }
+      ],
+      "nonGetApiRequests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/session",
+          "status": 200,
+          "page": "/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/events/remind",
+          "status": 200,
+          "page": "/events/rsvps"
+        }
+      ]
+    },
+    {
+      "step": "nothing-queued-and-the-next-meeting-unchanged",
+      "at": "2026-12-18T02:13:42.947Z",
+      "pass": true,
+      "mailBefore": {
+        "total": 146,
+        "byStatus": {
+          "cancelled": 7,
+          "failed": 7,
+          "sent": 132
+        },
+        "meetingRescheduled": 0,
+        "documentsSha256": "52bd7eeec8ffa4ec95507208121de12c9c8c9daa2963e65055db6aa030c76135"
+      },
+      "mailAfter": {
+        "total": 146,
+        "byStatus": {
+          "cancelled": 7,
+          "failed": 7,
+          "sent": 132
+        },
+        "meetingRescheduled": 0,
+        "documentsSha256": "52bd7eeec8ffa4ec95507208121de12c9c8c9daa2963e65055db6aa030c76135"
+      },
+      "nextMeetingBefore": {
+        "id": "poll-2bd939af740fdc446ba328231edc5cb60f971262",
+        "startsAt": "2027-01-09T23:30:00.000Z",
+        "documentSha256": "68d92567bb840aa40760e38e1024e822768abf3d1ed5bad9b522cdaf1c3b381a"
+      },
+      "nextMeetingAfter": {
+        "id": "poll-2bd939af740fdc446ba328231edc5cb60f971262",
+        "startsAt": "2027-01-09T23:30:00.000Z",
+        "documentSha256": "68d92567bb840aa40760e38e1024e822768abf3d1ed5bad9b522cdaf1c3b381a"
+      }
+    },
+    {
+      "step": "no-page-logged-an-error",
+      "at": "2026-12-18T02:13:42.947Z",
+      "pass": true,
+      "errors": 0
+    },
+    {
+      "step": "removed",
+      "at": "2026-12-18T02:13:45.305Z",
+      "organizer": true,
+      "profile": true,
+      "account": true
+    },
+    {
+      "step": "everything-the-check-made-is-gone-and-counts-match-the-start",
+      "at": "2026-12-18T02:13:46.647Z",
+      "pass": true,
+      "before": {
+        "accounts": 15,
+        "qaAccounts": [],
+        "profiles": 15,
+        "organizers": 1,
+        "rsvps": 13,
+        "meetingReschedules": 0,
+        "mail": {
+          "total": 146,
+          "byStatus": {
+            "cancelled": 7,
+            "failed": 7,
+            "sent": 132
+          },
+          "meetingRescheduled": 0,
+          "documentsSha256": "52bd7eeec8ffa4ec95507208121de12c9c8c9daa2963e65055db6aa030c76135"
+        },
+        "nextMeeting": {
+          "id": "poll-2bd939af740fdc446ba328231edc5cb60f971262",
+          "startsAt": "2027-01-09T23:30:00.000Z",
+          "documentSha256": "68d92567bb840aa40760e38e1024e822768abf3d1ed5bad9b522cdaf1c3b381a"
+        }
+      },
+      "after": {
+        "accounts": 15,
+        "qaAccounts": [],
+        "profiles": 15,
+        "organizers": 1,
+        "rsvps": 13,
+        "meetingReschedules": 0,
+        "mail": {
+          "total": 146,
+          "byStatus": {
+            "cancelled": 7,
+            "failed": 7,
+            "sent": 132
+          },
+          "meetingRescheduled": 0,
+          "documentsSha256": "52bd7eeec8ffa4ec95507208121de12c9c8c9daa2963e65055db6aa030c76135"
+        },
+        "nextMeeting": {
+          "id": "poll-2bd939af740fdc446ba328231edc5cb60f971262",
+          "startsAt": "2027-01-09T23:30:00.000Z",
+          "documentSha256": "68d92567bb840aa40760e38e1024e822768abf3d1ed5bad9b522cdaf1c3b381a"
+        }
+      },
+      "chromeProfileDeleted": true
+    }
+  ],
+  "console": [],
+  "apiRequests": [
+    {
+      "method": "POST",
+      "path": "/api/auth/session",
+      "page": "/",
+      "status": 200,
+      "durationMs": 563
+    },
+    {
+      "method": "GET",
+      "path": "/api/events/attendees",
+      "page": "/events/rsvps",
+      "status": 200,
+      "durationMs": 428
+    },
+    {
+      "method": "POST",
+      "path": "/api/events/remind",
+      "page": "/events/rsvps",
+      "status": 200,
+      "durationMs": 472
+    }
+  ],
+  "requestFilter": [
+    {
+      "at": "2026-12-18T02:13:36.224Z",
+      "page": "/events/rsvps",
+      "method": "POST",
+      "path": "/api/events/remind",
+      "dryRun": true,
+      "composer": true,
+      "hasDraft": false,
+      "fields": [
+        "composer",
+        "dry_run",
+        "event_id",
+        "expected_schedule",
+        "note",
+        "resend"
+      ],
+      "action": "let through"
+    }
+  ],
+  "finishedAt": "2026-12-18T02:13:46.648Z",
+  "ok": true
+}

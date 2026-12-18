@@ -1,0 +1,1336 @@
+{
+  "origin": "https://gayiclub.com",
+  "release": {
+    "build": "build-2026-12-18-002",
+    "commit": "db78f30",
+    "rolloutFinishedAt": "2026-12-18T01:58:27Z"
+  },
+  "accounts": {
+    "member": "qa-release-member-1797559721069",
+    "viewer": "qa-release-viewer-1797559721069",
+    "organizer": "qa-release-organizer-1797559721069"
+  },
+  "startedAt": "2026-12-18T02:08:41.069Z",
+  "steps": [
+    {
+      "step": "counts-before",
+      "at": "2026-12-18T02:08:44.130Z",
+      "accounts": 15,
+      "qaAccounts": [],
+      "profiles": 15,
+      "organizers": 1,
+      "posts": 2,
+      "postIdsSha256": "0de63fa645b5bd15da90fe6b76eba387c6d8b4a1169baf8847a8087cfc06f64d",
+      "comments": 0,
+      "reactions": 0,
+      "linkPreviews": 1,
+      "pictureFiles": 0,
+      "previewPictureFiles": 1,
+      "rsvps": 13,
+      "meetingReschedules": 0,
+      "mail": {
+        "total": 146,
+        "byStatus": {
+          "cancelled": 7,
+          "failed": 7,
+          "sent": 132
+        },
+        "meetingRescheduled": 0
+      },
+      "nextMeeting": {
+        "id": "poll-2bd939af740fdc446ba328231edc5cb60f971262",
+        "startsAt": "2027-01-09T23:30:00.000Z",
+        "documentSha256": "68d92567bb840aa40760e38e1024e822768abf3d1ed5bad9b522cdaf1c3b381a"
+      }
+    },
+    {
+      "step": "next-meeting-before",
+      "at": "2026-12-18T02:08:44.241Z",
+      "id": "poll-2bd939af740fdc446ba328231edc5cb60f971262",
+      "title": "Gay I Club Meeting",
+      "startsAt": "2027-01-09T23:30:00.000Z",
+      "location": "LGBTQ center, 208 W 13th St, room 304",
+      "documentSha256": "68d92567bb840aa40760e38e1024e822768abf3d1ed5bad9b522cdaf1c3b381a"
+    },
+    {
+      "step": "signed-out-server-html-has-header-and-content",
+      "at": "2026-12-18T02:08:45.058Z",
+      "pass": true,
+      "/": {
+        "status": 200,
+        "headerWithWordmark": true,
+        "h1": "New York City s home for Gay AI",
+        "mainTextChars": 506,
+        "mainBusy": false,
+        "signingInSpinner": false
+      },
+      "/auth/sign-in": {
+        "status": 200,
+        "headerWithWordmark": true,
+        "h1": "Welcome back",
+        "mainTextChars": 143,
+        "mainBusy": false,
+        "signingInSpinner": false
+      },
+      "/privacy-policy": {
+        "status": 200,
+        "headerWithWordmark": true,
+        "h1": "Privacy Policy",
+        "mainTextChars": 7990,
+        "mainBusy": false,
+        "signingInSpinner": false
+      },
+      "/terms-of-use": {
+        "status": 200,
+        "headerWithWordmark": true,
+        "h1": "Terms of Use",
+        "mainTextChars": 2809,
+        "mainBusy": false,
+        "signingInSpinner": false
+      },
+      "/accessibility": {
+        "status": 200,
+        "headerWithWordmark": true,
+        "h1": "Accessibility",
+        "mainTextChars": 740,
+        "mainBusy": false,
+        "signingInSpinner": false
+      },
+      "/news": {
+        "status": 200,
+        "headerWithWordmark": true,
+        "h1": "News feed",
+        "mainTextChars": 222,
+        "mainBusy": false,
+        "signingInSpinner": false
+      }
+    },
+    {
+      "step": "signed-out-old-addresses-redirect-to-show-and-tell",
+      "at": "2026-12-18T02:08:45.581Z",
+      "pass": true,
+      "/chat": {
+        "status": 307,
+        "location": "/show-and-tell"
+      },
+      "/chat/general": {
+        "status": 307,
+        "location": "/show-and-tell"
+      },
+      "/feed": {
+        "status": 307,
+        "location": "/show-and-tell"
+      },
+      "/feed/old-id": {
+        "status": 307,
+        "location": "/show-and-tell"
+      },
+      "/announcements": {
+        "status": 307,
+        "location": "/show-and-tell?filter=announcements"
+      },
+      "/announcements/old-id": {
+        "status": 307,
+        "location": "/show-and-tell?filter=announcements"
+      }
+    },
+    {
+      "step": "signed-out-preview-service-401",
+      "at": "2026-12-18T02:08:45.641Z",
+      "pass": true,
+      "status": 401,
+      "cacheControl": "no-store"
+    },
+    {
+      "step": "temp-account-created-without-email",
+      "at": "2026-12-18T02:08:46.204Z",
+      "pass": true,
+      "uid": "qa-release-member-1797559721069",
+      "hasEmail": false,
+      "hasPhone": false,
+      "hasDisplayName": false,
+      "signInProviders": 0
+    },
+    {
+      "step": "temp-account-created-without-email",
+      "at": "2026-12-18T02:08:46.757Z",
+      "pass": true,
+      "uid": "qa-release-viewer-1797559721069",
+      "hasEmail": false,
+      "hasPhone": false,
+      "hasDisplayName": false,
+      "signInProviders": 0
+    },
+    {
+      "step": "temp-account-created-without-email",
+      "at": "2026-12-18T02:08:47.246Z",
+      "pass": true,
+      "uid": "qa-release-organizer-1797559721069",
+      "hasEmail": false,
+      "hasPhone": false,
+      "hasDisplayName": false,
+      "signInProviders": 0
+    },
+    {
+      "step": "temp-organizer-marker-created",
+      "at": "2026-12-18T02:08:47.403Z",
+      "doc": "app_admins/qa-release-organizer-1797559721069"
+    },
+    {
+      "step": "signed-out-pages-show-header-and-content",
+      "at": "2026-12-18T02:09:05.828Z",
+      "pass": true,
+      "/": {
+        "arrived": true,
+        "headerWithWordmark": true,
+        "nav": [
+          "Events",
+          "News",
+          "Resources"
+        ],
+        "h1": "New York City's home for Gay AI",
+        "mainTextChars": 493,
+        "mainBusy": "false",
+        "signingInSpinner": false,
+        "effective": []
+      },
+      "/auth/sign-in": {
+        "arrived": true,
+        "headerWithWordmark": true,
+        "nav": [
+          "Events",
+          "News",
+          "Resources"
+        ],
+        "h1": "Welcome back",
+        "mainTextChars": 135,
+        "mainBusy": "false",
+        "signingInSpinner": false,
+        "effective": []
+      },
+      "/privacy-policy": {
+        "arrived": true,
+        "headerWithWordmark": true,
+        "nav": [
+          "Events",
+          "News",
+          "Resources"
+        ],
+        "h1": "Privacy Policy",
+        "mainTextChars": 7968,
+        "mainBusy": "false",
+        "signingInSpinner": false,
+        "effective": [
+          "2026-12-17"
+        ]
+      },
+      "/terms-of-use": {
+        "arrived": true,
+        "headerWithWordmark": true,
+        "nav": [
+          "Events",
+          "News",
+          "Resources"
+        ],
+        "h1": "Terms of Use",
+        "mainTextChars": 2803,
+        "mainBusy": "false",
+        "signingInSpinner": false,
+        "effective": [
+          "2026-09-06"
+        ]
+      },
+      "/accessibility": {
+        "arrived": true,
+        "headerWithWordmark": true,
+        "nav": [
+          "Events",
+          "News",
+          "Resources"
+        ],
+        "h1": "Accessibility",
+        "mainTextChars": 735,
+        "mainBusy": "false",
+        "signingInSpinner": false,
+        "effective": []
+      },
+      "/news": {
+        "arrived": true,
+        "headerWithWordmark": true,
+        "nav": [
+          "Events",
+          "News",
+          "Resources"
+        ],
+        "h1": "News feed",
+        "mainTextChars": 28626,
+        "mainBusy": "false",
+        "signingInSpinner": false,
+        "effective": []
+      }
+    },
+    {
+      "step": "privacy-page-date-is-the-release-date-in-new-york",
+      "at": "2026-12-18T02:09:05.838Z",
+      "pass": true,
+      "privacyEffective": [
+        "2026-12-17"
+      ],
+      "rolloutFinishedAt": "2026-12-18T01:58:27Z",
+      "releaseDayInNewYork": "2026-12-17"
+    },
+    {
+      "step": "signed-in-with-session-cookie-and-a-new-profile-that-needs-a-name",
+      "at": "2026-12-18T02:09:08.527Z",
+      "pass": true,
+      "uid": "qa-release-member-1797559721069",
+      "signIn": {
+        "ok": true,
+        "uid": "qa-release-member-1797559721069",
+        "hasEmail": false,
+        "sessionStatus": 200,
+        "sessionBody": {
+          "ok": true
+        }
+      },
+      "sessionCookie": {
+        "present": true,
+        "httpOnly": true,
+        "secure": true
+      },
+      "profile": {
+        "name_step": "required",
+        "hasName": false,
+        "hasEmail": false
+      }
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-12-18T02:09:10.963Z",
+      "name": "live-1-display-name-step.png"
+    },
+    {
+      "step": "display-name-step-appears-and-saves",
+      "at": "2026-12-18T02:09:12.170Z",
+      "pass": true,
+      "uid": "qa-release-member-1797559721069",
+      "path": "/show-and-tell",
+      "form": {
+        "field": true,
+        "prefilled": "",
+        "save": true,
+        "skip": false
+      },
+      "pageShownAfterSaving": true,
+      "reloadNeeded": false,
+      "stored": {
+        "full_name": "Release Check Member",
+        "name_step": "complete"
+      }
+    },
+    {
+      "step": "display-name-step-does-not-appear-again",
+      "at": "2026-12-18T02:09:18.507Z",
+      "pass": true,
+      "showAndTell": {
+        "arrived": true,
+        "unwantedSeen": false
+      },
+      "profile": {
+        "arrived": true,
+        "unwantedSeen": false
+      }
+    },
+    {
+      "step": "profile-fields-save",
+      "at": "2026-12-18T02:09:19.143Z",
+      "pass": true,
+      "savedMessage": true,
+      "stored": {
+        "working_on": "Checking the club site release (a temporary test profile, removed in a few minutes).",
+        "tools": "Firebase, Next.js",
+        "links": "https://firebase.google.com/docs\nhttps://nextjs.org/docs",
+        "full_name": "Release Check Member",
+        "name_step": "complete",
+        "email": null
+      }
+    },
+    {
+      "step": "member-sees-every-existing-post",
+      "at": "2026-12-18T02:09:21.213Z",
+      "pass": true,
+      "existingPosts": 2,
+      "cardsShown": 2,
+      "existingIdsSha256": "0de63fa645b5bd15da90fe6b76eba387c6d8b4a1169baf8847a8087cfc06f64d"
+    },
+    {
+      "step": "fast-link-shows-its-preview-card",
+      "at": "2026-12-18T02:09:24.077Z",
+      "pass": true,
+      "composer": {
+        "kind": "card",
+        "href": "https://github.com/firebase/firebase-js-sdk",
+        "target": "_blank",
+        "rel": "noopener noreferrer nofollow ugc",
+        "picture": true
+      },
+      "posted": {
+        "kind": "card",
+        "href": "https://github.com/firebase/firebase-js-sdk",
+        "target": "_blank",
+        "rel": "noopener noreferrer nofollow ugc",
+        "picture": true
+      },
+      "request": {
+        "status": 200,
+        "durationMs": 943,
+        "title": "GitHub - firebase/firebase-js-sdk: Firebase Javascript SDK",
+        "picture": true
+      }
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-12-18T02:09:25.141Z",
+      "name": "live-2-fast-link-post.png"
+    },
+    {
+      "step": "slow-link-falls-back-to-a-plain-link-at-the-15-second-deadline",
+      "at": "2026-12-18T02:09:56.730Z",
+      "pass": true,
+      "deadlineMs": 15000,
+      "allowanceMs": 2500,
+      "fastLinkRoundTripMs": 943,
+      "composer": {
+        "spinnerSeen": true,
+        "plainWhileWaiting": {
+          "kind": "plain",
+          "href": "https://app.requestly.io/delay/5000/https://postman-echo.com/redirect-to?url=https%3A%2F%2Fapp.requestly.io%2Fdelay%2F5000%2Fhttps%3A%2F%2Fpostman-echo.com%2Fdelay%2F10",
+          "target": "_blank",
+          "rel": "noopener noreferrer nofollow ugc",
+          "picture": false
+        },
+        "spinnerVisibleMs": 15198,
+        "after": {
+          "kind": "plain",
+          "href": "https://app.requestly.io/delay/5000/https://postman-echo.com/redirect-to?url=https%3A%2F%2Fapp.requestly.io%2Fdelay%2F5000%2Fhttps%3A%2F%2Fpostman-echo.com%2Fdelay%2F10",
+          "target": "_blank",
+          "rel": "noopener noreferrer nofollow ugc",
+          "picture": false
+        },
+        "titleFilledFromPreview": false,
+        "request": {
+          "method": "GET",
+          "path": "/api/link-preview",
+          "page": "/show-and-tell",
+          "sentAt": "2026-12-18T02:09:25.349Z",
+          "address": "https://app.requestly.io/delay/5000/https://postman-echo.com/redirect-to?url=https%3A%2F%2Fapp.requestly.io%2Fdelay%2F5000%2Fhttps%3A%2F%2Fpostman-echo.com%2Fdelay%2F10",
+          "status": 200,
+          "durationMs": 15145,
+          "body": {
+            "preview": null
+          }
+        }
+      },
+      "posted": {
+        "whileWaiting": {
+          "kind": "plain",
+          "href": "https://app.requestly.io/delay/5000/https://postman-echo.com/redirect-to?url=https%3A%2F%2Fapp.requestly.io%2Fdelay%2F5000%2Fhttps%3A%2F%2Fpostman-echo.com%2Fdelay%2F10",
+          "target": "_blank",
+          "rel": "noopener noreferrer nofollow ugc",
+          "picture": false
+        },
+        "after": {
+          "kind": "plain",
+          "href": "https://app.requestly.io/delay/5000/https://postman-echo.com/redirect-to?url=https%3A%2F%2Fapp.requestly.io%2Fdelay%2F5000%2Fhttps%3A%2F%2Fpostman-echo.com%2Fdelay%2F10",
+          "target": "_blank",
+          "rel": "noopener noreferrer nofollow ugc",
+          "picture": false
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/link-preview",
+          "page": "/show-and-tell",
+          "sentAt": "2026-12-18T02:09:41.043Z",
+          "address": "https://app.requestly.io/delay/5000/https://postman-echo.com/redirect-to?url=https%3A%2F%2Fapp.requestly.io%2Fdelay%2F5000%2Fhttps%3A%2F%2Fpostman-echo.com%2Fdelay%2F10",
+          "status": 200,
+          "durationMs": 15081,
+          "body": {
+            "preview": null
+          }
+        }
+      },
+      "sameAddressOpenedDirectly": {
+        "status": 200,
+        "ms": 21101,
+        "finalHost": "postman-echo.com"
+      }
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-12-18T02:09:57.865Z",
+      "name": "live-3-slow-link-post.png"
+    },
+    {
+      "step": "photo-post-shows-its-photo",
+      "at": "2026-12-18T02:10:00.654Z",
+      "pass": true,
+      "id": "o5kKPAvJAV7RKDzWmj5S",
+      "files": [
+        {
+          "name": "post-images/qa-release-member-1797559721069/o5kKPAvJAV7RKDzWmj5S/1",
+          "contentType": "image/png",
+          "size": 31661,
+          "containsMarker": false
+        }
+      ],
+      "uploadedBytes": 31715
+    },
+    {
+      "step": "comment-and-reaction-saved",
+      "at": "2026-12-18T02:10:03.550Z",
+      "pass": true,
+      "commentShown": true,
+      "reacted": true,
+      "comments": 1,
+      "reactions": [
+        "o5kKPAvJAV7RKDzWmj5S_qa-release-member-1797559721069_👍"
+      ]
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-12-18T02:10:04.603Z",
+      "name": "live-4-photo-post-with-comment.png"
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-12-18T02:10:05.863Z",
+      "name": "live-5-photo-viewer.png"
+    },
+    {
+      "step": "photo-opens-full-size-and-closes",
+      "at": "2026-12-18T02:10:06.308Z",
+      "pass": true,
+      "viewer": {
+        "label": "Picture from Release check: a photo post (test post, removed in a few minutes)",
+        "natural": [
+          640,
+          360
+        ],
+        "focus": "Close"
+      },
+      "closedByEscape": true,
+      "reopened": true,
+      "closedByButton": true
+    },
+    {
+      "step": "member-deletes-the-test-posts",
+      "at": "2026-12-18T02:10:08.940Z",
+      "pass": true,
+      "deleted": {
+        "mkXwXbqZlAkhrWReSF3x": true,
+        "5OGHT0vYcSgb7kwHk4wN": true,
+        "o5kKPAvJAV7RKDzWmj5S": true
+      },
+      "pictureGone": true
+    },
+    {
+      "step": "signed-in-with-session-cookie-and-a-new-profile-that-needs-a-name",
+      "at": "2026-12-18T02:10:12.196Z",
+      "pass": true,
+      "uid": "qa-release-viewer-1797559721069",
+      "signIn": {
+        "ok": true,
+        "uid": "qa-release-viewer-1797559721069",
+        "hasEmail": false,
+        "sessionStatus": 200,
+        "sessionBody": {
+          "ok": true
+        }
+      },
+      "sessionCookie": {
+        "present": true,
+        "httpOnly": true,
+        "secure": true
+      },
+      "profile": {
+        "name_step": "required",
+        "hasName": false,
+        "hasEmail": false
+      }
+    },
+    {
+      "step": "display-name-step-appears-and-saves",
+      "at": "2026-12-18T02:10:14.514Z",
+      "pass": true,
+      "uid": "qa-release-viewer-1797559721069",
+      "path": "/community/qa-release-member-1797559721069",
+      "form": {
+        "field": true,
+        "prefilled": "",
+        "save": true,
+        "skip": false
+      },
+      "pageShownAfterSaving": true,
+      "reloadNeeded": false,
+      "stored": {
+        "full_name": "Release Check Viewer",
+        "name_step": "complete"
+      }
+    },
+    {
+      "step": "another-member-sees-the-name-and-profile-fields",
+      "at": "2026-12-18T02:10:17.648Z",
+      "pass": true,
+      "nameStepAgain": false,
+      "shown": {
+        "name": "Release Check Member",
+        "workingOn": "Checking the club site release (a temporary test profile, removed in a few minutes).",
+        "tools": "Firebase, Next.js",
+        "links": [
+          {
+            "href": "https://firebase.google.com/docs",
+            "text": "https://firebase.google.com/docs",
+            "target": "_blank",
+            "rel": "noopener noreferrer nofollow ugc"
+          },
+          {
+            "href": "https://nextjs.org/docs",
+            "text": "https://nextjs.org/docs",
+            "target": "_blank",
+            "rel": "noopener noreferrer nofollow ugc"
+          }
+        ]
+      }
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-12-18T02:10:18.712Z",
+      "name": "live-6-profile-seen-by-another-member.png"
+    },
+    {
+      "step": "member-sees-no-reschedule-control-and-is-refused",
+      "at": "2026-12-18T02:10:22.522Z",
+      "pass": true,
+      "page": {
+        "state": "forbidden",
+        "organizersOnly": true,
+        "rescheduleControl": false
+      },
+      "api": {
+        "ok": true,
+        "value": {
+          "attendees": 403,
+          "reschedule": 403,
+          "rescheduleError": "forbidden: organizers only"
+        }
+      }
+    },
+    {
+      "step": "signed-in-with-session-cookie-and-a-new-profile-that-needs-a-name",
+      "at": "2026-12-18T02:10:25.406Z",
+      "pass": true,
+      "uid": "qa-release-organizer-1797559721069",
+      "signIn": {
+        "ok": true,
+        "uid": "qa-release-organizer-1797559721069",
+        "hasEmail": false,
+        "sessionStatus": 200,
+        "sessionBody": {
+          "ok": true
+        }
+      },
+      "sessionCookie": {
+        "present": true,
+        "httpOnly": true,
+        "secure": true
+      },
+      "profile": {
+        "name_step": "required",
+        "hasName": false,
+        "hasEmail": false
+      }
+    },
+    {
+      "step": "display-name-step-appears-and-saves",
+      "at": "2026-12-18T02:10:27.663Z",
+      "pass": true,
+      "uid": "qa-release-organizer-1797559721069",
+      "path": "/events/rsvps",
+      "form": {
+        "field": true,
+        "prefilled": "",
+        "save": true,
+        "skip": false
+      },
+      "pageShownAfterSaving": true,
+      "reloadNeeded": false,
+      "stored": {
+        "full_name": "Release Check Organizer",
+        "name_step": "complete"
+      }
+    },
+    {
+      "step": "organizer-sees-the-reschedule-control",
+      "at": "2026-12-18T02:10:27.664Z",
+      "pass": true,
+      "state": "attendees",
+      "control": true
+    },
+    {
+      "step": "screenshot",
+      "at": "2026-12-18T02:10:30.819Z",
+      "name": "live-7-reschedule-preview.png"
+    },
+    {
+      "step": "reschedule-preview-shows-the-recipient-count-and-wording",
+      "at": "2026-12-18T02:10:31.228Z",
+      "pass": true,
+      "prefilled": {
+        "date": "2027-01-09",
+        "time": "18:30",
+        "location": "LGBTQ center, 208 W 13th St, room 304"
+      },
+      "previewedDate": "2027-01-16",
+      "preview": {
+        "heading": "Review the reschedule notice",
+        "count": "14 eligible members",
+        "subject": "Rescheduled: Gay I Club Meeting",
+        "text": "Gay I Club Meeting has been rescheduled.\n\nPreviously scheduled for Saturday, January 9, 2027 at 6:30 PM EST\nNow meeting on Saturday, January 16, 2027 at 6:30 PM EST\nPlace: LGBTQ center, 208 W 13th St, room 304\n\nIf you already replied, we kept your answer. If the new date does not work for you, please update your RSVP.\nIf you saved the meeting to your calendar, please update it there too.\nhttps://gayiclub.com/events/poll-2bd939af740fdc446ba328231edc5cb60f971262\n\nYou're receiving this because you have a Gay I Club account at gayiclub.com.\nUnsubscribe from club email: https://gayiclub.com/alerts/unsubscribe",
+        "confirmButton": {
+          "label": "Move meeting and notify 14 members",
+          "disabled": false
+        }
+      },
+      "response": {
+        "status": 200,
+        "durationMs": 500,
+        "body": {
+          "ok": true,
+          "recipient_count": 14,
+          "excluded_yes": 0,
+          "unsubscribed": 1,
+          "unreachable": 3,
+          "dry_run": true,
+          "moved": false,
+          "queued": 0,
+          "subject": "Rescheduled: Gay I Club Meeting",
+          "text": "Gay I Club Meeting has been rescheduled.\n\nPreviously scheduled for Saturday, January 9, 2027 at 6:30 PM EST\nNow meeting on Saturday, January 16, 2027 at 6:30 PM EST\nPlace: LGBTQ center, 208 W 13th St, room 304\n\nIf you already replied, we kept your answer. If the new date does not work for you, please update your RSVP.\nIf you saved the meeting to your calendar, please update it there too.\nhttps://gayiclub.com/events/poll-2bd939af740fdc446ba328231edc5cb60f971262\n\nYou're receiving this because you have a Gay I Club account at gayiclub.com.\nUnsubscribe from club email: https://gayiclub.com/alerts/unsubscribe",
+          "confirmation": "(omitted: a 64-character confirmation value)",
+          "delivery": null
+        }
+      },
+      "confirmButtonPressed": false,
+      "panelClosedWithCancel": true
+    },
+    {
+      "step": "next-meeting-kept-its-date-and-nothing-was-queued",
+      "at": "2026-12-18T02:10:32.795Z",
+      "pass": true,
+      "meetingBefore": {
+        "id": "poll-2bd939af740fdc446ba328231edc5cb60f971262",
+        "title": "Gay I Club Meeting",
+        "startsAt": "2027-01-09T23:30:00.000Z",
+        "location": "LGBTQ center, 208 W 13th St, room 304",
+        "documentSha256": "68d92567bb840aa40760e38e1024e822768abf3d1ed5bad9b522cdaf1c3b381a"
+      },
+      "meetingAfterPreview": {
+        "id": "poll-2bd939af740fdc446ba328231edc5cb60f971262",
+        "title": "Gay I Club Meeting",
+        "startsAt": "2027-01-09T23:30:00.000Z",
+        "location": "LGBTQ center, 208 W 13th St, room 304",
+        "documentSha256": "68d92567bb840aa40760e38e1024e822768abf3d1ed5bad9b522cdaf1c3b381a"
+      },
+      "reschedulesBefore": 0,
+      "reschedulesAfter": 0,
+      "mailBefore": {
+        "total": 146,
+        "byStatus": {
+          "cancelled": 7,
+          "failed": 7,
+          "sent": 132
+        },
+        "meetingRescheduled": 0
+      },
+      "mailAfter": {
+        "total": 146,
+        "byStatus": {
+          "cancelled": 7,
+          "failed": 7,
+          "sent": 132
+        },
+        "meetingRescheduled": 0
+      }
+    },
+    {
+      "step": "only-site-writes-were-three-sign-ins-and-two-dry-runs",
+      "at": "2026-12-18T02:10:32.795Z",
+      "pass": false,
+      "nonGetApiRequests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/session",
+          "status": 200,
+          "page": "/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/session",
+          "status": 200,
+          "page": "/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/events/reschedule",
+          "status": 403,
+          "page": "/events/rsvps"
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/session",
+          "status": 200,
+          "page": "/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/events/remind",
+          "status": 200,
+          "page": "/events/rsvps"
+        },
+        {
+          "method": "POST",
+          "path": "/api/events/reschedule",
+          "status": 200,
+          "page": "/events/rsvps"
+        }
+      ],
+      "rescheduleFilter": [
+        {
+          "at": "2026-12-18T02:10:22.150Z",
+          "page": "/events/rsvps",
+          "method": "POST",
+          "dryRun": true,
+          "fields": [
+            "date",
+            "dry_run",
+            "event_id",
+            "location",
+            "note",
+            "time"
+          ],
+          "action": "let through"
+        },
+        {
+          "at": "2026-12-18T02:10:27.890Z",
+          "page": "/events/rsvps",
+          "method": "POST",
+          "dryRun": true,
+          "fields": [
+            "date",
+            "dry_run",
+            "event_id",
+            "location",
+            "note",
+            "time"
+          ],
+          "action": "let through"
+        }
+      ]
+    },
+    {
+      "step": "no-page-logged-an-error",
+      "at": "2026-12-18T02:10:32.795Z",
+      "pass": true,
+      "errors": 0
+    },
+    {
+      "step": "nothing-remembered-for-the-slow-address",
+      "at": "2026-12-18T02:10:34.855Z",
+      "pass": true,
+      "slowAddressCacheKey": "d2d04a161b7c89153ac5feeac6499f4fdc8090c476f487a93cb476e9cc29a22f",
+      "slowAddressCacheDocumentExists": false,
+      "secondsSinceFirstAsked": 70,
+      "previewsWrittenSinceStart": [
+        {
+          "key": "f19b60007d810b98d1fcc5ab40c82d5ca840af12d06dde2fca26dbfc1fbaf3f8",
+          "address": "https://github.com/firebase/firebase-js-sdk",
+          "status": "ok",
+          "picture": true
+        }
+      ]
+    },
+    {
+      "step": "removed",
+      "at": "2026-12-18T02:10:38.153Z",
+      "posts": [],
+      "comments": 1,
+      "reactions": 1,
+      "pictureFiles": [],
+      "previews": [
+        {
+          "key": "f19b60007d810b98d1fcc5ab40c82d5ca840af12d06dde2fca26dbfc1fbaf3f8",
+          "url": "https://github.com/firebase/firebase-js-sdk",
+          "status": "ok"
+        }
+      ],
+      "previewPictureFiles": [
+        "link-previews/f19b60007d810b98d1fcc5ab40c82d5ca840af12d06dde2fca26dbfc1fbaf3f8.png"
+      ],
+      "organizer": true,
+      "profiles": 3,
+      "accounts": 3
+    },
+    {
+      "step": "everything-the-check-made-is-gone-and-counts-match-the-start",
+      "at": "2026-12-18T02:10:39.743Z",
+      "pass": true,
+      "before": {
+        "accounts": 15,
+        "qaAccounts": [],
+        "profiles": 15,
+        "organizers": 1,
+        "posts": 2,
+        "postIdsSha256": "0de63fa645b5bd15da90fe6b76eba387c6d8b4a1169baf8847a8087cfc06f64d",
+        "comments": 0,
+        "reactions": 0,
+        "linkPreviews": 1,
+        "pictureFiles": 0,
+        "previewPictureFiles": 1,
+        "rsvps": 13,
+        "meetingReschedules": 0,
+        "mail": {
+          "total": 146,
+          "byStatus": {
+            "cancelled": 7,
+            "failed": 7,
+            "sent": 132
+          },
+          "meetingRescheduled": 0
+        },
+        "nextMeeting": {
+          "id": "poll-2bd939af740fdc446ba328231edc5cb60f971262",
+          "startsAt": "2027-01-09T23:30:00.000Z",
+          "documentSha256": "68d92567bb840aa40760e38e1024e822768abf3d1ed5bad9b522cdaf1c3b381a"
+        }
+      },
+      "after": {
+        "accounts": 15,
+        "qaAccounts": [],
+        "profiles": 15,
+        "organizers": 1,
+        "posts": 2,
+        "postIdsSha256": "0de63fa645b5bd15da90fe6b76eba387c6d8b4a1169baf8847a8087cfc06f64d",
+        "comments": 0,
+        "reactions": 0,
+        "linkPreviews": 1,
+        "pictureFiles": 0,
+        "previewPictureFiles": 1,
+        "rsvps": 13,
+        "meetingReschedules": 0,
+        "mail": {
+          "total": 146,
+          "byStatus": {
+            "cancelled": 7,
+            "failed": 7,
+            "sent": 132
+          },
+          "meetingRescheduled": 0
+        },
+        "nextMeeting": {
+          "id": "poll-2bd939af740fdc446ba328231edc5cb60f971262",
+          "startsAt": "2027-01-09T23:30:00.000Z",
+          "documentSha256": "68d92567bb840aa40760e38e1024e822768abf3d1ed5bad9b522cdaf1c3b381a"
+        }
+      },
+      "accountsGone": true,
+      "chromeProfileDeleted": true
+    }
+  ],
+  "console": [],
+  "apiRequests": [
+    {
+      "method": "GET",
+      "path": "/api/news",
+      "page": "/news",
+      "sentAt": "2026-12-18T02:09:03.042Z",
+      "status": 200,
+      "durationMs": 266
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/session",
+      "page": "/",
+      "sentAt": "2026-12-18T02:09:07.698Z",
+      "status": 200,
+      "durationMs": 660
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:11.175Z",
+      "status": 200,
+      "durationMs": 225
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:11.584Z",
+      "status": 200,
+      "durationMs": 208
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:11.585Z",
+      "status": 200,
+      "durationMs": 208
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:11.822Z",
+      "address": "existing post link, sha256 e610774fd0e9",
+      "status": 200,
+      "durationMs": 221
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:12.631Z",
+      "status": 200,
+      "durationMs": 211
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:12.905Z",
+      "status": 200,
+      "durationMs": 147
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:12.905Z",
+      "status": 200,
+      "durationMs": 150
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:13.137Z",
+      "address": "existing post link, sha256 e610774fd0e9",
+      "status": 200,
+      "durationMs": 229
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:19.658Z",
+      "status": 200,
+      "durationMs": 154
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:19.940Z",
+      "status": 200,
+      "durationMs": 142
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:19.939Z",
+      "status": 200,
+      "durationMs": 249
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:20.228Z",
+      "address": "existing post link, sha256 e610774fd0e9",
+      "status": 200,
+      "durationMs": 157
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:21.429Z",
+      "address": "https://github.com/firebase/firebase-js-sdk",
+      "status": 200,
+      "durationMs": 943,
+      "body": {
+        "preview": {
+          "url": "https://github.com/firebase/firebase-js-sdk",
+          "title": "GitHub - firebase/firebase-js-sdk: Firebase Javascript SDK",
+          "description": "Firebase Javascript SDK. Contribute to firebase/firebase-js-sdk development by creating an account on GitHub.",
+          "siteName": "GitHub",
+          "imagePath": "link-previews/f19b60007d810b98d1fcc5ab40c82d5ca840af12d06dde2fca26dbfc1fbaf3f8.png",
+          "imageAlt": "Firebase Javascript SDK. Contribute to firebase/firebase-js-sdk development by creating an account on GitHub."
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:23.599Z",
+      "status": 200,
+      "durationMs": 143
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:23.599Z",
+      "status": 200,
+      "durationMs": 145
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:25.349Z",
+      "address": "https://app.requestly.io/delay/5000/https://postman-echo.com/redirect-to?url=https%3A%2F%2Fapp.requestly.io%2Fdelay%2F5000%2Fhttps%3A%2F%2Fpostman-echo.com%2Fdelay%2F10",
+      "status": 200,
+      "durationMs": 15145,
+      "body": {
+        "preview": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:40.847Z",
+      "status": 200,
+      "durationMs": 166
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:40.847Z",
+      "status": 200,
+      "durationMs": 175
+    },
+    {
+      "method": "GET",
+      "path": "/api/link-preview",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:41.043Z",
+      "address": "https://app.requestly.io/delay/5000/https://postman-echo.com/redirect-to?url=https%3A%2F%2Fapp.requestly.io%2Fdelay%2F5000%2Fhttps%3A%2F%2Fpostman-echo.com%2Fdelay%2F10",
+      "status": 200,
+      "durationMs": 15081,
+      "body": {
+        "preview": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:59.375Z",
+      "status": 200,
+      "durationMs": 290
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:09:59.375Z",
+      "status": 200,
+      "durationMs": 322
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:10:00.957Z",
+      "status": 200,
+      "durationMs": 152
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:10:01.221Z",
+      "status": 200,
+      "durationMs": 130
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:10:06.725Z",
+      "status": 200,
+      "durationMs": 258
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:10:06.725Z",
+      "status": 200,
+      "durationMs": 264
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:10:07.571Z",
+      "status": 200,
+      "durationMs": 121
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:10:07.571Z",
+      "status": 200,
+      "durationMs": 130
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/show-and-tell",
+      "sentAt": "2026-12-18T02:10:08.510Z",
+      "status": 200,
+      "durationMs": 127
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/session",
+      "page": "/",
+      "sentAt": "2026-12-18T02:10:11.390Z",
+      "status": 200,
+      "durationMs": 535
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/community/qa-release-member-1797559721069",
+      "sentAt": "2026-12-18T02:10:13.850Z",
+      "status": 200,
+      "durationMs": 102
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory",
+      "page": "/community/qa-release-member-1797559721069",
+      "sentAt": "2026-12-18T02:10:15.074Z",
+      "status": 200,
+      "durationMs": 157
+    },
+    {
+      "method": "GET",
+      "path": "/api/events/attendees",
+      "page": "/events/rsvps",
+      "sentAt": "2026-12-18T02:10:19.253Z",
+      "status": 403,
+      "durationMs": 173
+    },
+    {
+      "method": "POST",
+      "path": "/api/events/reschedule",
+      "page": "/events/rsvps",
+      "sentAt": "2026-12-18T02:10:22.150Z",
+      "status": 403,
+      "durationMs": 129,
+      "body": {
+        "error": "forbidden: organizers only"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/session",
+      "page": "/",
+      "sentAt": "2026-12-18T02:10:24.854Z",
+      "status": 200,
+      "durationMs": 457
+    },
+    {
+      "method": "GET",
+      "path": "/api/events/attendees",
+      "page": "/events/rsvps",
+      "sentAt": "2026-12-18T02:10:26.981Z",
+      "status": 200,
+      "durationMs": 476
+    },
+    {
+      "method": "POST",
+      "path": "/api/events/remind",
+      "page": "/events/rsvps",
+      "sentAt": "2026-12-18T02:10:27.463Z",
+      "status": 200,
+      "durationMs": 474
+    },
+    {
+      "method": "POST",
+      "path": "/api/events/reschedule",
+      "page": "/events/rsvps",
+      "sentAt": "2026-12-18T02:10:27.890Z",
+      "status": 200,
+      "durationMs": 500,
+      "body": {
+        "ok": true,
+        "recipient_count": 14,
+        "excluded_yes": 0,
+        "unsubscribed": 1,
+        "unreachable": 3,
+        "dry_run": true,
+        "moved": false,
+        "queued": 0,
+        "subject": "Rescheduled: Gay I Club Meeting",
+        "text": "Gay I Club Meeting has been rescheduled.\n\nPreviously scheduled for Saturday, January 9, 2027 at 6:30 PM EST\nNow meeting on Saturday, January 16, 2027 at 6:30 PM EST\nPlace: LGBTQ center, 208 W 13th St, room 304\n\nIf you already replied, we kept your answer. If the new date does not work for you, please update your RSVP.\nIf you saved the meeting to your calendar, please update it there too.\nhttps://gayiclub.com/events/poll-2bd939af740fdc446ba328231edc5cb60f971262\n\nYou're receiving this because you have a Gay I Club account at gayiclub.com.\nUnsubscribe from club email: https://gayiclub.com/alerts/unsubscribe",
+        "confirmation": "(omitted: a 64-character confirmation value)",
+        "delivery": null
+      }
+    }
+  ],
+  "rescheduleFilter": [
+    {
+      "at": "2026-12-18T02:10:22.150Z",
+      "page": "/events/rsvps",
+      "method": "POST",
+      "dryRun": true,
+      "fields": [
+        "date",
+        "dry_run",
+        "event_id",
+        "location",
+        "note",
+        "time"
+      ],
+      "action": "let through"
+    },
+    {
+      "at": "2026-12-18T02:10:27.890Z",
+      "page": "/events/rsvps",
+      "method": "POST",
+      "dryRun": true,
+      "fields": [
+        "date",
+        "dry_run",
+        "event_id",
+        "location",
+        "note",
+        "time"
+      ],
+      "action": "let through"
+    }
+  ],
+  "finishedAt": "2026-12-18T02:10:39.744Z",
+  "ok": false
+}
