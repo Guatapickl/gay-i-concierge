@@ -1,15 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authHeader, currentUser, providerIds, setPassword } from '@/lib/firebase/authClient';
 import { getRow, listRows, nowIso, payloadOf, ref } from '@/lib/firebase/db';
 import { profileSavePayload } from '@/lib/profileSave';
-import { limit, orderBy, setDoc, where } from 'firebase/firestore';
-import { Button, FormInput, Alert, LoadingSpinner } from '@/components/ui';
+import { limit, setDoc, where } from 'firebase/firestore';
+import { Button, FormField, FormInput, FormTextarea, Alert, LoadingSpinner } from '@/components/ui';
 import MyRsvps from '@/components/MyRsvps';
-// Simple suggestion list pulling from `interests` table if present
-type Interest = { id: string; name: string };
+import { chosenName } from '@/lib/memberName';
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -24,13 +23,10 @@ export default function ProfilePage() {
   const [betaOptIn, setBetaOptIn] = useState(false);
   const [savedMessage, setSavedMessage] = useState('');
   const [originalEmailOptIn, setOriginalEmailOptIn] = useState(false);
-  type ExperienceLevel = 'none' | 'beginner' | 'intermediate' | 'advanced';
-  const [experience, setExperience] = useState<ExperienceLevel>('none');
-
-  // Interests
-  const [allInterests, setAllInterests] = useState<Interest[]>([]);
-  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
-  const [newInterest, setNewInterest] = useState('');
+  const [workingOn, setWorkingOn] = useState('');
+  const [tools, setTools] = useState('');
+  const [links, setLinks] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Security
   const [providers, setProviders] = useState<string[]>([]);
@@ -42,7 +38,8 @@ export default function ProfilePage() {
   // Alerts
   const [emailOptIn, setEmailOptIn] = useState(false);
 
-  const canSave = useMemo(() => !!userId, [userId]);
+  const invalidName = !!fullName.trim() && !chosenName(fullName);
+  const canSave = !!userId && !invalidName && !saving;
 
   useEffect(() => {
     (async () => {
@@ -57,22 +54,21 @@ export default function ProfilePage() {
       const profileRow = await getRow<{
         full_name?: string | null;
         beta_opt_in?: boolean;
-        experience_level?: string | null;
-        interests?: string[] | null;
-      }>('user_profiles', user.uid).catch(() => null);
+        working_on?: string;
+        tools?: string;
+        links?: string;
+      }>('user_profiles', user.uid).catch(() => {
+        // A failed read must never let a blank form overwrite saved fields.
+        setLoadFailed(true);
+        return null;
+      });
       if (profileRow) {
         setFullName(profileRow.full_name ?? '');
         setBetaOptIn(!!profileRow.beta_opt_in);
-        const expVals = ['none','beginner','intermediate','advanced'] as const;
-        const raw = (profileRow.experience_level ?? 'none') as string;
-        const nextExp: ExperienceLevel = (expVals as readonly string[]).includes(raw) ? (raw as ExperienceLevel) : 'none';
-        setExperience(nextExp);
-        setSelectedInterests(profileRow.interests ?? []);
+        setWorkingOn(profileRow.working_on ?? '');
+        setTools(profileRow.tools ?? '');
+        setLinks(profileRow.links ?? '');
       }
-
-      // Load suggestions for interests (optional)
-      const interests = await listRows<Interest>('interests', orderBy('name')).catch(() => [] as Interest[]);
-      setAllInterests(interests);
 
       const [sub] = await listRows<{ email_opt_in?: boolean }>(
         'alerts_subscribers', where('user_id', '==', user.uid), limit(1),
@@ -83,20 +79,9 @@ export default function ProfilePage() {
     })();
   }, [router]);
 
-  const toggleInterestName = (name: string) => {
-    setSelectedInterests((prev) => prev.includes(name) ? prev.filter(x => x !== name) : [...prev, name]);
-  };
-
-  const addNewInterest = async () => {
-    const trimmed = newInterest.trim();
-    if (!trimmed) return;
-    setSelectedInterests((prev) => Array.from(new Set([...prev, trimmed])));
-    setNewInterest('');
-  };
-
   const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!userId) return;
+    if (!userId || !canSave) return;
     setSaving(true);
     setError(null);
     setSavedMessage('');
@@ -107,8 +92,9 @@ export default function ProfilePage() {
         userId,
         fullName,
         betaOptIn,
-        experienceLevel: experience,
-        interests: selectedInterests,
+        workingOn,
+        tools,
+        links,
         email: userEmail,
         updatedAt: nowIso(),
       })), { merge: true });
@@ -128,9 +114,9 @@ export default function ProfilePage() {
       setSavedMessage('Profile saved.' + preferenceMessage);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to save profile.');
-      } finally {
-        setSaving(false);
-      }
+    } finally {
+      setSaving(false);
+    }
   };
 
   const savePassword = async (e: React.FormEvent) => {
@@ -159,69 +145,47 @@ export default function ProfilePage() {
     setPwMessage({ text: 'Password saved. You can now sign in with your email and password.', ok: true });
   };
 
+  if (loadFailed) {
+    return <Alert variant="error">We could not load your profile. Refresh the page to try again.</Alert>;
+  }
   if (loading) {
     return <LoadingSpinner text="Loading profile..." className="mt-8" />;
   }
 
   return (
     <div className="max-w-2xl mx-auto">
-      <p className="eyebrow mb-3">Account</p><h1 className="page-heading mb-6">Your profile</h1><p className="text-sm text-foreground-muted mb-6">Your name, interests and experience appear in the member directory. Your email stays private.</p>{savedMessage && <p role="status" className="card p-4 text-success mb-5">{savedMessage}</p>}
+      <p className="eyebrow mb-3">Account</p>
+      <h1 className="page-heading mb-6">Your profile</h1>
+      <p className="text-sm text-foreground-muted mb-6">
+        Club members can see your display name and anything you share about your work, tools and links.
+        Your account email stays private.
+      </p>
+      {savedMessage && <p role="status" className="card p-4 text-success mb-5">{savedMessage}</p>}
       {error && (
         <Alert variant="error" className="mb-4" onClose={() => setError(null)}>
           {error}
         </Alert>
       )}
       <form onSubmit={saveProfile} className="space-y-6">
-        <section>
-          <h2 className="font-semibold mb-2">Contact</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <FormInput label="Display name" value={fullName} onChange={e => setFullName(e.target.value)} />
-            </div>
-            <div className="md:col-span-2">
-              <FormInput label="Email" value={userEmail ?? ''} disabled className="bg-surface-elevated" />
-            </div>
-          </div>
-        </section>
-
-        <section>
-          <h2 className="font-semibold mb-2">Experience Level</h2>
-          <select
-            aria-label="AI experience level" className="input-field"
-            value={experience}
-            onChange={e => setExperience(e.target.value as ExperienceLevel)}
-          >
-            <option value="none">None</option>
-            <option value="beginner">Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
-          </select>
-        </section>
-
-        <section>
-          <h2 className="font-semibold mb-2">Interests</h2>
-          <div className="space-y-2">
-            <div className="flex flex-wrap gap-3">
-              {allInterests.map((i) => (
-                <label key={i.id} className="flex items-center gap-2 text-sm border px-2 py-1 rounded">
-                  <input type="checkbox" checked={selectedInterests.includes(i.name)} onChange={() => toggleInterestName(i.name)} />
-                  {i.name}
-                </label>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <FormInput className="flex-1" placeholder="Add new interest" value={newInterest} onChange={e => setNewInterest(e.target.value)} />
-              <Button type="button" variant="outline" onClick={addNewInterest}>Add</Button>
-            </div>
-            {selectedInterests.length > 0 && (
-              <div className="text-xs text-foreground-subtle">Selected: {selectedInterests.join(', ')}</div>
-            )}
-          </div>
+        <section className="space-y-4">
+          <FormInput label="Display name" autoComplete="nickname" value={fullName}
+            onChange={e => setFullName(e.target.value)}
+            error={invalidName ? 'Choose a name or nickname without an @ sign.' : undefined} />
+          <FormField label="What I am working on" htmlFor="working-on">
+            <FormTextarea id="working-on" value={workingOn} onChange={e => setWorkingOn(e.target.value)} />
+          </FormField>
+          <FormInput label="Tools I use" value={tools} onChange={e => setTools(e.target.value)} />
+          <FormField label="Links" htmlFor="links">
+            <FormTextarea id="links" value={links} onChange={e => setLinks(e.target.value)}
+              aria-describedby="links-help" />
+            <p id="links-help" className="text-xs text-foreground-muted">Put each web address on its own line.</p>
+          </FormField>
         </section>
 
         <section>
           <h2 className="font-semibold mb-2">Communications</h2>
           <div className="space-y-2">
+            <FormInput label="Email" value={userEmail ?? ''} disabled className="bg-surface-elevated" />
             <label className="flex items-center gap-2"><input type="checkbox" checked={emailOptIn} onChange={e => setEmailOptIn(e.target.checked)} /> Email updates</label>
 
             <p className="text-xs text-foreground-muted">Changes to email updates are confirmed by email. SMS updates are not available.</p>
@@ -229,7 +193,7 @@ export default function ProfilePage() {
         </section>
 
         <section className="card p-5"><h2 className="font-semibold mb-3">Beta program</h2><label className="flex gap-3 items-start text-sm"><input type="checkbox" checked={betaOptIn} onChange={e=>setBetaOptIn(e.target.checked)}/>I am interested in testing VibeShift AI projects.</label><p className="text-xs text-foreground-muted mt-2">This saves your interest with your club profile. It does not subscribe you to marketing emails.</p></section>
-        <Button type="submit" disabled={!canSave || saving} variant="primary">
+        <Button type="submit" disabled={!canSave} variant="primary">
           {saving ? 'Saving…' : 'Save Profile'}
         </Button>
       </form>

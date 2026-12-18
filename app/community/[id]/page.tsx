@@ -6,8 +6,6 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   Calendar,
-  Sparkles,
-  Zap,
   User,
   Clock,
   MessageSquare,
@@ -20,33 +18,8 @@ import { memberDisplayName } from '@/lib/memberName';
 import { getPostsByAuthor } from '@/lib/posts';
 import PostCard from '@/components/feed/PostCard';
 import type { FeedPost } from '@/types/supabase';
-
-const EXPERIENCE_CONFIG: Record<string, { label: string; description: string; color: string; icon: React.ReactNode }> = {
-  none: {
-    label: 'New to AI',
-    description: 'Just getting started on the AI journey',
-    color: '#a8a29e',
-    icon: <Sparkles className="w-4 h-4" />,
-  },
-  beginner: {
-    label: 'Beginner',
-    description: 'Exploring the fundamentals of AI & ML',
-    color: '#327E78',
-    icon: <Zap className="w-4 h-4" />,
-  },
-  intermediate: {
-    label: 'Intermediate',
-    description: 'Building projects and diving deeper into AI',
-    color: '#13796F',
-    icon: <Zap className="w-4 h-4" />,
-  },
-  advanced: {
-    label: 'Advanced',
-    description: 'Pushing the frontier of AI technology',
-    color: '#087F75',
-    icon: <Sparkles className="w-4 h-4" />,
-  },
-};
+import { MEMBER_LINK_REL } from '@/components/feed/RichText';
+import { safeHref } from '@/lib/post-format';
 
 function getInitials(name: string | null): string {
   if (!name) return '?';
@@ -151,7 +124,6 @@ export default function MemberProfilePage() {
 
   const initials = getInitials(member.full_name);
   const avatarBg = hashColor(member.id);
-  const exp = EXPERIENCE_CONFIG[member.experience_level ?? 'none'] ?? EXPERIENCE_CONFIG.none;
   const joinDate = new Date(member.created_at);
   const hasJoinDate = Boolean(member.created_at) && Number.isFinite(joinDate.getTime());
   const joinFormatted = hasJoinDate ? joinDate.toLocaleDateString(undefined, {
@@ -200,21 +172,10 @@ export default function MemberProfilePage() {
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between gap-3 flex-wrap">
                 <div>
-                  <h1 className="text-display-md font-display text-foreground">
+                  <h1 className="text-display-md font-display text-foreground wrap-anywhere">
                     {memberDisplayName(member.full_name)}
                   </h1>
                   <div className="flex items-center gap-3 mt-2 flex-wrap">
-                    <span
-                      className="badge gap-1.5"
-                      style={{
-                        color: exp.color,
-                        borderColor: `${exp.color}66`,
-                        background: `${exp.color}12`,
-                      }}
-                    >
-                      {exp.icon}
-                      {exp.label}
-                    </span>
                     {hasJoinDate && <span className="badge">
                       <Calendar className="w-3 h-3" />
                       Member since {memberSince}
@@ -239,48 +200,33 @@ export default function MemberProfilePage() {
 
       {/* Info panels */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Experience card */}
-        <div className="card p-5">
-          <h2 className="text-xs font-bold text-foreground-faint tracking-[0.12em] uppercase mb-4 font-mono">
-            AI Experience
-          </h2>
-          <div className="flex items-center gap-3 mb-3">
-            <div
-              className="w-10 h-10 rounded-lg flex items-center justify-center"
-              style={{
-                background: `${exp.color}15`,
-                border: `1.5px solid ${exp.color}33`,
-                color: exp.color,
-              }}
-            >
-              {exp.icon}
-            </div>
-            <div>
-              <p className="text-sm font-bold text-foreground">{exp.label}</p>
-              <p className="text-xs text-foreground-muted">{exp.description}</p>
-            </div>
-          </div>
-          {/* Experience bar */}
-          <div className="mt-4">
-            <div className="flex justify-between text-[11px] font-mono text-foreground-faint mb-1.5">
-              <span>New</span>
-              <span>Advanced</span>
-            </div>
-            <div className="h-2 bg-surface-elevated rounded-full overflow-hidden border border-border-subtle">
-              <div
-                className="h-full rounded-full transition-all duration-700"
-                style={{
-                  width:
-                    member.experience_level === 'advanced' ? '100%'
-                    : member.experience_level === 'intermediate' ? '66%'
-                    : member.experience_level === 'beginner' ? '33%'
-                    : '8%',
-                  background: exp.color,
-                }}
-              />
-            </div>
-          </div>
-        </div>
+        {member.working_on?.trim() && (
+          <section className="card p-5">
+            <h2 className="section-heading mb-2">What I am working on</h2>
+            <p className="whitespace-pre-wrap wrap-anywhere">{member.working_on}</p>
+          </section>
+        )}
+        {member.tools?.trim() && (
+          <section className="card p-5">
+            <h2 className="section-heading mb-2">Tools I use</h2>
+            <p className="whitespace-pre-wrap wrap-anywhere">{member.tools}</p>
+          </section>
+        )}
+        {member.links?.trim() && (
+          <section className="card p-5">
+            <h2 className="section-heading mb-2">Links</h2>
+            <ul className="space-y-2 wrap-anywhere">
+              {member.links.split('\n').filter(line => line.trim()).map((line, index) => {
+                const href = safeHref(line);
+                return (
+                  <li key={index}>
+                    {href ? <a className="text-primary underline" href={href} target="_blank" rel={MEMBER_LINK_REL}>{line}</a> : line}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
 
         {/* Member since card */}
         {hasJoinDate && <div className="card p-5">
@@ -302,36 +248,6 @@ export default function MemberProfilePage() {
           </div>
         </div>}
       </div>
-
-      {/* Interests section */}
-      {member.interests && member.interests.length > 0 && (
-        <div className="card p-5">
-          <h2 className="text-xs font-bold text-foreground-faint tracking-[0.12em] uppercase mb-4 font-mono flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            Interests & Topics
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {member.interests.map(interest => (
-              <Link
-                key={interest}
-                href={`/community?interest=${encodeURIComponent(interest)}`}
-                className="group badge text-sm px-3 py-1.5 hover:border-primary hover:text-primary-muted hover:bg-surface-soft transition-all"
-              >
-                {interest}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Empty state for no interests */}
-      {(!member.interests || member.interests.length === 0) && (
-        <div className="card p-6 text-center">
-          <p className="text-foreground-muted text-sm">
-            This member hasn&apos;t added any interests yet.
-          </p>
-        </div>
-      )}
 
       {/* Their Show and tell posts */}
       <section aria-labelledby="member-posts" className="space-y-4">
