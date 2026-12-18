@@ -175,6 +175,7 @@ async function listRsvpAnswers(db: Firestore, eventId: string): Promise<Map<stri
 }
 
 export type PlanMeetingReminderArgs = {
+  expectedSchedule?: string | null;
   eventId?: string | null;
   /** Queue another reminder for members who already received one for this meeting. */
   resend?: boolean;
@@ -187,6 +188,9 @@ export async function planMeetingReminder(args: PlanMeetingReminderArgs = {}, se
   const db = args.db ?? adminDb();
   const auth = args.auth ?? adminAuth();
   const event = await resolveMeetingForReminder(db, args.eventId);
+  if (args.expectedSchedule !== undefined && args.expectedSchedule !== (event.schedule_id ?? null)) {
+    throw new MeetingReminderError('This meeting was rescheduled. Refresh the page to load the new reminder.', 409);
+  }
 
   const { byEmail, disabledEmails, accounts, unreachable } = await listAccountEmails(auth);
   const emails = selectedEmails ?? Array.from(byEmail.keys());

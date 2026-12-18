@@ -33,6 +33,7 @@ export class MeetingReminderClientError extends Error {
 
 export type MeetingReminderRequest = {
   eventId?: string | null;
+  expectedSchedule?: string | null;
   note?: string;
   composer?: boolean;
   draft?: MeetingReminderDraft;
@@ -51,6 +52,7 @@ export async function requestMeetingReminder(args: MeetingReminderRequest): Prom
       cache: 'no-store',
       body: JSON.stringify({
         event_id: args.eventId ?? undefined,
+        expected_schedule: args.expectedSchedule,
         note: args.note ?? '',
         composer: args.composer,
         draft: args.draft,

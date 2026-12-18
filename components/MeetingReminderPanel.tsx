@@ -6,7 +6,7 @@ import { Alert, Button, FormInput, FormTextarea } from '@/components/ui';
 import { CURRENT_RSVP, parseReminderDraft, type MeetingReminderDraft } from '@/lib/meetingReminderDraft';
 import { MeetingReminderClientError, requestMeetingReminder, type MeetingReminderResponse } from '@/lib/meetingReminderClient';
 
-type Props = { eventId: string; eventTitle: string };
+type Props = { eventId: string; eventTitle: string; expectedSchedule?: string | null };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -19,7 +19,7 @@ export function describeDelivery(data: MeetingReminderResponse): string {
   return `${sent} ${plural(data.queued - d.sent, 'message has', 'messages have')} no confirmed delivery yet.`;
 }
 
-export default function MeetingReminderPanel({ eventId, eventTitle }: Props) {
+export default function MeetingReminderPanel({ eventId, eventTitle, expectedSchedule }: Props) {
   const [resend, setResend] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [defaults, setDefaults] = useState<MeetingReminderDraft | null>(null);
@@ -32,7 +32,7 @@ export default function MeetingReminderPanel({ eventId, eventTitle }: Props) {
 
   useEffect(() => {
     let active = true;
-    requestMeetingReminder({ eventId, resend, dryRun: true, composer: true })
+    requestMeetingReminder({ eventId, expectedSchedule, resend, dryRun: true, composer: true })
       .then(data => {
         if (!data.draft) throw new Error('Could not load the editable reminder.');
         if (active) setDefaults(data.draft);
@@ -42,7 +42,7 @@ export default function MeetingReminderPanel({ eventId, eventTitle }: Props) {
           ? 'Only organizers can send reminders.' : e instanceof Error ? e.message : String(e));
       });
     return () => { active = false; };
-  }, [eventId, resend, refresh]);
+  }, [eventId, expectedSchedule, resend, refresh]);
 
   const to = edits.to ?? defaults?.to.join(', ') ?? '';
   const subject = edits.subject ?? defaults?.subject ?? '';
@@ -61,7 +61,7 @@ export default function MeetingReminderPanel({ eventId, eventTitle }: Props) {
     setError('');
     setDelivery(null);
     try {
-      const result = await requestMeetingReminder({ eventId, resend, draft: parsed.draft, dryRun: true });
+      const result = await requestMeetingReminder({ eventId, expectedSchedule, resend, draft: parsed.draft, dryRun: true });
       if (!result.draft) throw new Error('Could not preview this draft.');
       setReview(result.draft);
     } catch (e) {
@@ -76,7 +76,7 @@ export default function MeetingReminderPanel({ eventId, eventTitle }: Props) {
     setBusy('send');
     setError('');
     try {
-      const result = await requestMeetingReminder({ eventId, resend, draft: review });
+      const result = await requestMeetingReminder({ eventId, expectedSchedule, resend, draft: review });
       setDelivery(result);
       // Keep the organizer's selection explicit after delivery, even if the roster changes.
       setEdits({ to: review.to.join(', '), subject: review.subject, body: review.body });

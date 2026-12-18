@@ -15,6 +15,7 @@ export const dynamic = 'force-dynamic';
  *
  * Body (all optional):
  *   event_id   which meeting; defaults to the next upcoming one
+ *   expected_schedule   reject stale drafts (null for the original date)
  *   note       organizer's message, shown at the top of the email
  *   dry_run    true → report who would receive it, queue nothing
  *   composer   true + dry_run requests an editable draft with addresses
@@ -31,7 +32,7 @@ export const dynamic = 'force-dynamic';
 
 const NO_STORE = { 'Cache-Control': 'private, no-store' };
 
-type Body = { event_id?: unknown; note?: unknown; dry_run?: unknown; resend?: unknown; composer?: unknown; draft?: unknown };
+type Body = { event_id?: unknown; expected_schedule?: unknown; note?: unknown; dry_run?: unknown; resend?: unknown; composer?: unknown; draft?: unknown };
 
 export async function POST(req: NextRequest) {
   const auth = await authorizeMeetingAction(req);
@@ -48,8 +49,12 @@ export async function POST(req: NextRequest) {
   }
   const badRequest = (error: string) => NextResponse.json({ error }, { status: 400, headers: NO_STORE });
   if (!body || typeof body !== 'object' || Array.isArray(body)) return badRequest('expected a JSON object');
-  const fields = ['event_id', 'note', 'dry_run', 'resend', 'composer', 'draft'];
+  const fields = ['event_id', 'expected_schedule', 'note', 'dry_run', 'resend', 'composer', 'draft'];
   if (Object.keys(body).some(key => !fields.includes(key))) return badRequest('Unknown reminder field. Put To, subject and body in draft.');
+  const expectedSchedule = body.expected_schedule;
+  if (expectedSchedule !== undefined && expectedSchedule !== null && typeof expectedSchedule !== 'string') {
+    return badRequest('Invalid meeting schedule.');
+  }
   if ('dry_run' in body && typeof body.dry_run !== 'boolean') return badRequest('dry_run must be a boolean');
   if ('composer' in body && body.composer !== true) return badRequest('composer must be true');
   const eventId = typeof body.event_id === 'string' && body.event_id.trim() ? body.event_id.trim() : null;
@@ -63,6 +68,7 @@ export async function POST(req: NextRequest) {
   try {
     const result = await sendMeetingReminder({
       eventId, note, dryRun, resend, requestedBy: auth.by,
+      ...(expectedSchedule !== undefined ? { expectedSchedule } : {}),
       ...(body.composer ? { composer: true } : {}),
       ...('draft' in body ? { draft: body.draft } : {}),
     });

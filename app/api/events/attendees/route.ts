@@ -36,6 +36,7 @@ export type MeetingSummaryRecord = {
   event_datetime: string | null;
   location: string | null;
   rescheduled_at?: string;
+  schedule_id?: string;
 };
 
 export type MeetingAttendeeRecord = {
@@ -63,6 +64,7 @@ function summarize(row: EventRow): MeetingSummaryRecord {
     title: typeof row.title === 'string' ? row.title : '',
     event_datetime: row.event_datetime ?? null,
     location: typeof row.location === 'string' ? row.location : null,
+    ...(row.schedule_id ? { schedule_id: row.schedule_id } : {}),
     ...(row.rescheduled_at ? { rescheduled_at: row.rescheduled_at } : {}),
   };
 }

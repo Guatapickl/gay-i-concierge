@@ -147,13 +147,14 @@ function Ready({ data, refreshing, onRefresh, onSelectEvent }: { data: NextMeeti
   }
   const showSelector = options.length > 1;
   const time = formatMeetingTime(event.event_datetime);
+  const scheduleKey = event.id + (event.schedule_id ?? event.event_datetime);
 
   return (
     <div className="space-y-6" data-state={count === 0 ? 'zero-rsvps' : 'attendees'}>
       <MeetingCard event={event} isNext={isNext} time={time} />
       {outcome && <Alert variant="info">{outcome}</Alert>}
       {isNext && event.event_datetime && (
-        <RescheduleMeetingPanel key={event.id + event.event_datetime} eventId={event.id}
+        <RescheduleMeetingPanel key={scheduleKey} eventId={event.id}
           startsAt={event.event_datetime} location={event.location}
           onComplete={message => { setOutcome(message); onRefresh?.(); }} />
       )}
@@ -208,7 +209,8 @@ function Ready({ data, refreshing, onRefresh, onSelectEvent }: { data: NextMeeti
         })
       )}
 
-      <MeetingReminderPanel key={event.id + event.event_datetime + '-reminder'} eventId={event.id} eventTitle={event.title || 'Untitled event'} />
+      <MeetingReminderPanel key={scheduleKey + '-reminder'} expectedSchedule={event.schedule_id ?? null}
+        eventId={event.id} eventTitle={event.title || 'Untitled event'} />
     </div>
   );
 }

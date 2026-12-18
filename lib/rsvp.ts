@@ -166,6 +166,7 @@ export async function getEventAttendees(eventId: string): Promise<AttendeeListRe
 /* ─── Organizer view: next meeting RSVPs ─────────────────────────── */
 
 export type MeetingSummary = {
+  schedule_id?: string;
   id: string;
   title: string;
   event_datetime: string | null;

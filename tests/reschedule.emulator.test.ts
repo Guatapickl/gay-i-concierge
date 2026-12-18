@@ -7,6 +7,8 @@ import { FakeAdminAuth } from './_fakeAdminDb';
 import { adminPayloadOf, adminRowOf, adminToIso } from '@/lib/firebase/adminDb';
 import { buildICS, googleCalendarUrl } from '@/lib/calendar';
 import { POST } from '@/app/api/events/reschedule/route';
+import { POST as remind } from '@/app/api/events/remind/route';
+import { openDatePicking } from '@/lib/date-picking';
 import { GET } from '@/app/api/events/attendees/route';
 import { POST as answer } from '@/app/api/events/rsvp/route';
 import { sendMeetingReminder } from '@/lib/meetingReminders';
@@ -146,6 +148,37 @@ describe.runIf(process.env.RUN_FIREBASE_RULES_TESTS === '1')('reschedule on the 
     await answer(new NextRequest('https://example.test/api/events/rsvp', { method: 'POST', body: JSON.stringify({ event_id: 'club', status: 'maybe' }) }));
     expect((await attendees()).attendees.find((a: { profile_id: string }) => a.profile_id === 'one').before_move).toBeFalsy();
     expect((await rows()).find(r => r.kind === 'rsvp_confirmation' && r.status === 'pending')?.body_text).toContain('January 18');
+  });
+
+  it('refuses a stale reminder draft in another tab, even after moving back to the same date', async () => {
+    const draft = (await sendMeetingReminder({ dryRun: true, composer: true })).draft;
+    const send = (schedule: string | null) => remind(new NextRequest('https://example.test/api/events/remind', {
+      method: 'POST', body: JSON.stringify({ event_id: 'club', expected_schedule: schedule, draft }),
+    }));
+    await confirm((await preview()).confirmation);
+    expect((await send(null)).status).toBe(409);
+    const back = { date: '2099-01-12', time: '18:30' };
+    await confirm((await preview(back)).confirmation, back);
+    expect((await send(null)).status).toBe(409);
+    expect((await rows()).some(r => r.kind === 'meeting_reminder')).toBe(false);
+    const fresh = (await GET(new NextRequest('https://example.test/api/events/attendees'))).json();
+    const schedule = (await fresh).event.schedule_id;
+    expect(schedule).toBe((await event()).schedule_id);
+    expect((await send(schedule)).status).toBe(200);
+  });
+
+  it('lets the normal date vote tick move its queued reminder to the revised meeting end', async () => {
+    const reconcile = () => openDatePicking(state.db, { month: '2099-02', openedAt: new Date(), createdBy: null });
+    const poll = await reconcile();
+    const reminder = doc('email_reminders/next_vote');
+    await reminder.set(adminPayloadOf({
+      poll_id: poll.pollId, event_id: null, kind: 'date_picking_meeting_end', status: 'pending',
+      send_at: '2099-01-13T01:30:00Z', recipient_email: 'one@example.test', attempts: 0,
+    }));
+    await confirm((await preview()).confirmation);
+    const revised = await reconcile();
+    expect(revised.closesAt).not.toBe(poll.closesAt);
+    expect(adminToIso((await reminder.get()).get('send_at'))).toBe('2099-01-19T02:00:00.000Z');
   });
 
   it('respects the automatic reminder switch and cancels a pending manual reminder', async () => {
