@@ -157,6 +157,7 @@ I validated step 1 but did not run it. I did not run steps 2 to 4.
 - Files the checks deleted (the two test photos and the test preview picture) stay recoverable for 7 days under the bucket's soft-delete policy, then are gone.
 - Deleting a post leaves its comments and reactions stored but unseen. It did so before this release too. The checks removed their own.
 - Build 5's other follow-ups still stand: pictures in a folder with no post stay stored, and remembered previews never expire.
+- The bucket's CORS setting does not limit the Firebase Storage address the site reads pictures from. After the release that address answered `access-control-allow-origin: *` for `https://example.com` as well as for `https://gayiclub.com`. Pictures stay private because the Storage rules require sign-in (`storage.rules:28`), and the same request made signed out got 403.
 
 ## Evidence files
 
