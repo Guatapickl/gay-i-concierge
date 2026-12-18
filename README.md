@@ -62,6 +62,14 @@ curl -s -X POST https://gayiclub.com/api/events/remind \
 
 Body fields, all optional: `event_id` (defaults to the next upcoming meeting), `note`, `dry_run` (preview only), `resend` (include members already reminded). These calls return counts without addresses. An authorized `dry_run: true` with `composer: true` also returns the editable `draft` with its To addresses. Pass `draft: { to: string[], subject: string, body: string }` to preview or send an explicit selection. An empty or ineligible selection is rejected.
 
+## Rescheduling the next meeting
+
+On `/events/rsvps`, choose **Reschedule meeting**. The organizer previews one private notice per eligible account email. Only a changed start can move the meeting. Each move starts a fresh reminder history. The organizer reminder panel passes `expected_schedule` from the meeting's `schedule_id` (null before the first move) so a draft from a previous schedule cannot be sent.
+
+Praxis uses `POST /api/events/reschedule` with the same bearer secret as the reminder route. Send JSON with `dry_run: true`, `date` (YYYY-MM-DD) and `time` (HH:mm in New York). Optional fields are `event_id` (must be next), `location` (defaults to the existing place) and `note`. The preview returns `subject`, `text`, `recipient_count`, `excluded_yes` and `confirmation`. An unchanged start returns `unchanged: true`.
+
+Show Robert the preview and wait for approval of the specific move and mail. After approval, repeat the fields with `dry_run: false` and the returned `confirmation`. Retry an uncertain request verbatim. A replay reports `previously_queued` and queues nothing more. If the schedule, recipients or message changed, preview again for approval. Check `moved` and `queued` separately from `delivery`, which reports only immediate provider handoffs.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
